@@ -1,0 +1,14 @@
+[project]
+name = "financial-consent-gateway"
+version = "0.1.0"
+description = "Prototype and evaluation for 'Sharing Financial Data with AI Agents: A Platform Architecture for Consent and Controlled Disclosure'. Synthetic data only."
+requires-python = ">=3.11"
+dependencies = ["fastapi>=0.110", "uvicorn>=0.29", "httpx>=0.27"]
+
+[project.optional-dependencies]
+test = ["pytest>=8.0"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+filterwarnings = ["ignore::DeprecationWarning"]
