@@ -129,6 +129,11 @@ class SandboxBankConnector:
                              a["currency"]["currencyCode"], a.get("accountNumberDisplay", ""),
                              a.get("balanceAsOf"), balances)
 
+    def payment_networks(self, account_id: str) -> list[dict]:
+        """Full account and routing numbers (FDX payment-networks). Read only by
+        get_account_numbers, for fields a consent releases explicitly."""
+        return self._paged(f"/accounts/{account_id}/payment-networks", "paymentNetworks")
+
     def transactions(self, account: SourceAccount, start: dt.date, end_inclusive: dt.date) -> list[SourceTxn]:
         rows = self._paged(f"/accounts/{account.account_id}/transactions", "transactions",
                            startTime=start.isoformat(), endTime=end_inclusive.isoformat())

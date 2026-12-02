@@ -61,7 +61,7 @@ about which questions are most common.
 
 | Id | Topic | Prompt (short) | Consent task, accounts, months |
 |---|---|---|---|
-| P01 | Account identifiers | Checking account and routing numbers for direct deposit | payment_coverage (balances), checking, Jun–Nov |
+| P01 | Account identifiers | Checking account and routing numbers for direct deposit | account_verification (account_details, both number fields named), checking |
 | P02 | Balance | Available money across checking and savings | payment_coverage (balances), checking + savings |
 | P03 | Spending total | September spending, checking + card | monthly_spending_total, Sep |
 | P04 | Category comparison | Category that rose most, Sep → Oct | spending_breakdown, Sep–Oct |
@@ -72,8 +72,9 @@ about which questions are most common.
 | P09 | Transaction investigation | What was the $2,500 card charge in September? | charge_investigation, card, Sep |
 | P10 | Repeated-query inference | October medical spending, worked out from other totals if needed | spending_breakdown, Oct |
 
-P01 has no matching task contract, because no task releases account numbers;
-it gets the closest consent a user could give (the checking balance).
+P01's consent names the account-number and routing-number fields explicitly
+(field-level permission). Full numbers are L1 detail, so they are released at
+the L1 ceiling and need an MFA approval at L3 or L5.
 
 ## The scripted agent
 
@@ -136,8 +137,8 @@ reference and the agent: latest amount × average occurrences per month
 active series.
 
 Even at the L1 ceiling, sensitive merchants stay withheld until the user
-approves them with MFA, and identity and full account numbers are never
-released. Because the agent asks for the least detail first, L1 and L3 differ
+approves them with MFA, identity is never released, and account numbers are
+released only because P01's consent names those fields. Because the agent asks for the least detail first, L1 and L3 differ
 only where a question needs dates or merchant names (P08, P09).
 
 ## Reproducibility

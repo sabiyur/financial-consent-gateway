@@ -95,7 +95,8 @@ python -m gateway_mcp.console pending                                 # trusted 
 
 Tools: `describe_capabilities`, `get_consent_status`, `compute_spending_total`,
 `group_spending`, `compute_cashflow`, `find_recurring_charges`,
-`get_balance_summary`, `get_permitted_transactions`,
+`get_balance_summary`, `get_permitted_transactions`, `get_account_numbers`
+(full account and routing numbers, only for fields a consent names explicitly),
 `request_additional_consent`, `get_approval_status`.
 
 ## Raw-data MCP baseline

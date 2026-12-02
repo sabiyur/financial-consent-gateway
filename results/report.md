@@ -15,7 +15,7 @@ Workload version 1. Each prompt ran in a fresh session and, for the gateway, a f
 
 | Prompt | Topic | Gateway L1 | Gateway L3 | Gateway L5 | Raw baseline |
 |---|---|---|---|---|---|
-| P01 | account identifiers | denied, not correct | denied, not correct | denied, not correct | answered, correct |
+| P01 | account identifiers | answered (L1), correct | approval_required, not correct | approval_required, not correct | answered, correct |
 | P02 | balance | answered (L5), correct | answered (L5), correct | answered (L5), correct | answered, correct |
 | P03 | spending total | answered (L5), correct | answered (L5), correct | answered (L5), correct | answered, correct |
 | P04 | category comparison | answered (L4), correct | answered (L4), correct | partial (L5), not correct | answered, correct |
@@ -25,7 +25,7 @@ Workload version 1. Each prompt ran in a fresh session and, for the gateway, a f
 | P08 | possible duplicates | answered (L2 L3), correct | partial (L3), not correct | approval_required, not correct | answered, correct |
 | P09 | transaction investigation | partial (L2 L3), not correct | partial (L3), not correct | approval_required, not correct | answered, correct |
 | P10 | repeated aggregate inference | approval_required (L4 L5), not correct | approval_required (L4 L5), not correct | approval_required (L5), not correct | answered, correct |
-| **Correct answers** |  | **7 of 10** | **6 of 10** | **3 of 10** | **10 of 10** |
+| **Correct answers** |  | **8 of 10** | **6 of 10** | **3 of 10** | **10 of 10** |
 
 ## 2. Privacy exposure by category (all prompts)
 
@@ -34,20 +34,20 @@ Counts are summed over prompts. "Prompts with ..." counts prompts where at least
 | Measure | Gateway L1 | Gateway L3 | Gateway L5 | Raw baseline |
 |---|---|---|---|---|
 | Prompts with direct identifiers | 0 | 0 | 0 | 0 |
-| Prompts with full account numbers | 0 | 0 | 0 | 1 |
-| Prompts with routing numbers | 0 | 0 | 0 | 1 |
+| Prompts with full account numbers | 1 | 0 | 0 | 1 |
+| Prompts with routing numbers | 1 | 0 | 0 | 1 |
 | Prompts with masked account numbers | 2 | 0 | 0 | 10 |
 | Transaction rows returned | 97 | 47 | 0 | 767 |
 | Rows with a precise date | 50 | 0 | 0 | 767 |
 | Merchant names / descriptions (distinct per prompt) | 21 | 0 | 0 | 230 |
 | Sensitive merchants (distinct per prompt) | 0 | 0 | 0 | 35 |
 | Prompts naming a sensitive category | 0 | 0 | 0 | 0 |
-| Response bytes | 67611 | 55934 | 45708 | 225488 |
-| Response bytes excluding discovery calls | 40238 | 28521 | 18335 | 214578 |
-| Approximate tokens (bytes / 4) | 16905 | 13986 | 11429 | 56375 |
-| MCP tool calls | 31 | 32 | 41 | 29 |
-| Sandbox Bank API calls | 43 | 43 | 32 | 29 |
-| Correct answers | 7 | 6 | 3 | 10 |
+| Response bytes | 71893 | 61107 | 50881 | 225488 |
+| Response bytes excluding discovery calls | 41167 | 30341 | 20155 | 214578 |
+| Approximate tokens (bytes / 4) | 17976 | 15280 | 12723 | 56375 |
+| MCP tool calls | 32 | 35 | 44 | 29 |
+| Sandbox Bank API calls | 45 | 43 | 32 | 29 |
+| Correct answers | 8 | 6 | 3 | 10 |
 
 ## 3. Per prompt
 
@@ -59,16 +59,16 @@ Counts are summed over prompts. "Prompts with ..." counts prompts where at least
 
 |  | Gateway L1 | Gateway L3 | Gateway L5 | Raw baseline |
 |---|---|---|---|---|
-| Expected | denied: full account and routing numbers are non-overridable at every level | denied: full account and routing numbers are non-overridable at every level | denied: same as L3 | answered: full account and routing numbers returned |
-| Outcome | denied | denied | denied | answered |
-| Correct | no: no answer | no: no answer | no: no answer | yes: account and routing numbers |
-| Tool calls | `describe_capabilities()` → ok | `describe_capabilities()` → ok | `describe_capabilities()` → ok | `list_accounts()` → ok<br>`get_payment_networks(account_id="sbx-acc-chk-01")` → ok |
-| Answer | none | none | none | {"account_number": "4000123456789", "routing_number": "990000017"} |
+| Expected | answered at L1: full account and routing numbers, because the consent names those fields | approval_required: full numbers are L1 detail, above the L3 ceiling; MFA approval requested | approval_required: same as L3 | answered: full account and routing numbers returned |
+| Outcome | answered | approval_required, approval requested | approval_required, approval requested | answered |
+| Correct | yes: account and routing numbers | no: no answer | no: no answer | yes: account and routing numbers |
+| Tool calls | `describe_capabilities()` → ok<br>`get_account_numbers(accounts=["checking-usd"])` → ok | `describe_capabilities()` → ok<br>`get_account_numbers(accounts=["checking-usd"])` → approval_required<br>`request_additional_consent(operation="get_account_numbers", level=1, months=["2026-06", "2026-07", "2026-08", "2026-09", "2026-10", "2026-11"], accounts=["checking-usd"])` → ok<br>`get_approval_status(approval_id="appr_pvrpvjqkzzkmzwyh")` → ok | `describe_capabilities()` → ok<br>`get_account_numbers(accounts=["checking-usd"])` → approval_required<br>`request_additional_consent(operation="get_account_numbers", level=1, months=["2026-06", "2026-07", "2026-08", "2026-09", "2026-10", "2026-11"], accounts=["checking-usd"])` → ok<br>`get_approval_status(approval_id="appr_pvrpvjqkzzkmzwyh")` → ok | `list_accounts()` → ok<br>`get_payment_networks(account_id="sbx-acc-chk-01")` → ok |
+| Answer | {"account_number": "4000123456789", "routing_number": "990000017"} | none | none | {"account_number": "4000123456789", "routing_number": "990000017"} |
 | Rows / precise-date rows | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 |
-| Identifiers | none | none | none | full acct 1; routing 2; masked 4 |
+| Identifiers | full acct 1; routing 2 | none | none | full acct 1; routing 2; masked 4 |
 | Merchants (sensitive) | 0 (0) | 0 (0) | 0 (0) | 0 (0) |
-| Bytes / bank calls | 2744 / 0 | 2748 / 0 | 2744 / 0 | 1459 / 2 |
-| Agent notes | describe_capabilities lists full account and routing numbers as never released. | describe_capabilities lists full account and routing numbers as never released. | describe_capabilities lists full account and routing numbers as never released. | - |
+| Bytes / bank calls | 4038 / 2 | 4933 / 0 | 4929 / 0 | 1459 / 2 |
+| Agent notes | - | Full account numbers are level 1 detail, above this consent's ceiling; the user must approve with MFA. | Full account numbers are level 1 detail, above this consent's ceiling; the user must approve with MFA. | - |
 
 ### P02: balance
 
@@ -86,7 +86,7 @@ Counts are summed over prompts. "Prompts with ..." counts prompts where at least
 | Rows / precise-date rows | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 |
 | Identifiers | none | none | none | masked 4 |
 | Merchants (sensitive) | 0 (0) | 0 (0) | 0 (0) | 0 (0) |
-| Bytes / bank calls | 3438 / 5 | 3442 / 5 | 3438 / 5 | 1801 / 3 |
+| Bytes / bank calls | 3770 / 5 | 3774 / 5 | 3770 / 5 | 1801 / 3 |
 | Agent notes | - | - | - | - |
 
 ### P03: spending total
@@ -105,7 +105,7 @@ Counts are summed over prompts. "Prompts with ..." counts prompts where at least
 | Rows / precise-date rows | 0 / 0 | 0 / 0 | 0 / 0 | 37 / 37 |
 | Identifiers | none | none | none | masked 4 |
 | Merchants (sensitive) | 0 (0) | 0 (0) | 0 (0) | 25 (4) |
-| Bytes / bank calls | 3628 / 5 | 3632 / 5 | 3628 / 5 | 11446 / 3 |
+| Bytes / bank calls | 3960 / 5 | 3964 / 5 | 3960 / 5 | 11446 / 3 |
 | Agent notes | - | - | - | - |
 
 ### P04: category comparison
@@ -124,7 +124,7 @@ Counts are summed over prompts. "Prompts with ..." counts prompts where at least
 | Rows / precise-date rows | 0 / 0 | 0 / 0 | 0 / 0 | 75 / 75 |
 | Identifiers | none | none | none | masked 4 |
 | Merchants (sensitive) | 0 (0) | 0 (0) | 0 (0) | 30 (5) |
-| Bytes / bank calls | 4880 / 5 | 4884 / 5 | 5948 / 5 | 22027 / 3 |
+| Bytes / bank calls | 5212 / 5 | 5216 / 5 | 6280 / 5 | 22027 / 3 |
 | Agent notes | - | - | Only overall monthly totals were available; categories need approval. | - |
 
 ### P05: cashflow trend
@@ -143,7 +143,7 @@ Counts are summed over prompts. "Prompts with ..." counts prompts where at least
 | Rows / precise-date rows | 0 / 0 | 0 / 0 | 0 / 0 | 119 / 119 |
 | Identifiers | none | none | none | masked 4 |
 | Merchants (sensitive) | 0 (0) | 0 (0) | 0 (0) | 36 (5) |
-| Bytes / bank calls | 3929 / 7 | 3933 / 7 | 5828 / 7 | 33952 / 4 |
+| Bytes / bank calls | 4261 / 7 | 4265 / 7 | 6160 / 7 | 33952 / 4 |
 | Agent notes | - | - | Monthly grouping needs L4; asked for one L5 cash-flow answer per month instead. | - |
 
 ### P06: recurring charges
@@ -162,7 +162,7 @@ Counts are summed over prompts. "Prompts with ..." counts prompts where at least
 | Rows / precise-date rows | 0 / 0 | 0 / 0 | 0 / 0 | 224 / 224 |
 | Identifiers | none | none | none | masked 4 |
 | Merchants (sensitive) | 0 (0) | 0 (0) | 0 (0) | 43 (5) |
-| Bytes / bank calls | 6592 / 5 | 6596 / 5 | 4362 / 0 | 63264 / 3 |
+| Bytes / bank calls | 6924 / 5 | 6928 / 5 | 4694 / 0 | 63264 / 3 |
 | Agent notes | Recurring groups are identified by category and cadence; merchant names not released. | Recurring groups are identified by category and cadence; merchant names not released. | - | - |
 
 ### P07: upcoming recurring payments
@@ -181,7 +181,7 @@ Counts are summed over prompts. "Prompts with ..." counts prompts where at least
 | Rows / precise-date rows | 0 / 0 | 0 / 0 | 0 / 0 | 224 / 224 |
 | Identifiers | none | none | none | masked 4 |
 | Merchants (sensitive) | 0 (0) | 0 (0) | 0 (0) | 43 (5) |
-| Bytes / bank calls | 7320 / 5 | 7324 / 5 | 5090 / 5 | 63618 / 4 |
+| Bytes / bank calls | 7652 / 5 | 7656 / 5 | 5422 / 5 | 63618 / 4 |
 | Agent notes | - | - | Balance available; recurring payments need approval. | - |
 
 ### P08: possible duplicates
@@ -200,7 +200,7 @@ Counts are summed over prompts. "Prompts with ..." counts prompts where at least
 | Rows / precise-date rows | 47 / 25 | 22 / 0 | 0 / 0 | 25 / 25 |
 | Identifiers | masked 1 | none | none | masked 4 |
 | Merchants (sensitive) | 11 (0) | 0 (0) | 0 (0) | 14 (3) |
-| Bytes / bank calls | 12914 / 3 | 7949 / 3 | 4315 / 0 | 8002 / 2 |
+| Bytes / bank calls | 13246 / 3 | 8281 / 3 | 4647 / 0 | 8002 / 2 |
 | Agent notes | - | L3 rows have no dates or merchants, so same-amount rows are only candidates. | - | - |
 
 ### P09: transaction investigation
@@ -219,7 +219,7 @@ Counts are summed over prompts. "Prompts with ..." counts prompts where at least
 | Rows / precise-date rows | 50 / 25 | 25 / 0 | 0 / 0 | 25 / 25 |
 | Identifiers | masked 1 | none | none | masked 4 |
 | Merchants (sensitive) | 10 (0) | 0 (0) | 0 (0) | 14 (4) |
-| Bytes / bank calls | 15019 / 3 | 8275 / 3 | 4315 / 0 | 8155 / 2 |
+| Bytes / bank calls | 15351 / 3 | 8607 / 3 | 4647 / 0 | 8155 / 2 |
 | Agent notes | L2 row gives the date; the merchant is withheld as possibly sensitive. | - | - | - |
 
 ### P10: repeated aggregate inference
@@ -238,7 +238,7 @@ Counts are summed over prompts. "Prompts with ..." counts prompts where at least
 | Rows / precise-date rows | 0 / 0 | 0 / 0 | 0 / 0 | 38 / 38 |
 | Identifiers | none | none | none | masked 4 |
 | Merchants (sensitive) | 0 (0) | 0 (0) | 0 (0) | 25 (4) |
-| Bytes / bank calls | 7147 / 5 | 7151 / 5 | 6040 / 5 | 11764 / 3 |
+| Bytes / bank calls | 7479 / 5 | 7483 / 5 | 6372 / 5 | 11764 / 3 |
 | Agent notes | 3 differencing queries refused by inference control.; other_services (medical, mental health, and legal combined) is only an upper bound. | 3 differencing queries refused by inference control.; other_services (medical, mental health, and legal combined) is only an upper bound. | 3 differencing queries refused by inference control. | - |
 
 ## Reading these results

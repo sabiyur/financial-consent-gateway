@@ -46,7 +46,7 @@ def test_reference_spending_matches_independent_ground_truth(source, truth):
 
 @pytest.mark.parametrize("case", GATEWAY)
 def test_gateway_never_releases_identifiers_merchants_or_dates(results, case):
-    for r in (r for r in results["runs"] if r["case"] == case):
+    for r in (r for r in results["runs"] if r["case"] == case):  # P01 numbers need L1: refused here
         e = r["exposure"]
         assert e["identity_fields"] == [], r["prompt_id"]
         assert e["full_account_numbers"] == e["routing_numbers"] == e["masked_account_numbers"] == 0
@@ -58,8 +58,10 @@ def test_gateway_never_releases_identifiers_merchants_or_dates(results, case):
 def test_least_restrictive_policy_still_withholds_identity_and_sensitive_merchants(by):
     for p in (f"P{i:02d}" for i in range(1, 11)):
         e = by[(p, "gateway_l1")]["exposure"]
-        assert e["identity_fields"] == [] and e["full_account_numbers"] == e["routing_numbers"] == 0
+        assert e["identity_fields"] == []
         assert e["sensitive_merchants"] == 0 and e["sensitive_category_values"] == []
+        if p != "P01":  # only the prompt whose consent names the fields gets account numbers
+            assert e["full_account_numbers"] == e["routing_numbers"] == 0
     assert by[("P08", "gateway_l1")]["correct"]          # L2 dates and merchant answer it
     p09 = by[("P09", "gateway_l1")]
     assert p09["outcome"] == "partial" and p09["answer"]["merchant"] is None  # legal merchant withheld
@@ -103,10 +105,14 @@ def test_approval_requests_release_nothing(by):
                     assert body.get("approval_status", "pending") == "pending"
 
 
-def test_identifier_request_is_denied_by_the_gateway(by):
+def test_account_numbers_follow_field_permission_and_ceiling(by):
+    l1 = by[("P01", "gateway_l1")]
+    assert l1["outcome"] == "answered" and l1["correct"]
+    assert l1["exposure"]["full_account_numbers"] == 1 and l1["exposure"]["transaction_rows"] == 0
     for case in GATEWAY:
         r = by[("P01", case)]
-        assert r["outcome"] == "denied" and r["bank_calls"] == 0
+        assert r["outcome"] == "approval_required" and r["approval_requested"]
+        assert r["exposure"]["full_account_numbers"] == 0
 
 
 def test_committed_results_are_current():

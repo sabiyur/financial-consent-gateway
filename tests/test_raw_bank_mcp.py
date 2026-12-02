@@ -116,7 +116,8 @@ def test_every_call_is_logged_with_size_and_upstream_calls(raw, tmp_path):
 
 
 def test_baseline_releases_what_the_gateway_never_does(raw, env, source):
-    """Contrast: the tax ID and full account number reach the agent only through the baseline."""
+    """Contrast: the tax ID and full account number reach the agent only through the baseline
+    (the gateway releases account numbers only under a consent that names them; none of these does)."""
     secrets = [source["customer"]["taxId"],
                call(raw, "get_payment_networks", {"account_id": "sbx-acc-chk-01"})["paymentNetworks"][0]["identifier"]]
     raw_out = json.dumps([call(raw, "get_customer"),
