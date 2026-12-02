@@ -31,7 +31,12 @@ async def run_one(case: str, prompt: dict, fx: Fixture, scanner: Scanner, bank_u
         if llm is not None:
             from .llm_agent import LLMAgent
             opts = {k: v for k, v in llm.items() if k != "client_factory"}
-            result, llm_log = await LLMAgent(env.recorder, llm["client_factory"](), **opts).run(prompt)
+            client = llm["client_factory"]()
+            try:
+                result, llm_log = await LLMAgent(env.recorder, client, **opts).run(prompt)
+            finally:  # close inside this run's event loop, or httpx warns at exit
+                if hasattr(client, "close"):
+                    await client.close()
         elif CASES[case]["kind"] == "gateway":
             result = await GatewayAgent(env.recorder).run(prompt["id"])
         else:
