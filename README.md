@@ -12,11 +12,13 @@ Agents: A Platform Architecture for Consent and Controlled Disclosure*.
 |---|---|---|
 | `fixture/` | Deterministic synthetic bank data and its generator | ✅ step 1 |
 | `mock_bank/` | **Sandbox Bank**, a mock FDX 6.x-style bank data API (FastAPI) | ✅ step 1 |
-| `tests/` | Fixture, API contract, gateway, and baseline tests | ✅ steps 1–3 |
-| `docs/` | Fixture, API, calculation-rule, gateway, and baseline documentation | ✅ steps 1–3 |
+| `tests/` | Fixture, API contract, gateway, baseline, and harness tests | ✅ steps 1–4 |
+| `docs/` | Fixture, API, calculation-rule, gateway, baseline, and evaluation documentation | ✅ steps 1–4 |
 | `gateway_mcp/` | **Financial Data Consent Gateway** MCP server | ✅ step 2 |
 | `raw_bank_mcp/` | Raw-data MCP baseline (deliberately unfiltered) | ✅ step 3 |
-| `prompts/`, `harness/`, `results/` | 10-prompt workload, test harness, outputs | later steps |
+| `prompts/` | 10-prompt test workload with consent scopes and expected outcomes | ✅ step 4 |
+| `harness/` | Scripted test agent and comparison harness (3 cases) | ✅ step 4 |
+| `results/` | Generated run output: traces, summary CSV, report | ✅ step 4 |
 
 ## Sandbox Bank (mock data provider)
 
@@ -111,6 +113,20 @@ python -m raw_bank_mcp --log results/raw_calls.jsonl  # one JSON line per tool c
 
 Tools: `get_customer`, `list_accounts`, `get_account`, `get_transactions`,
 `get_account_contact`, `get_payment_networks`.
+
+## Evaluation harness
+
+Runs the 10 test prompts under three cases (gateway with an L3 ceiling,
+gateway with an L5 ceiling, raw baseline) with a **deterministic scripted
+agent, not an LLM**, and records every tool call, the data returned, privacy
+exposure by category, Sandbox Bank calls, and task correctness against known
+answers. See [docs/evaluation.md](docs/evaluation.md); the generated report is
+[results/report.md](results/report.md).
+
+```bash
+python -m harness            # run all 30 (prompt, case) pairs, write results/
+python -m harness --check    # verify committed results/ match a fresh run
+```
 
 ### Regenerate the fixture
 
