@@ -76,6 +76,10 @@ def to_markdown(results: dict) -> str:
         "",
     ]
     lines += [f"* **{CASE_SHORT[c]}**: {results['cases'][c]}" for c in cases]
+    if results.get("stopped"):
+        st = results["stopped"]
+        lines += ["", f"> **Incomplete run.** Stopped at {st['case']} {st['prompt_id']}: {st['error']}. "
+                  "Only finished runs are shown; `--resume` runs the rest."]
     lines += ["", f"Workload version {results['workload_version']}. Each prompt ran in a fresh session and, for "
               "the gateway, a fresh store holding only that prompt's consent. Nobody approved any request "
               "during the run.", ""]
