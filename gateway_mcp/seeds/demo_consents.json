@@ -1,0 +1,114 @@
+{
+  "notice": "FICTIONAL demo consents for the prototype. Tokens here are demo values for synthetic data only; never reuse them for anything real.",
+  "users": [
+    {
+      "user_id": "sbx-user-01",
+      "protected_terms": ["Jordan", "Quill", "Example Lane", "jordan.quill", "sbx-cust-0001"]
+    }
+  ],
+  "clients": [
+    {"token": "demo-agent-token", "client_id": "budget_assistant_example",
+     "user_id": "sbx-user-01", "display_name": "Budget Assistant (demo)"},
+    {"token": "demo-other-agent-token", "client_id": "other_assistant_example",
+     "user_id": "sbx-user-01", "display_name": "Other Assistant (demo)"}
+  ],
+  "account_labels": {
+    "sbx-acc-chk-01": "checking-usd",
+    "sbx-acc-sav-01": "savings-usd",
+    "sbx-acc-cc-01": "credit-card-usd",
+    "sbx-acc-eur-01": "checking-eur"
+  },
+  "grants": [
+    {
+      "consent_id": "grant_spending_sep",
+      "client_id": "budget_assistant_example",
+      "task": "monthly_spending_total",
+      "data_categories": ["transactions"],
+      "account_refs": ["sbx-acc-chk-01", "sbx-acc-cc-01"],
+      "data_window": {"from": "2026-09-01", "to_exclusive": "2026-10-01"},
+      "restriction_level": 5,
+      "valid_for_seconds": 86400,
+      "max_disclosures": 3,
+      "minimum_interval_seconds": 300,
+      "max_source_refreshes": 1
+    },
+    {
+      "consent_id": "grant_breakdown_6m",
+      "client_id": "budget_assistant_example",
+      "task": "spending_breakdown",
+      "data_categories": ["transactions"],
+      "account_refs": ["sbx-acc-chk-01", "sbx-acc-cc-01"],
+      "data_window": {"from": "2026-06-01", "to_exclusive": "2026-12-01"},
+      "restriction_level": 4,
+      "valid_for_seconds": 86400,
+      "max_disclosures": 10,
+      "minimum_interval_seconds": 0,
+      "max_source_refreshes": 2
+    },
+    {
+      "consent_id": "grant_subscriptions",
+      "client_id": "budget_assistant_example",
+      "task": "subscription_review",
+      "data_categories": ["transactions"],
+      "account_refs": ["sbx-acc-chk-01", "sbx-acc-cc-01", "sbx-acc-eur-01"],
+      "data_window": {"from": "2026-06-01", "to_exclusive": "2026-12-01"},
+      "restriction_level": 4,
+      "valid_for_seconds": 86400,
+      "max_disclosures": 5,
+      "minimum_interval_seconds": 0,
+      "max_source_refreshes": 1
+    },
+    {
+      "consent_id": "grant_cashflow",
+      "client_id": "budget_assistant_example",
+      "task": "cashflow_review",
+      "data_categories": ["transactions", "income"],
+      "account_refs": ["sbx-acc-chk-01", "sbx-acc-sav-01", "sbx-acc-cc-01", "sbx-acc-eur-01"],
+      "data_window": {"from": "2026-06-01", "to_exclusive": "2026-12-01"},
+      "restriction_level": 4,
+      "valid_for_seconds": 86400,
+      "max_disclosures": 5,
+      "minimum_interval_seconds": 0,
+      "max_source_refreshes": 1
+    },
+    {
+      "consent_id": "grant_charge_oct",
+      "client_id": "budget_assistant_example",
+      "task": "charge_investigation",
+      "data_categories": ["transactions"],
+      "account_refs": ["sbx-acc-cc-01"],
+      "data_window": {"from": "2026-10-01", "to_exclusive": "2026-11-01"},
+      "restriction_level": 2,
+      "valid_for_seconds": 86400,
+      "max_disclosures": 5,
+      "minimum_interval_seconds": 0,
+      "max_source_refreshes": 1
+    },
+    {
+      "consent_id": "grant_payment_coverage",
+      "client_id": "budget_assistant_example",
+      "task": "payment_coverage",
+      "data_categories": ["balances", "income", "transactions"],
+      "account_refs": ["sbx-acc-chk-01", "sbx-acc-sav-01", "sbx-acc-cc-01"],
+      "data_window": {"from": "2026-09-01", "to_exclusive": "2026-12-01"},
+      "restriction_level": 4,
+      "valid_for_seconds": 86400,
+      "max_disclosures": 5,
+      "minimum_interval_seconds": 0,
+      "max_source_refreshes": 1
+    },
+    {
+      "consent_id": "grant_other_spending",
+      "client_id": "other_assistant_example",
+      "task": "monthly_spending_total",
+      "data_categories": ["transactions"],
+      "account_refs": ["sbx-acc-chk-01"],
+      "data_window": {"from": "2026-09-01", "to_exclusive": "2026-10-01"},
+      "restriction_level": 5,
+      "valid_for_seconds": 86400,
+      "max_disclosures": 3,
+      "minimum_interval_seconds": 300,
+      "max_source_refreshes": 1
+    }
+  ]
+}

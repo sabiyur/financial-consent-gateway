@@ -10,11 +10,11 @@ Agents: A Platform Architecture for Consent and Controlled Disclosure*.
 
 | Folder | Contents | Status |
 |---|---|---|
-| `fixture/` | Deterministic synthetic bank data and its generator | ✅ this step |
-| `mock_bank/` | **Sandbox Bank**, a mock FDX 6.x-style bank data API (FastAPI) | ✅ this step |
-| `tests/` | Fixture checks and API contract tests | ✅ this step |
-| `docs/` | Fixture, API, and calculation-rule documentation | ✅ this step |
-| `gateway_mcp/` | Financial Data Consent Gateway MCP server | later step |
+| `fixture/` | Deterministic synthetic bank data and its generator | ✅ step 1 |
+| `mock_bank/` | **Sandbox Bank**, a mock FDX 6.x-style bank data API (FastAPI) | ✅ step 1 |
+| `tests/` | Fixture, API contract, and gateway tests | ✅ steps 1–2 |
+| `docs/` | Fixture, API, calculation-rule, and gateway documentation | ✅ steps 1–2 |
+| `gateway_mcp/` | **Financial Data Consent Gateway** MCP server | ✅ step 2 |
 | `raw_bank_mcp/` | Raw-data MCP baseline (deliberately unfiltered) | later step |
 | `prompts/`, `harness/`, `results/` | 10-prompt workload, test harness, outputs | later steps |
 
@@ -75,6 +75,26 @@ To run the API contract tests against a running server instead:
 uvicorn mock_bank.app:app --port 8100 &
 SANDBOX_BANK_URL=http://127.0.0.1:8100 pytest tests/test_mock_bank_api.py
 ```
+
+## Consent Gateway (MCP server)
+
+The gateway sits between Sandbox Bank and AI agents. It computes results inside
+the gateway and releases only what the user's consent allows: five disclosure
+levels, task contracts, account and period scope, expiry, release allowances,
+rate limits, approvals with (mock) MFA for more detail, and an output check on
+every response. See [docs/gateway.md](docs/gateway.md).
+
+```bash
+uvicorn mock_bank.app:app --port 8100                                 # Sandbox Bank
+GATEWAY_CLIENT_TOKEN=demo-agent-token python -m gateway_mcp --reset   # MCP over stdio
+python -m gateway_mcp --transport http --port 8200 --reset            # or Streamable HTTP
+python -m gateway_mcp.console pending                                 # trusted consent console
+```
+
+Tools: `describe_capabilities`, `get_consent_status`, `compute_spending_total`,
+`group_spending`, `compute_cashflow`, `find_recurring_charges`,
+`get_balance_summary`, `get_permitted_transactions`,
+`request_additional_consent`, `get_approval_status`.
 
 ### Regenerate the fixture
 
