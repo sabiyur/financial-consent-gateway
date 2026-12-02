@@ -26,12 +26,18 @@ DATA_CATEGORIES = ("identity", "account_details", "balances", "transactions", "i
                    "assets", "debts", "documents")
 # Categories this gateway can serve at all. Identity is never released by any
 # operation here (non-overridable); assets/debts/documents have no source.
-SERVED_CATEGORIES = {"balances", "transactions", "income"}
+# account_details (full account and routing numbers) is served only by
+# get_account_numbers, and only for fields the consent names explicitly.
+SERVED_CATEGORIES = {"balances", "transactions", "income", "account_details"}
 NON_OVERRIDABLE = (
     "identity fields (name, address, contact details, date of birth, tax ID)",
-    "full account numbers, card numbers, and routing numbers",
+    "full card numbers",
     "financial actions (payments, transfers)",
 )
+# Field-level permissions for account identifiers (paper section 6: identity and
+# account identifiers are separate from balances and transactions). A consent
+# lists the ones it releases in ``account_number_fields``.
+ACCOUNT_NUMBER_FIELDS = ("account_number", "routing_number")
 
 
 @dataclass(frozen=True)
@@ -61,6 +67,10 @@ OPERATIONS: dict[str, Operation] = {op.name: op for op in [
     Operation("get_balance_summary", ("balances",), (5, 4, 3),
               "Balance totals per currency (L5), by account type (L4), or per consented account (L3).",
               "account numbers and identifiers"),
+    Operation("get_account_numbers", ("account_details",), (1,),
+              "Full account and routing numbers of consented deposit accounts, for setting up deposits or "
+              "payments. Only the fields the consent names explicitly; otherwise approval with MFA.",
+              "card numbers, identity fields, balances, and transactions"),
     Operation("get_permitted_transactions", ("transactions",), (3, 2, 1),
               "Transaction rows. L3: month, category, amount. L2: adds date and merchant with "
               "identifiers masked and sensitive merchants withheld. L1: original fields of "
@@ -90,6 +100,10 @@ TASKS: dict[str, dict] = {
         "description": "What is this particular charge?",
         "operations": ["get_permitted_transactions"],
     },
+    "account_verification": {
+        "description": "Share my account and routing numbers for a deposit or payment setup",
+        "operations": ["get_account_numbers"],
+    },
     "payment_coverage": {
         "description": "Can I cover next month's payments?",
         "operations": ["get_balance_summary", "compute_cashflow", "find_recurring_charges"],
@@ -107,6 +121,7 @@ OUTPUT_SCHEMAS: dict[tuple[str, int], str] = {
     ("get_balance_summary", 5): "balance_total_v1",
     ("get_balance_summary", 4): "balance_by_type_v1",
     ("get_balance_summary", 3): "balance_by_account_v1",
+    ("get_account_numbers", 1): "account_numbers_v1",
     ("get_permitted_transactions", 3): "transactions_l3_v1",
     ("get_permitted_transactions", 2): "transactions_l2_v1",
     ("get_permitted_transactions", 1): "transactions_l1_v1",
@@ -118,8 +133,9 @@ MAX_L1_RECORDS = 10         # L1 is "selected" records only
 
 # MFA is required for approvals that reach merchant-level detail, sensitive
 # categories, or an extra data category.
-def approval_needs_mfa(level: int, sensitive: list[str], extra_categories: list[str]) -> bool:
-    return level <= 2 or bool(sensitive) or bool(extra_categories)
+def approval_needs_mfa(level: int, sensitive: list[str], extra_categories: list[str],
+                       fields: list[str] | None = None) -> bool:
+    return level <= 2 or bool(sensitive) or bool(extra_categories) or bool(fields)
 
 
 APPROVAL_PENDING_TTL = 600      # an unanswered request times out (seconds)

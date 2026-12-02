@@ -31,7 +31,7 @@ from decimal import Decimal
 
 from . import calc
 from .derive import SENSITIVE_CATEGORIES, RecurringGroup, Txn, enrich, find_recurring
-from .policy import (APPROVAL_GRANT_TTL, APPROVAL_PENDING_TTL, LEVEL_NAMES, MAX_L1_RECORDS,
+from .policy import (ACCOUNT_NUMBER_FIELDS, APPROVAL_GRANT_TTL, APPROVAL_PENDING_TTL, LEVEL_NAMES, MAX_L1_RECORDS,
                      NON_OVERRIDABLE, OPERATIONS, OUTPUT_SCHEMAS, SERVED_CATEGORIES, TASKS,
                      approval_needs_mfa)
 from .release import ReleaseBlocked, check_error, check_release
@@ -204,6 +204,7 @@ class Gateway:
             "restriction_level": g.restriction_level,
             "restriction_level_name": LEVEL_NAMES[g.restriction_level],
             "sensitive_categories_released": sorted(g.sensitive_allowed),
+            "account_number_fields_released": list(g.record.get("account_number_fields", [])),
             "expires_in_seconds": max(0, int(g.expires_at - now)),
             "releases_used": used, "releases_remaining": max(0, g.max_disclosures - used),
             "minimum_interval_seconds": g.minimum_interval_seconds,
@@ -246,9 +247,15 @@ class Gateway:
             if replay:
                 return replay
             self._precheck_limits(plan)
-            data = self._load(grant, refresh=bool(args.get("refresh")))
-            env = self._compute(plan, data)
-            self._check(plan, data, env)
+            if operation == "get_account_numbers":
+                env, numbers = self._account_numbers(plan)
+                check_release(env, level=plan.level, schema=env["output_schema"], txns=[],
+                              sensitive_allowed=set(), allowed_numbers=numbers,
+                              protected_terms=self.store.protected_terms(plan.grant.user_id))
+            else:
+                data = self._load(grant, refresh=bool(args.get("refresh")))
+                env = self._compute(plan, data)
+                self._check(plan, data, env)
             env = self._commit(ctx, plan, env)
             self.store.audit(self.clock.now(), ctx.client_id, consent_id, operation, "released",
                              f"level={plan.level}")
@@ -369,6 +376,14 @@ class Gateway:
         extra_sensitive = sorted(sensitive_req - grant.sensitive_allowed)
         if extra_sensitive:
             missing["include_sensitive"] = extra_sensitive
+        if operation == "get_account_numbers":
+            fields = args.get("fields") or list(ACCOUNT_NUMBER_FIELDS)
+            if not isinstance(fields, list) or set(fields) - set(ACCOUNT_NUMBER_FIELDS):
+                raise Denied("invalid_argument", f"fields accepts {list(ACCOUNT_NUMBER_FIELDS)}.")
+            args["fields"] = sorted(set(fields))
+            extra_fields = sorted(set(fields) - set(grant.record.get("account_number_fields", [])))
+            if extra_fields:
+                missing["fields"] = extra_fields
 
         plan = Plan(grant, operation, level, args, months, period, refs, set(grant.sensitive_allowed))
         if operation in AGGREGATE_OPS:
@@ -398,6 +413,8 @@ class Gateway:
             s["include_sensitive"] = missing["include_sensitive"]
         if missing.get("data_categories"):
             s["data_categories"] = missing["data_categories"]
+        if missing.get("fields"):
+            s["fields"] = missing["fields"]
         return s
 
     # -------------------------------------------------------------- approvals
@@ -426,9 +443,14 @@ class Gateway:
             cats = sorted(set(scope.get("data_categories") or []))
             if any(c not in SERVED_CATEGORIES for c in cats):
                 raise Denied("non_overridable", "That data category is not available through this gateway.")
+            fields = sorted(set(scope.get("fields") or []))
+            if set(fields) - set(ACCOUNT_NUMBER_FIELDS) or (fields and operation != "get_account_numbers"):
+                raise Denied("invalid_argument", f"fields accepts {list(ACCOUNT_NUMBER_FIELDS)} "
+                             "for get_account_numbers only.")
             norm = {"operation": operation, "level": level, "months": months if scope.get("months") else [],
-                    "accounts": sorted(accounts), "include_sensitive": sensitive, "data_categories": cats}
-            mfa = approval_needs_mfa(level, sensitive, cats)
+                    "accounts": sorted(accounts), "include_sensitive": sensitive, "data_categories": cats,
+                    "fields": fields}
+            mfa = approval_needs_mfa(level, sensitive, cats, fields)
             now = self.clock.now()
             for row in self.store.list_approvals("pending"):
                 if (row["consent_id"] == consent_id and row["client_id"] == ctx.client_id
@@ -464,6 +486,9 @@ class Gateway:
                          + " merchants or categories, which may reveal medical, mental health, or legal activity.")
         if scope["data_categories"]:
             parts.append("It adds the data categories: " + ", ".join(scope["data_categories"]) + ".")
+        if scope.get("fields"):
+            parts.append("It releases the full " + " and ".join(f.replace("_", " ") for f in scope["fields"])
+                         + ", which can be used to set up payments from the account.")
         parts.append(f"Current consent: level {g.restriction_level}. Allow one retrieval?")
         parts.append(f"(Operation scope: {op.summary})")
         return " ".join(parts)
@@ -516,7 +541,8 @@ class Gateway:
               and (not sc["months"] or set(plan.months) <= set(sc["months"]) and plan.months)
               and (not sc["accounts"] or set(plan.args.get("accounts") or ["*"]) <= set(sc["accounts"]))
               and set(missing.get("include_sensitive", [])) <= set(sc["include_sensitive"])
-              and set(missing.get("data_categories", [])) <= set(sc["data_categories"]))
+              and set(missing.get("data_categories", [])) <= set(sc["data_categories"])
+              and set(missing.get("fields", [])) <= set(sc.get("fields", [])))
         if not ok:
             raise Denied("approval_scope_mismatch", "The approval does not cover this exact request. "
                          "A changed request needs a new decision.")
@@ -726,6 +752,45 @@ class Gateway:
                "result": result, "coverage": self._coverage(plan, data, scoped),
                "excludes": OPERATIONS[op].excludes, "notes": notes}
         return env
+
+    def _account_numbers(self, plan: Plan) -> tuple[dict, set[str]]:
+        """Full numbers for the fields this request may release (granted
+        explicitly, or covered by an approval). Reads payment-networks only;
+        no transactions or balances are loaded."""
+        fields = set(plan.args["fields"])
+        rows, numbers, failed = [], set(), 0
+        for ref in plan.account_refs:
+            try:
+                acct = self.connector.account_detail(ref)
+                if acct.category != "DEPOSIT_ACCOUNT":
+                    raise SourceError("not a deposit account")  # cards have no payment networks
+                nets = self.connector.payment_networks(ref)
+            except SourceError:
+                failed += 1
+                continue
+            out = []
+            for n in nets:
+                item = {"type": n.get("type", "")}
+                if "account_number" in fields and n.get("identifier"):
+                    item["account_number"] = n["identifier"]
+                    numbers.add(n["identifier"])
+                if "routing_number" in fields and n.get("bankId"):
+                    item["routing_number"] = n["bankId"]
+                    numbers.add(n["bankId"])
+                out.append(item)
+            rows.append({"account": plan.grant.labels[ref], "account_type": acct.account_type.lower(),
+                         "networks": out})
+        op = plan.operation
+        notes = [f"{failed} consented account(s) have no payment networks (for example a credit card)."] if failed else []
+        env = {"status": "ok", "consent_id": plan.grant.consent_id, "operation": op, "level": plan.level,
+               "level_name": LEVEL_NAMES[plan.level], "output_schema": OUTPUT_SCHEMAS[(op, plan.level)],
+               "result": {"accounts": rows, "fields_released": sorted(fields),
+                          "basis": "Released because the consent (or a one-time approval) names these fields."},
+               "coverage": {"status": "partial" if failed else "complete",
+                            "accounts_included": len(rows), "accounts_unavailable": failed,
+                            "pending_excluded_count": 0, "notes": notes},
+               "excludes": OPERATIONS[op].excludes, "notes": []}
+        return env, numbers
 
     def _balances(self, plan: Plan, data: SourceData) -> dict:
         accts = [a for a in data.accounts if a.account_id in plan.account_refs]

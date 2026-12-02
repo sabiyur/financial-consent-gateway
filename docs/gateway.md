@@ -72,7 +72,7 @@ the least detailed supported answer").
 
 | Level | What leaves the gateway | Operations |
 |---|---|---|
-| L1 selected raw records | Original source fields of 1 to 10 records chosen by ref | `get_permitted_transactions(level=1, refs=[...])` |
+| L1 selected raw records | Original source fields of 1 to 10 records chosen by ref; full account and routing numbers for fields the consent names | `get_permitted_transactions(level=1, refs=[...])`, `get_account_numbers` |
 | L2 identity-masked records | Date, merchant, amount, masked account number. Possibly sensitive or unclassified merchants are withheld unless approved | `get_permitted_transactions(level=2)`, `find_recurring_charges(include_merchant=true)` |
 | L3 categorized transactions | Month, broad category, direction, amount, currency, account type | `get_permitted_transactions` (default), `get_balance_summary(level=3)` |
 | L4 grouped summaries | Totals by category and/or month, with small groups merged | `group_spending`, `compute_cashflow(group_by="month")`, `find_recurring_charges`, `get_balance_summary(level=4)` |
@@ -83,9 +83,19 @@ Each (operation, level) pair has a named output schema (`spending_total_v1`,
 the level number alone never decides what is released (§5).
 
 **Never released at any level:** identity fields (name, address, contact
-details, date of birth, tax ID), full account, card, and routing numbers, and
-financial actions. No operation reads the bank's `/customers/current`,
-`/contact`, or `/payment-networks` endpoints at all.
+details, date of birth, tax ID), full card numbers, and financial actions. No
+operation reads the bank's `/customers/current` or `/contact` endpoints.
+
+**Account and routing numbers (§6: account identifiers are their own
+category).** Only `get_account_numbers` releases them, and only when all of
+these hold: the grant's task is `account_verification`, it includes the
+`account_details` data category, its `account_number_fields` names the field
+(`account_number`, `routing_number`, or both), and its ceiling is L1. A field
+the grant does not name, or a ceiling above L1, returns `approval_required`;
+the approval needs MFA and covers one retrieval. The operation reads only
+`/accounts/{id}` and `/payment-networks` for consented deposit accounts (no
+transactions or balances), never card numbers, and the output check allows
+exactly the released numbers and blocks every other long digit run.
 
 **Sensitive categories (§5, §13).** Medical, mental health, and legal spending
 appear as `other_services` at L3 and L4. A grant can name sensitive categories
@@ -134,6 +144,7 @@ Task contracts (§3):
 | `subscription_review` | `find_recurring_charges` |
 | `charge_investigation` | `get_permitted_transactions` |
 | `payment_coverage` | `get_balance_summary`, `compute_cashflow`, `find_recurring_charges` |
+| `account_verification` | `get_account_numbers` |
 
 Data categories are separate from levels: `compute_cashflow` needs
 `transactions` and `income`; `get_balance_summary` needs `balances`. At L2 and L3,
