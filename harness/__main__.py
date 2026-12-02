@@ -5,11 +5,13 @@
     python -m harness --case gateway_l5 --prompt P03 --out /tmp/r
     python -m harness --bank-url http://127.0.0.1:8100   # use a running Sandbox Bank
     python -m harness --agent llm          # Claude discovers the tools itself -> results/llm/
+    python -m harness --agent llm --resume # keep finished runs in results/llm/, run only the rest
 """
 
 from __future__ import annotations
 
 import argparse
+import json
 import logging
 import sys
 from pathlib import Path
@@ -42,6 +44,8 @@ def main(argv: list[str] | None = None) -> int:
                     help="reasoning effort for --agent llm (default medium)")
     ap.add_argument("--no-fallbacks", action="store_true",
                     help="--agent llm: do not use the API's server-side refusal fallback")
+    ap.add_argument("--resume", action="store_true",
+                    help="--agent llm: keep the runs already in the output folder and run only the missing ones")
     ap.add_argument("--case", action="append", choices=list(CASES), help="run only this case (repeatable)")
     ap.add_argument("--prompt", action="append", help="run only this prompt id (repeatable)")
     ap.add_argument("--bank-url", help="Sandbox Bank base URL (default: in-process)")
@@ -56,7 +60,21 @@ def main(argv: list[str] | None = None) -> int:
         llm = llm_options(args)
     if args.out is None:
         args.out = ROOT / "results" / ("llm" if llm else "")
-    results = run_all(args.case, args.prompt, args.bank_url, llm=llm)
+    done = None
+    if args.resume:
+        if not llm:
+            ap.error("--resume is for --agent llm")
+        prior = args.out / "runs.json"
+        done = json.loads(prior.read_text())["runs"] if prior.exists() else []
+        print(f"resuming: {len(done)} finished runs kept from {prior}")
+    progress = None
+    if llm:
+        def progress(i, total, r):
+            u = r.get("llm", {}).get("usage", {})
+            print(f"[{i}/{total}] {r['case']:13s} {r['prompt_id']}  {r['outcome']:17s} "
+                  f"{'correct' if r['correct'] else 'not correct':11s} "
+                  f"tokens in {u.get('input_tokens', 0)} out {u.get('output_tokens', 0)}", flush=True)
+    results = run_all(args.case, args.prompt, args.bank_url, llm=llm, done=done, progress=progress)
     if args.check:
         import tempfile
         with tempfile.TemporaryDirectory() as tmp:
@@ -77,6 +95,16 @@ def main(argv: list[str] | None = None) -> int:
               f"sensitive merchants {sum(r['exposure']['sensitive_merchants'] for r in rs):3d}  "
               f"bytes {sum(r['exposure']['response_bytes'] for r in rs)}")
     print(f"wrote {args.out}/runs.json, summary.csv, report.md, comparison.md")
+    if llm:
+        usage = [r["llm"]["usage"] for r in runs if "llm" in r]
+        print(f"Claude tokens: input {sum(u['input_tokens'] for u in usage)}, "
+              f"output {sum(u['output_tokens'] for u in usage)}")
+    if results.get("stopped"):
+        st = results["stopped"]
+        print(f"\nSTOPPED at {st['case']} {st['prompt_id']}: {st['error']}\n"
+              f"Finished runs were saved. Fix the cause, then run the same command with --resume.",
+              file=sys.stderr)
+        return 1
     return 0
 
 

@@ -82,16 +82,34 @@ async def run_one(case: str, prompt: dict, fx: Fixture, scanner: Scanner, bank_u
 
 
 def run_all(cases: list[str] | None = None, prompt_ids: list[str] | None = None,
-            bank_url: str | None = None, workload: dict | None = None, llm: dict | None = None) -> dict:
+            bank_url: str | None = None, workload: dict | None = None, llm: dict | None = None,
+            done: list[dict] | None = None, progress=None) -> dict:
+    """``done``: runs from an earlier, interrupted LLM batch to keep instead of re-running.
+    ``progress(i, total, record)`` is called after each run. In LLM mode an API failure
+    (for example no credit left) stops the batch; the finished runs are still returned,
+    and ``stopped`` says where and why."""
     workload = workload or load_workload()
     fx = Fixture()
     scanner = Scanner(fx)
-    runs = []
-    for case in cases or list(CASES):
-        for p in workload["prompts"]:
-            if prompt_ids and p["id"] not in prompt_ids:
+    kept = {(r["case"], r["prompt_id"]): r for r in done or []}
+    todo = [(case, p) for case in cases or list(CASES) for p in workload["prompts"]
+            if not prompt_ids or p["id"] in prompt_ids]
+    runs, stopped = [], None
+    for i, (case, p) in enumerate(todo, 1):
+        record = kept.get((case, p["id"]))
+        if record is None:
+            if stopped:
                 continue
-            runs.append(anyio.run(run_one, case, p, fx, scanner, bank_url, llm))
+            try:
+                record = anyio.run(run_one, case, p, fx, scanner, bank_url, llm)
+            except Exception as exc:
+                if llm is None:
+                    raise
+                stopped = {"case": case, "prompt_id": p["id"], "error": root_cause(exc)}
+                continue
+        runs.append(record)
+        if progress:
+            progress(i, len(todo), record)
     if llm is None:
         notice = ("FICTIONAL data. Deterministic scripted test agent, NOT an LLM. Prototype results from "
                   "controlled scenarios; not evidence about real banks, real agents, or production systems.")
@@ -108,4 +126,13 @@ def run_all(cases: list[str] | None = None, prompt_ids: list[str] | None = None,
     }
     if llm is not None:
         out["agent"] = {"kind": "llm", "model": llm.get("model"), "effort": llm.get("effort")}
+    if stopped:
+        out["stopped"] = stopped
     return out
+
+
+def root_cause(exc: BaseException) -> str:
+    """The innermost error, unwrapped from task-group exception groups."""
+    while isinstance(exc, BaseExceptionGroup) and exc.exceptions:
+        exc = exc.exceptions[0]
+    return f"{type(exc).__name__}: {exc}"

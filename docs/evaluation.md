@@ -113,7 +113,13 @@ export ANTHROPIC_API_KEY=sk-ant-...        # your own key; never commit it
 python -m harness --agent llm              # all 40 pairs -> results/llm/
 python -m harness --agent llm --case gateway_l3 --prompt P08 --out /tmp/one
 python -m harness --agent llm --model claude-opus-5-5 --effort high
+python -m harness --agent llm --resume     # after a stop: keep finished runs, run the rest
 ```
+
+The LLM run prints one line per (case, prompt) with the outcome and token
+use. If the API fails partway (for example, the account runs out of credit),
+the batch stops, the finished runs are written, and `--resume` later runs only
+the missing pairs, so nothing is paid for twice.
 
 For each (prompt, case) Claude gets only:
 
