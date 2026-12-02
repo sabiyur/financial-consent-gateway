@@ -112,6 +112,7 @@ pip install anthropic
 export ANTHROPIC_API_KEY=sk-ant-...        # your own key; never commit it
 python -m harness --agent llm              # all 40 pairs -> results/llm/
 python -m harness --agent llm --case gateway_l3 --prompt P08 --out /tmp/one
+python -m harness --agent llm --model claude-haiku-5-5   # low-cost model
 python -m harness --agent llm --model claude-opus-5-5 --effort high
 python -m harness --agent llm --resume     # after a stop: keep finished runs, run the rest
 ```
@@ -137,7 +138,8 @@ Claude decides which tools to call, with which arguments, in what order, and
 does its own arithmetic. The loop is the Claude Messages API tool loop, hosted
 by the harness because the MCP servers run in memory. Defaults: model
 `claude-opus-5-5`, adaptive thinking, effort `medium`, at most 25 model turns,
-and the API's server-side refusal fallback (`--no-fallbacks` turns it off).
+and the API's server-side refusal fallback (`--no-fallbacks` turns it off;
+it is left out automatically for Claude Haiku, which has none).
 Every call goes through the same recorder, so exposure, bank calls and
 correctness are measured exactly as in the scripted run. Each record also
 keeps the model's free-text reply, turns, and token usage under `llm`.
