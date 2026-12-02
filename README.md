@@ -17,7 +17,7 @@ Agents: A Platform Architecture for Consent and Controlled Disclosure*.
 | `gateway_mcp/` | **Financial Data Consent Gateway** MCP server | ✅ step 2 |
 | `raw_bank_mcp/` | Raw-data MCP baseline (deliberately unfiltered) | ✅ step 3 |
 | `prompts/` | 10-prompt test workload with consent scopes and expected outcomes | ✅ step 4 |
-| `harness/` | Scripted test agent and comparison harness (3 cases) | ✅ step 4 |
+| `harness/` | Scripted test agent and comparison harness (4 cases) | ✅ step 4 |
 | `results/` | Generated run output: traces, summary CSV, report | ✅ step 4 |
 
 ## Sandbox Bank (mock data provider)
@@ -116,15 +116,16 @@ Tools: `get_customer`, `list_accounts`, `get_account`, `get_transactions`,
 
 ## Evaluation harness
 
-Runs the 10 test prompts under three cases (gateway with an L3 ceiling,
-gateway with an L5 ceiling, raw baseline) with a **deterministic scripted
+Runs the 10 test prompts under four cases (gateway with an L1, L3, or L5
+consent ceiling, and the raw baseline) with a **deterministic scripted
 agent, not an LLM**, and records every tool call, the data returned, privacy
 exposure by category, Sandbox Bank calls, and task correctness against known
 answers. See [docs/evaluation.md](docs/evaluation.md); the generated report is
-[results/report.md](results/report.md).
+[results/report.md](results/report.md), and
+[results/comparison.md](results/comparison.md) shows what each setup shared, prompt by prompt.
 
 ```bash
-python -m harness            # run all 30 (prompt, case) pairs, write results/
+python -m harness            # run all 40 (prompt, case) pairs, write results/
 python -m harness --check    # verify committed results/ match a fresh run
 ```
 

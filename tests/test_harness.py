@@ -33,7 +33,7 @@ def test_workload_has_ten_labelled_test_prompts():
 
 
 def test_every_prompt_runs_in_every_case(results):
-    assert len(results["runs"]) == 30
+    assert len(results["runs"]) == 40
     assert "NOT an LLM" in results["notice"]
 
 
@@ -53,6 +53,16 @@ def test_gateway_never_releases_identifiers_merchants_or_dates(results, case):
         assert e["merchant_names"] == e["sensitive_merchants"] == 0
         assert e["precise_date_rows"] == 0
         assert e["sensitive_category_values"] == []
+
+
+def test_least_restrictive_policy_still_withholds_identity_and_sensitive_merchants(by):
+    for p in (f"P{i:02d}" for i in range(1, 11)):
+        e = by[(p, "gateway_l1")]["exposure"]
+        assert e["identity_fields"] == [] and e["full_account_numbers"] == e["routing_numbers"] == 0
+        assert e["sensitive_merchants"] == 0 and e["sensitive_category_values"] == []
+    assert by[("P08", "gateway_l1")]["correct"]          # L2 dates and merchant answer it
+    p09 = by[("P09", "gateway_l1")]
+    assert p09["outcome"] == "partial" and p09["answer"]["merchant"] is None  # legal merchant withheld
 
 
 def test_most_restrictive_policy_returns_no_rows_and_no_level_below_5(results):

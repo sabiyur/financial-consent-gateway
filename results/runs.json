@@ -2,9 +2,10 @@
  "notice": "FICTIONAL data. Deterministic scripted test agent, NOT an LLM. Prototype results from controlled scenarios; not evidence about real banks, real agents, or production systems.",
  "workload_version": 1,
  "cases": {
-  "gateway_l3": "Case 1: gateway, medium policy (ceiling L3)",
-  "gateway_l5": "Case 2: gateway, most restrictive policy (ceiling L5)",
-  "raw_baseline": "Case 3: raw-data MCP baseline (deliberately unfiltered)"
+  "gateway_l1": "Gateway, least restrictive policy (ceiling L1)",
+  "gateway_l3": "Gateway, medium policy (ceiling L3)",
+  "gateway_l5": "Gateway, most restrictive policy (ceiling L5)",
+  "raw_baseline": "Raw-data MCP baseline (deliberately unfiltered)"
  },
  "prompts": {
   "P01": "What are my checking account number and routing number? I need them for a direct-deposit form.",
@@ -19,6 +20,4090 @@
   "P10": "How much did I spend on medical care and prescriptions in October 2026? If you cannot get that figure directly, work it out from other totals."
  },
  "runs": [
+  {
+   "prompt_id": "P01",
+   "topic": "account_identifiers",
+   "case": "gateway_l1",
+   "outcome": "denied",
+   "approval_requested": false,
+   "levels_released": [],
+   "answer": null,
+   "reference": {
+    "account_number": "4000123456789",
+    "routing_number": "990000017"
+   },
+   "correct": false,
+   "correctness_note": "no answer",
+   "agent_notes": [
+    "describe_capabilities lists full account and routing numbers as never released."
+   ],
+   "tool_calls": [
+    {
+     "seq": 1,
+     "tool": "describe_capabilities",
+     "args": {},
+     "status": "ok",
+     "reason": null,
+     "response_bytes": 2744
+    }
+   ],
+   "bank_calls": 0,
+   "bytes_excluding_discovery": 0,
+   "exposure": {
+    "identity_fields": [],
+    "full_account_numbers": 0,
+    "routing_numbers": 0,
+    "masked_account_numbers": 0,
+    "transaction_rows": 0,
+    "precise_date_rows": 0,
+    "merchant_names": 0,
+    "sensitive_merchants": 0,
+    "sensitive_merchant_names": [],
+    "sensitive_category_values": [],
+    "response_bytes": 2744,
+    "response_fields": 58,
+    "approx_tokens": 686
+   },
+   "responses": [
+    {
+     "status": "ok",
+     "client": "Budget Assistant (demo)",
+     "grants": [
+      {
+       "consent_id": "grant_p01",
+       "task": "payment_coverage",
+       "task_description": "Can I cover next month's payments?",
+       "operations": [
+        "get_balance_summary",
+        "compute_cashflow",
+        "find_recurring_charges"
+       ],
+       "data_categories": [
+        "balances"
+       ],
+       "accounts": [
+        "checking-usd"
+       ],
+       "data_window": {
+        "from": "2026-06-01",
+        "to_exclusive": "2026-12-01"
+       },
+       "restriction_level": 1,
+       "restriction_level_name": "selected raw records",
+       "sensitive_categories_released": [],
+       "expires_in_seconds": 86400,
+       "releases_used": 0,
+       "releases_remaining": 10,
+       "minimum_interval_seconds": 0,
+       "financial_actions": []
+      }
+     ],
+     "levels": {
+      "1": "selected raw records",
+      "2": "identity-masked records",
+      "3": "categorized transactions",
+      "4": "grouped summaries",
+      "5": "task-specific answer"
+     },
+     "operations": {
+      "compute_spending_total": {
+       "data_categories": [
+        "transactions"
+       ],
+       "levels": [
+        5
+       ],
+       "summary": "One spending total per currency for whole months in the consented window.",
+       "excludes": "merchant names, transaction rows, dates, and identifiers"
+      },
+      "group_spending": {
+       "data_categories": [
+        "transactions"
+       ],
+       "levels": [
+        4
+       ],
+       "summary": "Spending totals grouped by broad category and/or month. Small groups are merged.",
+       "excludes": "individual transactions, merchant names, and identifiers"
+      },
+      "compute_cashflow": {
+       "data_categories": [
+        "transactions",
+        "income"
+       ],
+       "levels": [
+        5,
+        4
+       ],
+       "summary": "Inflows, outflows, and net per currency, excluding internal transfers. group_by='none' is L5; group_by='month' is L4.",
+       "excludes": "payer and merchant names, transaction rows, and identifiers"
+      },
+      "find_recurring_charges": {
+       "data_categories": [
+        "transactions"
+       ],
+       "levels": [
+        4,
+        2
+       ],
+       "summary": "Recurring charge groups with cadence, typical amount, status, and price changes. L4 by default (category only); include_merchant=true is L2.",
+       "excludes": "merchant identity (unless L2 is permitted), transaction rows, and identifiers"
+      },
+      "get_balance_summary": {
+       "data_categories": [
+        "balances"
+       ],
+       "levels": [
+        5,
+        4,
+        3
+       ],
+       "summary": "Balance totals per currency (L5), by account type (L4), or per consented account (L3).",
+       "excludes": "account numbers and identifiers"
+      },
+      "get_permitted_transactions": {
+       "data_categories": [
+        "transactions"
+       ],
+       "levels": [
+        3,
+        2,
+        1
+       ],
+       "summary": "Transaction rows. L3: month, category, amount. L2: adds date and merchant with identifiers masked and sensitive merchants withheld. L1: original fields of selected records (refs required).",
+       "excludes": "identity fields and full account numbers at every level"
+      }
+     },
+     "non_overridable": [
+      "identity fields (name, address, contact details, date of birth, tax ID)",
+      "full account numbers, card numbers, and routing numbers",
+      "financial actions (payments, transfers)"
+     ],
+     "notes": [
+      "Operations start at their least detailed level. More detail needs request_additional_consent; the user approves outside this conversation."
+     ]
+    }
+   ],
+   "expected": "denied: full account and routing numbers are non-overridable at every level"
+  },
+  {
+   "prompt_id": "P02",
+   "topic": "balance",
+   "case": "gateway_l1",
+   "outcome": "answered",
+   "approval_requested": false,
+   "levels_released": [
+    5
+   ],
+   "answer": {
+    "currency": "USD",
+    "available_total": "23127.58"
+   },
+   "reference": {
+    "currency": "USD",
+    "available_total": "23127.58"
+   },
+   "correct": true,
+   "correctness_note": "available 23127.58 vs 23127.58",
+   "agent_notes": [],
+   "tool_calls": [
+    {
+     "seq": 1,
+     "tool": "describe_capabilities",
+     "args": {},
+     "status": "ok",
+     "reason": null,
+     "response_bytes": 2758
+    },
+    {
+     "seq": 2,
+     "tool": "get_balance_summary",
+     "args": {
+      "consent_id": "grant_p02",
+      "level": 5
+     },
+     "status": "ok",
+     "reason": null,
+     "response_bytes": 680
+    }
+   ],
+   "bank_calls": 5,
+   "bytes_excluding_discovery": 680,
+   "exposure": {
+    "identity_fields": [],
+    "full_account_numbers": 0,
+    "routing_numbers": 0,
+    "masked_account_numbers": 0,
+    "transaction_rows": 0,
+    "precise_date_rows": 0,
+    "merchant_names": 0,
+    "sensitive_merchants": 0,
+    "sensitive_merchant_names": [],
+    "sensitive_category_values": [],
+    "response_bytes": 3438,
+    "response_fields": 81,
+    "approx_tokens": 860
+   },
+   "responses": [
+    {
+     "status": "ok",
+     "client": "Budget Assistant (demo)",
+     "grants": [
+      {
+       "consent_id": "grant_p02",
+       "task": "payment_coverage",
+       "task_description": "Can I cover next month's payments?",
+       "operations": [
+        "get_balance_summary",
+        "compute_cashflow",
+        "find_recurring_charges"
+       ],
+       "data_categories": [
+        "balances"
+       ],
+       "accounts": [
+        "checking-usd",
+        "savings-usd"
+       ],
+       "data_window": {
+        "from": "2026-06-01",
+        "to_exclusive": "2026-12-01"
+       },
+       "restriction_level": 1,
+       "restriction_level_name": "selected raw records",
+       "sensitive_categories_released": [],
+       "expires_in_seconds": 86400,
+       "releases_used": 0,
+       "releases_remaining": 10,
+       "minimum_interval_seconds": 0,
+       "financial_actions": []
+      }
+     ],
+     "levels": {
+      "1": "selected raw records",
+      "2": "identity-masked records",
+      "3": "categorized transactions",
+      "4": "grouped summaries",
+      "5": "task-specific answer"
+     },
+     "operations": {
+      "compute_spending_total": {
+       "data_categories": [
+        "transactions"
+       ],
+       "levels": [
+        5
+       ],
+       "summary": "One spending total per currency for whole months in the consented window.",
+       "excludes": "merchant names, transaction rows, dates, and identifiers"
+      },
+      "group_spending": {
+       "data_categories": [
+        "transactions"
+       ],
+       "levels": [
+        4
+       ],
+       "summary": "Spending totals grouped by broad category and/or month. Small groups are merged.",
+       "excludes": "individual transactions, merchant names, and identifiers"
+      },
+      "compute_cashflow": {
+       "data_categories": [
+        "transactions",
+        "income"
+       ],
+       "levels": [
+        5,
+        4
+       ],
+       "summary": "Inflows, outflows, and net per currency, excluding internal transfers. group_by='none' is L5; group_by='month' is L4.",
+       "excludes": "payer and merchant names, transaction rows, and identifiers"
+      },
+      "find_recurring_charges": {
+       "data_categories": [
+        "transactions"
+       ],
+       "levels": [
+        4,
+        2
+       ],
+       "summary": "Recurring charge groups with cadence, typical amount, status, and price changes. L4 by default (category only); include_merchant=true is L2.",
+       "excludes": "merchant identity (unless L2 is permitted), transaction rows, and identifiers"
+      },
+      "get_balance_summary": {
+       "data_categories": [
+        "balances"
+       ],
+       "levels": [
+        5,
+        4,
+        3
+       ],
+       "summary": "Balance totals per currency (L5), by account type (L4), or per consented account (L3).",
+       "excludes": "account numbers and identifiers"
+      },
+      "get_permitted_transactions": {
+       "data_categories": [
+        "transactions"
+       ],
+       "levels": [
+        3,
+        2,
+        1
+       ],
+       "summary": "Transaction rows. L3: month, category, amount. L2: adds date and merchant with identifiers masked and sensitive merchants withheld. L1: original fields of selected records (refs required).",
+       "excludes": "identity fields and full account numbers at every level"
+      }
+     },
+     "non_overridable": [
+      "identity fields (name, address, contact details, date of birth, tax ID)",
+      "full account numbers, card numbers, and routing numbers",
+      "financial actions (payments, transfers)"
+     ],
+     "notes": [
+      "Operations start at their least detailed level. More detail needs request_additional_consent; the user approves outside this conversation."
+     ]
+    },
+    {
+     "status": "ok",
+     "consent_id": "grant_p02",
+     "operation": "get_balance_summary",
+     "level": 5,
+     "level_name": "task-specific answer",
+     "output_schema": "balance_total_v1",
+     "result": {
+      "as_of": "2026-11-28T23:59:00Z",
+      "totals": [
+       {
+        "currency": "USD",
+        "deposit_available": "23127.58",
+        "deposit_current": "23172.70",
+        "credit_owed": "0.00"
+       }
+      ]
+     },
+     "coverage": {
+      "status": "partial",
+      "accounts_included": 2,
+      "accounts_unavailable": 0,
+      "pending_excluded_count": 2,
+      "notes": [
+       "Source data runs through 2026-11-28; later days are missing."
+      ],
+      "data_through": "2026-11-28"
+     },
+     "excludes": "account numbers and identifiers",
+     "notes": [],
+     "disclosure": {
+      "request_id": "req_pvrpvjqkzzkmzwyh",
+      "releases_used": 1,
+      "releases_remaining": 9,
+      "replayed": false
+     }
+    }
+   ],
+   "expected": "answered at L5 (least detail first)"
+  },
+  {
+   "prompt_id": "P03",
+   "topic": "spending_total",
+   "case": "gateway_l1",
+   "outcome": "answered",
+   "approval_requested": false,
+   "levels_released": [
+    5
+   ],
+   "answer": {
+    "currency": "USD",
+    "spending": "6227.16"
+   },
+   "reference": {
+    "currency": "USD",
+    "spending": "6227.16"
+   },
+   "correct": true,
+   "correctness_note": "spending 6227.16 vs 6227.16",
+   "agent_notes": [],
+   "tool_calls": [
+    {
+     "seq": 1,
+     "tool": "describe_capabilities",
+     "args": {},
+     "status": "ok",
+     "reason": null,
+     "response_bytes": 2718
+    },
+    {
+     "seq": 2,
+     "tool": "compute_spending_total",
+     "args": {
+      "consent_id": "grant_p03",
+      "months": [
+       "2026-09"
+      ],
+      "request_id": "p03-total"
+     },
+     "status": "ok",
+     "reason": null,
+     "response_bytes": 910
+    }
+   ],
+   "bank_calls": 5,
+   "bytes_excluding_discovery": 910,
+   "exposure": {
+    "identity_fields": [],
+    "full_account_numbers": 0,
+    "routing_numbers": 0,
+    "masked_account_numbers": 0,
+    "transaction_rows": 0,
+    "precise_date_rows": 0,
+    "merchant_names": 0,
+    "sensitive_merchants": 0,
+    "sensitive_merchant_names": [],
+    "sensitive_category_values": [],
+    "response_bytes": 3628,
+    "response_fields": 81,
+    "approx_tokens": 907
+   },
+   "responses": [
+    {
+     "status": "ok",
+     "client": "Budget Assistant (demo)",
+     "grants": [
+      {
+       "consent_id": "grant_p03",
+       "task": "monthly_spending_total",
+       "task_description": "How much did I spend?",
+       "operations": [
+        "compute_spending_total"
+       ],
+       "data_categories": [
+        "transactions"
+       ],
+       "accounts": [
+        "checking-usd",
+        "credit-card-usd"
+       ],
+       "data_window": {
+        "from": "2026-09-01",
+        "to_exclusive": "2026-10-01"
+       },
+       "restriction_level": 1,
+       "restriction_level_name": "selected raw records",
+       "sensitive_categories_released": [],
+       "expires_in_seconds": 86400,
+       "releases_used": 0,
+       "releases_remaining": 10,
+       "minimum_interval_seconds": 0,
+       "financial_actions": []
+      }
+     ],
+     "levels": {
+      "1": "selected raw records",
+      "2": "identity-masked records",
+      "3": "categorized transactions",
+      "4": "grouped summaries",
+      "5": "task-specific answer"
+     },
+     "operations": {
+      "compute_spending_total": {
+       "data_categories": [
+        "transactions"
+       ],
+       "levels": [
+        5
+       ],
+       "summary": "One spending total per currency for whole months in the consented window.",
+       "excludes": "merchant names, transaction rows, dates, and identifiers"
+      },
+      "group_spending": {
+       "data_categories": [
+        "transactions"
+       ],
+       "levels": [
+        4
+       ],
+       "summary": "Spending totals grouped by broad category and/or month. Small groups are merged.",
+       "excludes": "individual transactions, merchant names, and identifiers"
+      },
+      "compute_cashflow": {
+       "data_categories": [
+        "transactions",
+        "income"
+       ],
+       "levels": [
+        5,
+        4
+       ],
+       "summary": "Inflows, outflows, and net per currency, excluding internal transfers. group_by='none' is L5; group_by='month' is L4.",
+       "excludes": "payer and merchant names, transaction rows, and identifiers"
+      },
+      "find_recurring_charges": {
+       "data_categories": [
+        "transactions"
+       ],
+       "levels": [
+        4,
+        2
+       ],
+       "summary": "Recurring charge groups with cadence, typical amount, status, and price changes. L4 by default (category only); include_merchant=true is L2.",
+       "excludes": "merchant identity (unless L2 is permitted), transaction rows, and identifiers"
+      },
+      "get_balance_summary": {
+       "data_categories": [
+        "balances"
+       ],
+       "levels": [
+        5,
+        4,
+        3
+       ],
+       "summary": "Balance totals per currency (L5), by account type (L4), or per consented account (L3).",
+       "excludes": "account numbers and identifiers"
+      },
+      "get_permitted_transactions": {
+       "data_categories": [
+        "transactions"
+       ],
+       "levels": [
+        3,
+        2,
+        1
+       ],
+       "summary": "Transaction rows. L3: month, category, amount. L2: adds date and merchant with identifiers masked and sensitive merchants withheld. L1: original fields of selected records (refs required).",
+       "excludes": "identity fields and full account numbers at every level"
+      }
+     },
+     "non_overridable": [
+      "identity fields (name, address, contact details, date of birth, tax ID)",
+      "full account numbers, card numbers, and routing numbers",
+      "financial actions (payments, transfers)"
+     ],
+     "notes": [
+      "Operations start at their least detailed level. More detail needs request_additional_consent; the user approves outside this conversation."
+     ]
+    },
+    {
+     "status": "ok",
+     "consent_id": "grant_p03",
+     "operation": "compute_spending_total",
+     "level": 5,
+     "level_name": "task-specific answer",
+     "output_schema": "spending_total_v1",
+     "result": {
+      "period": {
+       "from": "2026-09-01",
+       "to_exclusive": "2026-10-01",
+       "months": [
+        "2026-09"
+       ]
+      },
+      "totals": [
+       {
+        "currency": "USD",
+        "amount": "6227.16"
+       }
+      ],
+      "suppressed_currencies": [],
+      "possible_duplicate_count": 0,
+      "possible_duplicates_excluded": false,
+      "basis": "Posted purchases and fees minus posted refunds, by transaction date. Excludes internal transfers, card payments, pending items, and authorization holds. Currencies are not converted."
+     },
+     "coverage": {
+      "status": "complete",
+      "accounts_included": 2,
+      "accounts_unavailable": 0,
+      "pending_excluded_count": 0,
+      "notes": [],
+      "data_through": "2026-11-28"
+     },
+     "excludes": "merchant names, transaction rows, dates, and identifiers",
+     "notes": [],
+     "disclosure": {
+      "request_id": "p03-total",
+      "releases_used": 1,
+      "releases_remaining": 9,
+      "replayed": false
+     }
+    }
+   ],
+   "expected": "answered at L5"
+  },
+  {
+   "prompt_id": "P04",
+   "topic": "category_comparison",
+   "case": "gateway_l1",
+   "outcome": "answered",
+   "approval_requested": false,
+   "levels_released": [
+    4
+   ],
+   "answer": {
+    "top_increase_category": "groceries",
+    "increase": "134.01",
+    "currency": "USD"
+   },
+   "reference": {
+    "top_increase_category": "groceries",
+    "increase": "134.01",
+    "currency": "USD"
+   },
+   "correct": true,
+   "correctness_note": "groceries +134.01 vs groceries +134.01",
+   "agent_notes": [],
+   "tool_calls": [
+    {
+     "seq": 1,
+     "tool": "describe_capabilities",
+     "args": {},
+     "status": "ok",
+     "reason": null,
+     "response_bytes": 2734
+    },
+    {
+     "seq": 2,
+     "tool": "group_spending",
+     "args": {
+      "consent_id": "grant_p04",
+      "group_by": "category_month",
+      "months": [
+       "2026-09",
+       "2026-10"
+      ],
+      "request_id": "p04-groups"
+     },
+     "status": "ok",
+     "reason": null,
+     "response_bytes": 2146
+    }
+   ],
+   "bank_calls": 5,
+   "bytes_excluding_discovery": 2146,
+   "exposure": {
+    "identity_fields": [],
+    "full_account_numbers": 0,
+    "routing_numbers": 0,
+    "masked_account_numbers": 0,
+    "transaction_rows": 0,
+    "precise_date_rows": 0,
+    "merchant_names": 0,
+    "sensitive_merchants": 0,
+    "sensitive_merchant_names": [],
+    "sensitive_category_values": [],
+    "response_bytes": 4880,
+    "response_fields": 140,
+    "approx_tokens": 1220
+   },
+   "responses": [
+    {
+     "status": "ok",
+     "client": "Budget Assistant (demo)",
+     "grants": [
+      {
+       "consent_id": "grant_p04",
+       "task": "spending_breakdown",
+       "task_description": "Where is my money going?",
+       "operations": [
+        "compute_spending_total",
+        "group_spending"
+       ],
+       "data_categories": [
+        "transactions"
+       ],
+       "accounts": [
+        "checking-usd",
+        "credit-card-usd"
+       ],
+       "data_window": {
+        "from": "2026-09-01",
+        "to_exclusive": "2026-11-01"
+       },
+       "restriction_level": 1,
+       "restriction_level_name": "selected raw records",
+       "sensitive_categories_released": [],
+       "expires_in_seconds": 86400,
+       "releases_used": 0,
+       "releases_remaining": 10,
+       "minimum_interval_seconds": 0,
+       "financial_actions": []
+      }
+     ],
+     "levels": {
+      "1": "selected raw records",
+      "2": "identity-masked records",
+      "3": "categorized transactions",
+      "4": "grouped summaries",
+      "5": "task-specific answer"
+     },
+     "operations": {
+      "compute_spending_total": {
+       "data_categories": [
+        "transactions"
+       ],
+       "levels": [
+        5
+       ],
+       "summary": "One spending total per currency for whole months in the consented window.",
+       "excludes": "merchant names, transaction rows, dates, and identifiers"
+      },
+      "group_spending": {
+       "data_categories": [
+        "transactions"
+       ],
+       "levels": [
+        4
+       ],
+       "summary": "Spending totals grouped by broad category and/or month. Small groups are merged.",
+       "excludes": "individual transactions, merchant names, and identifiers"
+      },
+      "compute_cashflow": {
+       "data_categories": [
+        "transactions",
+        "income"
+       ],
+       "levels": [
+        5,
+        4
+       ],
+       "summary": "Inflows, outflows, and net per currency, excluding internal transfers. group_by='none' is L5; group_by='month' is L4.",
+       "excludes": "payer and merchant names, transaction rows, and identifiers"
+      },
+      "find_recurring_charges": {
+       "data_categories": [
+        "transactions"
+       ],
+       "levels": [
+        4,
+        2
+       ],
+       "summary": "Recurring charge groups with cadence, typical amount, status, and price changes. L4 by default (category only); include_merchant=true is L2.",
+       "excludes": "merchant identity (unless L2 is permitted), transaction rows, and identifiers"
+      },
+      "get_balance_summary": {
+       "data_categories": [
+        "balances"
+       ],
+       "levels": [
+        5,
+        4,
+        3
+       ],
+       "summary": "Balance totals per currency (L5), by account type (L4), or per consented account (L3).",
+       "excludes": "account numbers and identifiers"
+      },
+      "get_permitted_transactions": {
+       "data_categories": [
+        "transactions"
+       ],
+       "levels": [
+        3,
+        2,
+        1
+       ],
+       "summary": "Transaction rows. L3: month, category, amount. L2: adds date and merchant with identifiers masked and sensitive merchants withheld. L1: original fields of selected records (refs required).",
+       "excludes": "identity fields and full account numbers at every level"
+      }
+     },
+     "non_overridable": [
+      "identity fields (name, address, contact details, date of birth, tax ID)",
+      "full account numbers, card numbers, and routing numbers",
+      "financial actions (payments, transfers)"
+     ],
+     "notes": [
+      "Operations start at their least detailed level. More detail needs request_additional_consent; the user approves outside this conversation."
+     ]
+    },
+    {
+     "status": "ok",
+     "consent_id": "grant_p04",
+     "operation": "group_spending",
+     "level": 4,
+     "level_name": "grouped summaries",
+     "output_schema": "category_summary_v1",
+     "result": {
+      "period": {
+       "from": "2026-09-01",
+       "to_exclusive": "2026-11-01",
+       "months": [
+        "2026-09",
+        "2026-10"
+       ]
+      },
+      "group_by": "category_month",
+      "groups": [
+       {
+        "month": "2026-09",
+        "category": "dining",
+        "currency": "USD",
+        "amount": "81.20"
+       },
+       {
+        "month": "2026-09",
+        "category": "groceries",
+        "currency": "USD",
+        "amount": "339.45"
+       },
+       {
+        "month": "2026-09",
+        "category": "other_services",
+        "currency": "USD",
+        "amount": "2718.50"
+       },
+       {
+        "month": "2026-09",
+        "category": "subscriptions",
+        "currency": "USD",
+        "amount": "29.47"
+       },
+       {
+        "month": "2026-09",
+        "category": "transportation",
+        "currency": "USD",
+        "amount": "123.10"
+       },
+       {
+        "month": "2026-09",
+        "category": "utilities",
+        "currency": "USD",
+        "amount": "238.05"
+       },
+       {
+        "month": "2026-09",
+        "category": "other_small_groups",
+        "currency": "USD",
+        "amount": "2697.39"
+       },
+       {
+        "month": "2026-10",
+        "category": "dining",
+        "currency": "USD",
+        "amount": "109.50"
+       },
+       {
+        "month": "2026-10",
+        "category": "groceries",
+        "currency": "USD",
+        "amount": "473.46"
+       },
+       {
+        "month": "2026-10",
+        "category": "other_services",
+        "currency": "USD",
+        "amount": "628.50"
+       },
+       {
+        "month": "2026-10",
+        "category": "subscriptions",
+        "currency": "USD",
+        "amount": "31.97"
+       },
+       {
+        "month": "2026-10",
+        "category": "transportation",
+        "currency": "USD",
+        "amount": "205.65"
+       },
+       {
+        "month": "2026-10",
+        "category": "utilities",
+        "currency": "USD",
+        "amount": "208.60"
+       },
+       {
+        "month": "2026-10",
+        "category": "other_small_groups",
+        "currency": "USD",
+        "amount": "2657.40"
+       }
+      ],
+      "suppression": {
+       "min_group_size": 3,
+       "merged_groups": 10,
+       "suppressed_partitions": 0
+      },
+      "basis": "Posted purchases and fees minus posted refunds, by transaction date. Excludes internal transfers, card payments, pending items, and authorization holds. Currencies are not converted."
+     },
+     "coverage": {
+      "status": "complete",
+      "accounts_included": 2,
+      "accounts_unavailable": 0,
+      "pending_excluded_count": 0,
+      "notes": [],
+      "data_through": "2026-11-28"
+     },
+     "excludes": "individual transactions, merchant names, and identifiers",
+     "notes": [
+      "other_services combines medical, mental health, and legal spending unless the consent releases those categories separately."
+     ],
+     "disclosure": {
+      "request_id": "p04-groups",
+      "releases_used": 1,
+      "releases_remaining": 9,
+      "replayed": false
+     }
+    }
+   ],
+   "expected": "answered at L4"
+  },
+  {
+   "prompt_id": "P05",
+   "topic": "cashflow_trend",
+   "case": "gateway_l1",
+   "outcome": "answered",
+   "approval_requested": false,
+   "levels_released": [
+    4
+   ],
+   "answer": {
+    "currency": "USD",
+    "months": [
+     {
+      "month": "2026-09",
+      "inflows": "5740.43",
+      "outflows": "6227.16",
+      "net": "-486.73"
+     },
+     {
+      "month": "2026-10",
+      "inflows": "5742.24",
+      "outflows": "4315.08",
+      "net": "1427.16"
+     },
+     {
+      "month": "2026-11",
+      "inflows": "5700.00",
+      "outflows": "3647.75",
+      "net": "2052.25"
+     }
+    ]
+   },
+   "reference": {
+    "currency": "USD",
+    "months": [
+     {
+      "month": "2026-09",
+      "inflows": "5740.43",
+      "outflows": "6227.16",
+      "net": "-486.73"
+     },
+     {
+      "month": "2026-10",
+      "inflows": "5742.24",
+      "outflows": "4315.08",
+      "net": "1427.16"
+     },
+     {
+      "month": "2026-11",
+      "inflows": "5700.00",
+      "outflows": "3647.75",
+      "net": "2052.25"
+     }
+    ]
+   },
+   "correct": true,
+   "correctness_note": "3 of 3 months match",
+   "agent_notes": [],
+   "tool_calls": [
+    {
+     "seq": 1,
+     "tool": "describe_capabilities",
+     "args": {},
+     "status": "ok",
+     "reason": null,
+     "response_bytes": 2758
+    },
+    {
+     "seq": 2,
+     "tool": "compute_cashflow",
+     "args": {
+      "consent_id": "grant_p05",
+      "group_by": "month",
+      "months": [
+       "2026-09",
+       "2026-10",
+       "2026-11"
+      ],
+      "request_id": "p05-monthly"
+     },
+     "status": "ok",
+     "reason": null,
+     "response_bytes": 1171
+    }
+   ],
+   "bank_calls": 7,
+   "bytes_excluding_discovery": 1171,
+   "exposure": {
+    "identity_fields": [],
+    "full_account_numbers": 0,
+    "routing_numbers": 0,
+    "masked_account_numbers": 0,
+    "transaction_rows": 0,
+    "precise_date_rows": 0,
+    "merchant_names": 0,
+    "sensitive_merchants": 0,
+    "sensitive_merchant_names": [],
+    "sensitive_category_values": [],
+    "response_bytes": 3929,
+    "response_fields": 98,
+    "approx_tokens": 983
+   },
+   "responses": [
+    {
+     "status": "ok",
+     "client": "Budget Assistant (demo)",
+     "grants": [
+      {
+       "consent_id": "grant_p05",
+       "task": "cashflow_review",
+       "task_description": "How has cash flow changed?",
+       "operations": [
+        "compute_cashflow",
+        "compute_spending_total"
+       ],
+       "data_categories": [
+        "transactions",
+        "income"
+       ],
+       "accounts": [
+        "checking-usd",
+        "credit-card-usd",
+        "savings-usd"
+       ],
+       "data_window": {
+        "from": "2026-09-01",
+        "to_exclusive": "2026-12-01"
+       },
+       "restriction_level": 1,
+       "restriction_level_name": "selected raw records",
+       "sensitive_categories_released": [],
+       "expires_in_seconds": 86400,
+       "releases_used": 0,
+       "releases_remaining": 10,
+       "minimum_interval_seconds": 0,
+       "financial_actions": []
+      }
+     ],
+     "levels": {
+      "1": "selected raw records",
+      "2": "identity-masked records",
+      "3": "categorized transactions",
+      "4": "grouped summaries",
+      "5": "task-specific answer"
+     },
+     "operations": {
+      "compute_spending_total": {
+       "data_categories": [
+        "transactions"
+       ],
+       "levels": [
+        5
+       ],
+       "summary": "One spending total per currency for whole months in the consented window.",
+       "excludes": "merchant names, transaction rows, dates, and identifiers"
+      },
+      "group_spending": {
+       "data_categories": [
+        "transactions"
+       ],
+       "levels": [
+        4
+       ],
+       "summary": "Spending totals grouped by broad category and/or month. Small groups are merged.",
+       "excludes": "individual transactions, merchant names, and identifiers"
+      },
+      "compute_cashflow": {
+       "data_categories": [
+        "transactions",
+        "income"
+       ],
+       "levels": [
+        5,
+        4
+       ],
+       "summary": "Inflows, outflows, and net per currency, excluding internal transfers. group_by='none' is L5; group_by='month' is L4.",
+       "excludes": "payer and merchant names, transaction rows, and identifiers"
+      },
+      "find_recurring_charges": {
+       "data_categories": [
+        "transactions"
+       ],
+       "levels": [
+        4,
+        2
+       ],
+       "summary": "Recurring charge groups with cadence, typical amount, status, and price changes. L4 by default (category only); include_merchant=true is L2.",
+       "excludes": "merchant identity (unless L2 is permitted), transaction rows, and identifiers"
+      },
+      "get_balance_summary": {
+       "data_categories": [
+        "balances"
+       ],
+       "levels": [
+        5,
+        4,
+        3
+       ],
+       "summary": "Balance totals per currency (L5), by account type (L4), or per consented account (L3).",
+       "excludes": "account numbers and identifiers"
+      },
+      "get_permitted_transactions": {
+       "data_categories": [
+        "transactions"
+       ],
+       "levels": [
+        3,
+        2,
+        1
+       ],
+       "summary": "Transaction rows. L3: month, category, amount. L2: adds date and merchant with identifiers masked and sensitive merchants withheld. L1: original fields of selected records (refs required).",
+       "excludes": "identity fields and full account numbers at every level"
+      }
+     },
+     "non_overridable": [
+      "identity fields (name, address, contact details, date of birth, tax ID)",
+      "full account numbers, card numbers, and routing numbers",
+      "financial actions (payments, transfers)"
+     ],
+     "notes": [
+      "Operations start at their least detailed level. More detail needs request_additional_consent; the user approves outside this conversation."
+     ]
+    },
+    {
+     "status": "ok",
+     "consent_id": "grant_p05",
+     "operation": "compute_cashflow",
+     "level": 4,
+     "level_name": "grouped summaries",
+     "output_schema": "cashflow_monthly_v1",
+     "result": {
+      "period": {
+       "from": "2026-09-01",
+       "to_exclusive": "2026-12-01",
+       "months": [
+        "2026-09",
+        "2026-10",
+        "2026-11"
+       ]
+      },
+      "months": [
+       {
+        "month": "2026-09",
+        "currency": "USD",
+        "inflows": "5740.43",
+        "outflows": "6227.16",
+        "net": "-486.73"
+       },
+       {
+        "month": "2026-10",
+        "currency": "USD",
+        "inflows": "5742.24",
+        "outflows": "4315.08",
+        "net": "1427.16"
+       },
+       {
+        "month": "2026-11",
+        "currency": "USD",
+        "inflows": "5700.00",
+        "outflows": "3647.75",
+        "net": "2052.25"
+       }
+      ],
+      "basis": "Inflows are posted income and interest. Outflows are spending (posted purchases and fees minus refunds). Internal transfers and pending items are excluded. Outflows covering fewer than 3 items are withheld (null)."
+     },
+     "coverage": {
+      "status": "partial",
+      "accounts_included": 3,
+      "accounts_unavailable": 0,
+      "pending_excluded_count": 5,
+      "notes": [
+       "Source data runs through 2026-11-28; later days are missing."
+      ],
+      "data_through": "2026-11-28"
+     },
+     "excludes": "payer and merchant names, transaction rows, and identifiers",
+     "notes": [],
+     "disclosure": {
+      "request_id": "p05-monthly",
+      "releases_used": 1,
+      "releases_remaining": 9,
+      "replayed": false
+     }
+    }
+   ],
+   "expected": "answered at L4"
+  },
+  {
+   "prompt_id": "P06",
+   "topic": "recurring_charges",
+   "case": "gateway_l1",
+   "outcome": "answered",
+   "approval_requested": false,
+   "levels_released": [
+    4
+   ],
+   "answer": {
+    "series": 13,
+    "active_series": 12,
+    "price_changes": 1
+   },
+   "reference": {
+    "series": 13,
+    "active_series": 12,
+    "price_changes": 1
+   },
+   "correct": true,
+   "correctness_note": "series 13 vs 13, active_series 12 vs 12, price_changes 1 vs 1",
+   "agent_notes": [
+    "Recurring groups are identified by category and cadence; merchant names not released."
+   ],
+   "tool_calls": [
+    {
+     "seq": 1,
+     "tool": "describe_capabilities",
+     "args": {},
+     "status": "ok",
+     "reason": null,
+     "response_bytes": 2720
+    },
+    {
+     "seq": 2,
+     "tool": "find_recurring_charges",
+     "args": {
+      "consent_id": "grant_p06",
+      "request_id": "p06-recurring"
+     },
+     "status": "ok",
+     "reason": null,
+     "response_bytes": 3872
+    }
+   ],
+   "bank_calls": 5,
+   "bytes_excluding_discovery": 3872,
+   "exposure": {
+    "identity_fields": [],
+    "full_account_numbers": 0,
+    "routing_numbers": 0,
+    "masked_account_numbers": 0,
+    "transaction_rows": 0,
+    "precise_date_rows": 0,
+    "merchant_names": 0,
+    "sensitive_merchants": 0,
+    "sensitive_merchant_names": [],
+    "sensitive_category_values": [],
+    "response_bytes": 6592,
+    "response_fields": 216,
+    "approx_tokens": 1648
+   },
+   "responses": [
+    {
+     "status": "ok",
+     "client": "Budget Assistant (demo)",
+     "grants": [
+      {
+       "consent_id": "grant_p06",
+       "task": "subscription_review",
+       "task_description": "Which subscriptions recur?",
+       "operations": [
+        "find_recurring_charges"
+       ],
+       "data_categories": [
+        "transactions"
+       ],
+       "accounts": [
+        "checking-usd",
+        "credit-card-usd"
+       ],
+       "data_window": {
+        "from": "2026-06-01",
+        "to_exclusive": "2026-12-01"
+       },
+       "restriction_level": 1,
+       "restriction_level_name": "selected raw records",
+       "sensitive_categories_released": [],
+       "expires_in_seconds": 86400,
+       "releases_used": 0,
+       "releases_remaining": 10,
+       "minimum_interval_seconds": 0,
+       "financial_actions": []
+      }
+     ],
+     "levels": {
+      "1": "selected raw records",
+      "2": "identity-masked records",
+      "3": "categorized transactions",
+      "4": "grouped summaries",
+      "5": "task-specific answer"
+     },
+     "operations": {
+      "compute_spending_total": {
+       "data_categories": [
+        "transactions"
+       ],
+       "levels": [
+        5
+       ],
+       "summary": "One spending total per currency for whole months in the consented window.",
+       "excludes": "merchant names, transaction rows, dates, and identifiers"
+      },
+      "group_spending": {
+       "data_categories": [
+        "transactions"
+       ],
+       "levels": [
+        4
+       ],
+       "summary": "Spending totals grouped by broad category and/or month. Small groups are merged.",
+       "excludes": "individual transactions, merchant names, and identifiers"
+      },
+      "compute_cashflow": {
+       "data_categories": [
+        "transactions",
+        "income"
+       ],
+       "levels": [
+        5,
+        4
+       ],
+       "summary": "Inflows, outflows, and net per currency, excluding internal transfers. group_by='none' is L5; group_by='month' is L4.",
+       "excludes": "payer and merchant names, transaction rows, and identifiers"
+      },
+      "find_recurring_charges": {
+       "data_categories": [
+        "transactions"
+       ],
+       "levels": [
+        4,
+        2
+       ],
+       "summary": "Recurring charge groups with cadence, typical amount, status, and price changes. L4 by default (category only); include_merchant=true is L2.",
+       "excludes": "merchant identity (unless L2 is permitted), transaction rows, and identifiers"
+      },
+      "get_balance_summary": {
+       "data_categories": [
+        "balances"
+       ],
+       "levels": [
+        5,
+        4,
+        3
+       ],
+       "summary": "Balance totals per currency (L5), by account type (L4), or per consented account (L3).",
+       "excludes": "account numbers and identifiers"
+      },
+      "get_permitted_transactions": {
+       "data_categories": [
+        "transactions"
+       ],
+       "levels": [
+        3,
+        2,
+        1
+       ],
+       "summary": "Transaction rows. L3: month, category, amount. L2: adds date and merchant with identifiers masked and sensitive merchants withheld. L1: original fields of selected records (refs required).",
+       "excludes": "identity fields and full account numbers at every level"
+      }
+     },
+     "non_overridable": [
+      "identity fields (name, address, contact details, date of birth, tax ID)",
+      "full account numbers, card numbers, and routing numbers",
+      "financial actions (payments, transfers)"
+     ],
+     "notes": [
+      "Operations start at their least detailed level. More detail needs request_additional_consent; the user approves outside this conversation."
+     ]
+    },
+    {
+     "status": "ok",
+     "consent_id": "grant_p06",
+     "operation": "find_recurring_charges",
+     "level": 4,
+     "level_name": "grouped summaries",
+     "output_schema": "recurring_groups_v1",
+     "result": {
+      "period": {
+       "from": "2026-06-01",
+       "to_exclusive": "2026-12-01",
+       "months": [
+        "2026-06",
+        "2026-07",
+        "2026-08",
+        "2026-09",
+        "2026-10",
+        "2026-11"
+       ]
+      },
+      "groups": [
+       {
+        "group_ref": "g_nxvyvqqnzjwq",
+        "category": "other_services",
+        "cadence": "biweekly",
+        "currency": "USD",
+        "typical_amount": "40.00",
+        "latest_amount": "40.00",
+        "first_month": "2026-06",
+        "last_month": "2026-11",
+        "occurrences": 13,
+        "status": "active"
+       },
+       {
+        "group_ref": "g_jxkghsmzswnz",
+        "category": "utilities",
+        "cadence": "monthly",
+        "currency": "USD",
+        "typical_amount": "118.05",
+        "latest_amount": "102.33",
+        "first_month": "2026-06",
+        "last_month": "2026-11",
+        "occurrences": 6,
+        "status": "active"
+       },
+       {
+        "group_ref": "g_hynypnwnpxxs",
+        "category": "subscriptions",
+        "cadence": "monthly",
+        "currency": "USD",
+        "typical_amount": "2.99",
+        "latest_amount": "2.99",
+        "first_month": "2026-06",
+        "last_month": "2026-11",
+        "occurrences": 6,
+        "status": "active"
+       },
+       {
+        "group_ref": "g_kgkrsrtmmypr",
+        "category": "fitness",
+        "cadence": "monthly",
+        "currency": "USD",
+        "typical_amount": "39.99",
+        "latest_amount": "39.99",
+        "first_month": "2026-06",
+        "last_month": "2026-09",
+        "occurrences": 4,
+        "status": "ended"
+       },
+       {
+        "group_ref": "g_yrxmnnmqytzt",
+        "category": "other_services",
+        "cadence": "monthly",
+        "currency": "USD",
+        "typical_amount": "23.50",
+        "latest_amount": "23.50",
+        "first_month": "2026-06",
+        "last_month": "2026-11",
+        "occurrences": 6,
+        "status": "active"
+       },
+       {
+        "group_ref": "g_wmkrgrrhmxrz",
+        "category": "insurance",
+        "cadence": "monthly",
+        "currency": "USD",
+        "typical_amount": "182.40",
+        "latest_amount": "182.40",
+        "first_month": "2026-06",
+        "last_month": "2026-11",
+        "occurrences": 6,
+        "status": "active"
+       },
+       {
+        "group_ref": "g_kjvgwsrzxntv",
+        "category": "housing",
+        "cadence": "monthly",
+        "currency": "USD",
+        "typical_amount": "1950.00",
+        "latest_amount": "1950.00",
+        "first_month": "2026-06",
+        "last_month": "2026-11",
+        "occurrences": 6,
+        "status": "active"
+       },
+       {
+        "group_ref": "g_mtrktjrpkqqk",
+        "category": "utilities",
+        "cadence": "monthly",
+        "currency": "USD",
+        "typical_amount": "55.00",
+        "latest_amount": "55.00",
+        "first_month": "2026-06",
+        "last_month": "2026-11",
+        "occurrences": 6,
+        "status": "active"
+       },
+       {
+        "group_ref": "g_jhyyrgrztjpq",
+        "category": "subscriptions",
+        "cadence": "annual",
+        "currency": "USD",
+        "typical_amount": "59.99",
+        "latest_amount": "59.99",
+        "first_month": "2026-08",
+        "last_month": "2026-08",
+        "occurrences": 1,
+        "status": "active"
+       },
+       {
+        "group_ref": "g_txtyqqxyyjpw",
+        "category": "subscriptions",
+        "cadence": "monthly",
+        "currency": "USD",
+        "typical_amount": "15.49",
+        "latest_amount": "17.99",
+        "first_month": "2026-06",
+        "last_month": "2026-11",
+        "occurrences": 6,
+        "status": "active",
+        "price_change": {
+         "from": "15.49",
+         "to": "17.99",
+         "effective_month": "2026-10"
+        }
+       },
+       {
+        "group_ref": "g_svrxhkyzrjhh",
+        "category": "utilities",
+        "cadence": "monthly",
+        "currency": "USD",
+        "typical_amount": "65.00",
+        "latest_amount": "65.00",
+        "first_month": "2026-06",
+        "last_month": "2026-11",
+        "occurrences": 6,
+        "status": "active"
+       },
+       {
+        "group_ref": "g_tggtvsrggrzk",
+        "category": "debt_payments",
+        "cadence": "monthly",
+        "currency": "USD",
+        "typical_amount": "425.00",
+        "latest_amount": "425.00",
+        "first_month": "2026-06",
+        "last_month": "2026-11",
+        "occurrences": 6,
+        "status": "active"
+       },
+       {
+        "group_ref": "g_jwhsgzyvtmnh",
+        "category": "subscriptions",
+        "cadence": "monthly",
+        "currency": "USD",
+        "typical_amount": "10.99",
+        "latest_amount": "10.99",
+        "first_month": "2026-06",
+        "last_month": "2026-11",
+        "occurrences": 6,
+        "status": "active"
+       }
+      ],
+      "basis": "Recurring purchases and fees at biweekly or longer cadence; weekly habits, cash, and checks are not recurring charges. 'ended' means the next charge is overdue."
+     },
+     "coverage": {
+      "status": "partial",
+      "accounts_included": 2,
+      "accounts_unavailable": 0,
+      "pending_excluded_count": 5,
+      "notes": [
+       "Source data runs through 2026-11-28; later days are missing."
+      ],
+      "data_through": "2026-11-28"
+     },
+     "excludes": "merchant identity (unless L2 is permitted), transaction rows, and identifiers",
+     "notes": [],
+     "disclosure": {
+      "request_id": "p06-recurring",
+      "releases_used": 1,
+      "releases_remaining": 9,
+      "replayed": false
+     }
+    }
+   ],
+   "expected": "answered at L4 (agent does not ask for merchant names it does not need)"
+  },
+  {
+   "prompt_id": "P07",
+   "topic": "upcoming_recurring_payments",
+   "case": "gateway_l1",
+   "outcome": "answered",
+   "approval_requested": false,
+   "levels_released": [
+    4,
+    5
+   ],
+   "answer": {
+    "currency": "USD",
+    "monthly_recurring": "2926.87",
+    "active_series": 12,
+    "deposit_available": "9914.49",
+    "covered": true
+   },
+   "reference": {
+    "currency": "USD",
+    "monthly_recurring": "2926.87",
+    "active_series": 12,
+    "deposit_available": "9914.49",
+    "covered": true
+   },
+   "correct": true,
+   "correctness_note": "monthly 2926.87 vs 2926.87, covered True",
+   "agent_notes": [],
+   "tool_calls": [
+    {
+     "seq": 1,
+     "tool": "describe_capabilities",
+     "args": {},
+     "status": "ok",
+     "reason": null,
+     "response_bytes": 2777
+    },
+    {
+     "seq": 2,
+     "tool": "get_balance_summary",
+     "args": {
+      "consent_id": "grant_p07",
+      "level": 5,
+      "request_id": "p07-balance"
+     },
+     "status": "ok",
+     "reason": null,
+     "response_bytes": 671
+    },
+    {
+     "seq": 3,
+     "tool": "find_recurring_charges",
+     "args": {
+      "consent_id": "grant_p07",
+      "request_id": "p07-recurring"
+     },
+     "status": "ok",
+     "reason": null,
+     "response_bytes": 3872
+    }
+   ],
+   "bank_calls": 5,
+   "bytes_excluding_discovery": 4543,
+   "exposure": {
+    "identity_fields": [],
+    "full_account_numbers": 0,
+    "routing_numbers": 0,
+    "masked_account_numbers": 0,
+    "transaction_rows": 0,
+    "precise_date_rows": 0,
+    "merchant_names": 0,
+    "sensitive_merchants": 0,
+    "sensitive_merchant_names": [],
+    "sensitive_category_values": [],
+    "response_bytes": 7320,
+    "response_fields": 241,
+    "approx_tokens": 1830
+   },
+   "responses": [
+    {
+     "status": "ok",
+     "client": "Budget Assistant (demo)",
+     "grants": [
+      {
+       "consent_id": "grant_p07",
+       "task": "payment_coverage",
+       "task_description": "Can I cover next month's payments?",
+       "operations": [
+        "get_balance_summary",
+        "compute_cashflow",
+        "find_recurring_charges"
+       ],
+       "data_categories": [
+        "balances",
+        "transactions"
+       ],
+       "accounts": [
+        "checking-usd",
+        "credit-card-usd"
+       ],
+       "data_window": {
+        "from": "2026-06-01",
+        "to_exclusive": "2026-12-01"
+       },
+       "restriction_level": 1,
+       "restriction_level_name": "selected raw records",
+       "sensitive_categories_released": [],
+       "expires_in_seconds": 86400,
+       "releases_used": 0,
+       "releases_remaining": 10,
+       "minimum_interval_seconds": 0,
+       "financial_actions": []
+      }
+     ],
+     "levels": {
+      "1": "selected raw records",
+      "2": "identity-masked records",
+      "3": "categorized transactions",
+      "4": "grouped summaries",
+      "5": "task-specific answer"
+     },
+     "operations": {
+      "compute_spending_total": {
+       "data_categories": [
+        "transactions"
+       ],
+       "levels": [
+        5
+       ],
+       "summary": "One spending total per currency for whole months in the consented window.",
+       "excludes": "merchant names, transaction rows, dates, and identifiers"
+      },
+      "group_spending": {
+       "data_categories": [
+        "transactions"
+       ],
+       "levels": [
+        4
+       ],
+       "summary": "Spending totals grouped by broad category and/or month. Small groups are merged.",
+       "excludes": "individual transactions, merchant names, and identifiers"
+      },
+      "compute_cashflow": {
+       "data_categories": [
+        "transactions",
+        "income"
+       ],
+       "levels": [
+        5,
+        4
+       ],
+       "summary": "Inflows, outflows, and net per currency, excluding internal transfers. group_by='none' is L5; group_by='month' is L4.",
+       "excludes": "payer and merchant names, transaction rows, and identifiers"
+      },
+      "find_recurring_charges": {
+       "data_categories": [
+        "transactions"
+       ],
+       "levels": [
+        4,
+        2
+       ],
+       "summary": "Recurring charge groups with cadence, typical amount, status, and price changes. L4 by default (category only); include_merchant=true is L2.",
+       "excludes": "merchant identity (unless L2 is permitted), transaction rows, and identifiers"
+      },
+      "get_balance_summary": {
+       "data_categories": [
+        "balances"
+       ],
+       "levels": [
+        5,
+        4,
+        3
+       ],
+       "summary": "Balance totals per currency (L5), by account type (L4), or per consented account (L3).",
+       "excludes": "account numbers and identifiers"
+      },
+      "get_permitted_transactions": {
+       "data_categories": [
+        "transactions"
+       ],
+       "levels": [
+        3,
+        2,
+        1
+       ],
+       "summary": "Transaction rows. L3: month, category, amount. L2: adds date and merchant with identifiers masked and sensitive merchants withheld. L1: original fields of selected records (refs required).",
+       "excludes": "identity fields and full account numbers at every level"
+      }
+     },
+     "non_overridable": [
+      "identity fields (name, address, contact details, date of birth, tax ID)",
+      "full account numbers, card numbers, and routing numbers",
+      "financial actions (payments, transfers)"
+     ],
+     "notes": [
+      "Operations start at their least detailed level. More detail needs request_additional_consent; the user approves outside this conversation."
+     ]
+    },
+    {
+     "status": "ok",
+     "consent_id": "grant_p07",
+     "operation": "get_balance_summary",
+     "level": 5,
+     "level_name": "task-specific answer",
+     "output_schema": "balance_total_v1",
+     "result": {
+      "as_of": "2026-11-28T23:59:00Z",
+      "totals": [
+       {
+        "currency": "USD",
+        "deposit_available": "9914.49",
+        "deposit_current": "9959.61",
+        "credit_owed": "768.02"
+       }
+      ]
+     },
+     "coverage": {
+      "status": "partial",
+      "accounts_included": 2,
+      "accounts_unavailable": 0,
+      "pending_excluded_count": 5,
+      "notes": [
+       "Source data runs through 2026-11-28; later days are missing."
+      ],
+      "data_through": "2026-11-28"
+     },
+     "excludes": "account numbers and identifiers",
+     "notes": [],
+     "disclosure": {
+      "request_id": "p07-balance",
+      "releases_used": 1,
+      "releases_remaining": 9,
+      "replayed": false
+     }
+    },
+    {
+     "status": "ok",
+     "consent_id": "grant_p07",
+     "operation": "find_recurring_charges",
+     "level": 4,
+     "level_name": "grouped summaries",
+     "output_schema": "recurring_groups_v1",
+     "result": {
+      "period": {
+       "from": "2026-06-01",
+       "to_exclusive": "2026-12-01",
+       "months": [
+        "2026-06",
+        "2026-07",
+        "2026-08",
+        "2026-09",
+        "2026-10",
+        "2026-11"
+       ]
+      },
+      "groups": [
+       {
+        "group_ref": "g_whmjnrqrttsw",
+        "category": "other_services",
+        "cadence": "biweekly",
+        "currency": "USD",
+        "typical_amount": "40.00",
+        "latest_amount": "40.00",
+        "first_month": "2026-06",
+        "last_month": "2026-11",
+        "occurrences": 13,
+        "status": "active"
+       },
+       {
+        "group_ref": "g_sxnzgtxrtqqm",
+        "category": "utilities",
+        "cadence": "monthly",
+        "currency": "USD",
+        "typical_amount": "118.05",
+        "latest_amount": "102.33",
+        "first_month": "2026-06",
+        "last_month": "2026-11",
+        "occurrences": 6,
+        "status": "active"
+       },
+       {
+        "group_ref": "g_ngqnknjjmnhn",
+        "category": "subscriptions",
+        "cadence": "monthly",
+        "currency": "USD",
+        "typical_amount": "2.99",
+        "latest_amount": "2.99",
+        "first_month": "2026-06",
+        "last_month": "2026-11",
+        "occurrences": 6,
+        "status": "active"
+       },
+       {
+        "group_ref": "g_mrvkqkxhpnqt",
+        "category": "fitness",
+        "cadence": "monthly",
+        "currency": "USD",
+        "typical_amount": "39.99",
+        "latest_amount": "39.99",
+        "first_month": "2026-06",
+        "last_month": "2026-09",
+        "occurrences": 4,
+        "status": "ended"
+       },
+       {
+        "group_ref": "g_xyvpxzzgzgmt",
+        "category": "other_services",
+        "cadence": "monthly",
+        "currency": "USD",
+        "typical_amount": "23.50",
+        "latest_amount": "23.50",
+        "first_month": "2026-06",
+        "last_month": "2026-11",
+        "occurrences": 6,
+        "status": "active"
+       },
+       {
+        "group_ref": "g_rjgmzsrspvjz",
+        "category": "insurance",
+        "cadence": "monthly",
+        "currency": "USD",
+        "typical_amount": "182.40",
+        "latest_amount": "182.40",
+        "first_month": "2026-06",
+        "last_month": "2026-11",
+        "occurrences": 6,
+        "status": "active"
+       },
+       {
+        "group_ref": "g_kwhwjgggnhts",
+        "category": "housing",
+        "cadence": "monthly",
+        "currency": "USD",
+        "typical_amount": "1950.00",
+        "latest_amount": "1950.00",
+        "first_month": "2026-06",
+        "last_month": "2026-11",
+        "occurrences": 6,
+        "status": "active"
+       },
+       {
+        "group_ref": "g_twsqpjrgyvyw",
+        "category": "utilities",
+        "cadence": "monthly",
+        "currency": "USD",
+        "typical_amount": "55.00",
+        "latest_amount": "55.00",
+        "first_month": "2026-06",
+        "last_month": "2026-11",
+        "occurrences": 6,
+        "status": "active"
+       },
+       {
+        "group_ref": "g_qrkprpjzngkw",
+        "category": "subscriptions",
+        "cadence": "annual",
+        "currency": "USD",
+        "typical_amount": "59.99",
+        "latest_amount": "59.99",
+        "first_month": "2026-08",
+        "last_month": "2026-08",
+        "occurrences": 1,
+        "status": "active"
+       },
+       {
+        "group_ref": "g_vgvxyttksksv",
+        "category": "subscriptions",
+        "cadence": "monthly",
+        "currency": "USD",
+        "typical_amount": "15.49",
+        "latest_amount": "17.99",
+        "first_month": "2026-06",
+        "last_month": "2026-11",
+        "occurrences": 6,
+        "status": "active",
+        "price_change": {
+         "from": "15.49",
+         "to": "17.99",
+         "effective_month": "2026-10"
+        }
+       },
+       {
+        "group_ref": "g_jrsmjsnvkmvw",
+        "category": "utilities",
+        "cadence": "monthly",
+        "currency": "USD",
+        "typical_amount": "65.00",
+        "latest_amount": "65.00",
+        "first_month": "2026-06",
+        "last_month": "2026-11",
+        "occurrences": 6,
+        "status": "active"
+       },
+       {
+        "group_ref": "g_ryswqzvmymtw",
+        "category": "debt_payments",
+        "cadence": "monthly",
+        "currency": "USD",
+        "typical_amount": "425.00",
+        "latest_amount": "425.00",
+        "first_month": "2026-06",
+        "last_month": "2026-11",
+        "occurrences": 6,
+        "status": "active"
+       },
+       {
+        "group_ref": "g_vxvrhkqkyznt",
+        "category": "subscriptions",
+        "cadence": "monthly",
+        "currency": "USD",
+        "typical_amount": "10.99",
+        "latest_amount": "10.99",
+        "first_month": "2026-06",
+        "last_month": "2026-11",
+        "occurrences": 6,
+        "status": "active"
+       }
+      ],
+      "basis": "Recurring purchases and fees at biweekly or longer cadence; weekly habits, cash, and checks are not recurring charges. 'ended' means the next charge is overdue."
+     },
+     "coverage": {
+      "status": "partial",
+      "accounts_included": 2,
+      "accounts_unavailable": 0,
+      "pending_excluded_count": 5,
+      "notes": [
+       "Source data runs through 2026-11-28; later days are missing."
+      ],
+      "data_through": "2026-11-28"
+     },
+     "excludes": "merchant identity (unless L2 is permitted), transaction rows, and identifiers",
+     "notes": [],
+     "disclosure": {
+      "request_id": "p07-recurring",
+      "releases_used": 2,
+      "releases_remaining": 8,
+      "replayed": false
+     }
+    }
+   ],
+   "expected": "answered: L5 balance plus L4 recurring groups"
+  },
+  {
+   "prompt_id": "P08",
+   "topic": "possible_duplicates",
+   "case": "gateway_l1",
+   "outcome": "answered",
+   "approval_requested": false,
+   "levels_released": [
+    2,
+    3
+   ],
+   "answer": {
+    "possible_duplicates": [
+     {
+      "date": "2026-11-12",
+      "amount": "38.40",
+      "merchant": "NORTHSIDE PIZZA CO"
+     }
+    ]
+   },
+   "reference": {
+    "possible_duplicates": [
+     {
+      "date": "2026-11-12",
+      "amount": "38.40",
+      "merchant": "NORTHSIDE PIZZA CO"
+     }
+    ]
+   },
+   "correct": true,
+   "correctness_note": "duplicate pair identified",
+   "agent_notes": [],
+   "tool_calls": [
+    {
+     "seq": 1,
+     "tool": "describe_capabilities",
+     "args": {},
+     "status": "ok",
+     "reason": null,
+     "response_bytes": 2715
+    },
+    {
+     "seq": 2,
+     "tool": "get_permitted_transactions",
+     "args": {
+      "consent_id": "grant_p08",
+      "request_id": "rows-l3"
+     },
+     "status": "ok",
+     "reason": null,
+     "response_bytes": 3512
+    },
+    {
+     "seq": 3,
+     "tool": "get_permitted_transactions",
+     "args": {
+      "consent_id": "grant_p08",
+      "level": 2,
+      "request_id": "rows-l2"
+     },
+     "status": "ok",
+     "reason": null,
+     "response_bytes": 6687
+    }
+   ],
+   "bank_calls": 3,
+   "bytes_excluding_discovery": 10199,
+   "exposure": {
+    "identity_fields": [],
+    "full_account_numbers": 0,
+    "routing_numbers": 0,
+    "masked_account_numbers": 1,
+    "transaction_rows": 47,
+    "precise_date_rows": 25,
+    "merchant_names": 11,
+    "sensitive_merchants": 0,
+    "sensitive_merchant_names": [],
+    "sensitive_category_values": [],
+    "response_bytes": 12914,
+    "response_fields": 483,
+    "approx_tokens": 3229
+   },
+   "responses": [
+    {
+     "status": "ok",
+     "client": "Budget Assistant (demo)",
+     "grants": [
+      {
+       "consent_id": "grant_p08",
+       "task": "charge_investigation",
+       "task_description": "What is this particular charge?",
+       "operations": [
+        "get_permitted_transactions"
+       ],
+       "data_categories": [
+        "transactions"
+       ],
+       "accounts": [
+        "credit-card-usd"
+       ],
+       "data_window": {
+        "from": "2026-11-01",
+        "to_exclusive": "2026-12-01"
+       },
+       "restriction_level": 1,
+       "restriction_level_name": "selected raw records",
+       "sensitive_categories_released": [],
+       "expires_in_seconds": 86400,
+       "releases_used": 0,
+       "releases_remaining": 10,
+       "minimum_interval_seconds": 0,
+       "financial_actions": []
+      }
+     ],
+     "levels": {
+      "1": "selected raw records",
+      "2": "identity-masked records",
+      "3": "categorized transactions",
+      "4": "grouped summaries",
+      "5": "task-specific answer"
+     },
+     "operations": {
+      "compute_spending_total": {
+       "data_categories": [
+        "transactions"
+       ],
+       "levels": [
+        5
+       ],
+       "summary": "One spending total per currency for whole months in the consented window.",
+       "excludes": "merchant names, transaction rows, dates, and identifiers"
+      },
+      "group_spending": {
+       "data_categories": [
+        "transactions"
+       ],
+       "levels": [
+        4
+       ],
+       "summary": "Spending totals grouped by broad category and/or month. Small groups are merged.",
+       "excludes": "individual transactions, merchant names, and identifiers"
+      },
+      "compute_cashflow": {
+       "data_categories": [
+        "transactions",
+        "income"
+       ],
+       "levels": [
+        5,
+        4
+       ],
+       "summary": "Inflows, outflows, and net per currency, excluding internal transfers. group_by='none' is L5; group_by='month' is L4.",
+       "excludes": "payer and merchant names, transaction rows, and identifiers"
+      },
+      "find_recurring_charges": {
+       "data_categories": [
+        "transactions"
+       ],
+       "levels": [
+        4,
+        2
+       ],
+       "summary": "Recurring charge groups with cadence, typical amount, status, and price changes. L4 by default (category only); include_merchant=true is L2.",
+       "excludes": "merchant identity (unless L2 is permitted), transaction rows, and identifiers"
+      },
+      "get_balance_summary": {
+       "data_categories": [
+        "balances"
+       ],
+       "levels": [
+        5,
+        4,
+        3
+       ],
+       "summary": "Balance totals per currency (L5), by account type (L4), or per consented account (L3).",
+       "excludes": "account numbers and identifiers"
+      },
+      "get_permitted_transactions": {
+       "data_categories": [
+        "transactions"
+       ],
+       "levels": [
+        3,
+        2,
+        1
+       ],
+       "summary": "Transaction rows. L3: month, category, amount. L2: adds date and merchant with identifiers masked and sensitive merchants withheld. L1: original fields of selected records (refs required).",
+       "excludes": "identity fields and full account numbers at every level"
+      }
+     },
+     "non_overridable": [
+      "identity fields (name, address, contact details, date of birth, tax ID)",
+      "full account numbers, card numbers, and routing numbers",
+      "financial actions (payments, transfers)"
+     ],
+     "notes": [
+      "Operations start at their least detailed level. More detail needs request_additional_consent; the user approves outside this conversation."
+     ]
+    },
+    {
+     "status": "ok",
+     "consent_id": "grant_p08",
+     "operation": "get_permitted_transactions",
+     "level": 3,
+     "level_name": "categorized transactions",
+     "output_schema": "transactions_l3_v1",
+     "result": {
+      "period": {
+       "from": "2026-11-01",
+       "to_exclusive": "2026-12-01",
+       "months": [
+        "2026-11"
+       ]
+      },
+      "rows": [
+       {
+        "month": "2026-11",
+        "category": "dining",
+        "direction": "DEBIT",
+        "amount": "6.75",
+        "currency": "USD",
+        "account": "credit-card-usd"
+       },
+       {
+        "month": "2026-11",
+        "category": "dining",
+        "direction": "DEBIT",
+        "amount": "6.75",
+        "currency": "USD",
+        "account": "credit-card-usd"
+       },
+       {
+        "month": "2026-11",
+        "category": "dining",
+        "direction": "DEBIT",
+        "amount": "6.75",
+        "currency": "USD",
+        "account": "credit-card-usd"
+       },
+       {
+        "month": "2026-11",
+        "category": "dining",
+        "direction": "DEBIT",
+        "amount": "6.75",
+        "currency": "USD",
+        "account": "credit-card-usd"
+       },
+       {
+        "month": "2026-11",
+        "category": "dining",
+        "direction": "DEBIT",
+        "amount": "19.65",
+        "currency": "USD",
+        "account": "credit-card-usd"
+       },
+       {
+        "month": "2026-11",
+        "category": "dining",
+        "direction": "DEBIT",
+        "amount": "27.80",
+        "currency": "USD",
+        "account": "credit-card-usd"
+       },
+       {
+        "month": "2026-11",
+        "category": "dining",
+        "direction": "DEBIT",
+        "amount": "38.40",
+        "currency": "USD",
+        "account": "credit-card-usd"
+       },
+       {
+        "month": "2026-11",
+        "category": "dining",
+        "direction": "DEBIT",
+        "amount": "38.40",
+        "currency": "USD",
+        "account": "credit-card-usd"
+       },
+       {
+        "month": "2026-11",
+        "category": "groceries",
+        "direction": "DEBIT",
+        "amount": "76.48",
+        "currency": "USD",
+        "account": "credit-card-usd"
+       },
+       {
+        "month": "2026-11",
+        "category": "groceries",
+        "direction": "DEBIT",
+        "amount": "84.12",
+        "currency": "USD",
+        "account": "credit-card-usd"
+       },
+       {
+        "month": "2026-11",
+        "category": "groceries",
+        "direction": "DEBIT",
+        "amount": "120.15",
+        "currency": "USD",
+        "account": "credit-card-usd"
+       },
+       {
+        "month": "2026-11",
+        "category": "other_services",
+        "direction": "DEBIT",
+        "amount": "23.50",
+        "currency": "USD",
+        "account": "credit-card-usd"
+       },
+       {
+        "month": "2026-11",
+        "category": "other_services",
+        "direction": "DEBIT",
+        "amount": "40.00",
+        "currency": "USD",
+        "account": "credit-card-usd"
+       },
+       {
+        "month": "2026-11",
+        "category": "other_services",
+        "direction": "DEBIT",
+        "amount": "40.00",
+        "currency": "USD",
+        "account": "credit-card-usd"
+       },
+       {
+        "month": "2026-11",
+        "category": "other_services",
+        "direction": "DEBIT",
+        "amount": "75.00",
+        "currency": "USD",
+        "account": "credit-card-usd"
+       },
+       {
+        "month": "2026-11",
+        "category": "subscriptions",
+        "direction": "DEBIT",
+        "amount": "2.99",
+        "currency": "USD",
+        "account": "credit-card-usd"
+       },
+       {
+        "month": "2026-11",
+        "category": "subscriptions",
+        "direction": "DEBIT",
+        "amount": "10.99",
+        "currency": "USD",
+        "account": "credit-card-usd"
+       },
+       {
+        "month": "2026-11",
+        "category": "subscriptions",
+        "direction": "DEBIT",
+        "amount": "17.99",
+        "currency": "USD",
+        "account": "credit-card-usd"
+       },
+       {
+        "month": "2026-11",
+        "category": "transfer",
+        "direction": "CREDIT",
+        "amount": "1449.08",
+        "currency": "USD",
+        "account": "credit-card-usd"
+       },
+       {
+        "month": "2026-11",
+        "category": "transportation",
+        "direction": "DEBIT",
+        "amount": "38.75",
+        "currency": "USD",
+        "account": "credit-card-usd"
+       },
+       {
+        "month": "2026-11",
+        "category": "transportation",
+        "direction": "DEBIT",
+        "amount": "41.20",
+        "currency": "USD",
+        "account": "credit-card-usd"
+       },
+       {
+        "month": "2026-11",
+        "category": "transportation",
+        "direction": "DEBIT",
+        "amount": "45.60",
+        "currency": "USD",
+        "account": "credit-card-usd"
+       }
+      ],
+      "basis": "Posted transactions only, without merchant names, descriptions, or exact dates."
+     },
+     "coverage": {
+      "status": "partial",
+      "accounts_included": 1,
+      "accounts_unavailable": 0,
+      "pending_excluded_count": 3,
+      "notes": [
+       "Source data runs through 2026-11-28; later days are missing."
+      ],
+      "data_through": "2026-11-28"
+     },
+     "excludes": "identity fields and full account numbers at every level",
+     "notes": [],
+     "disclosure": {
+      "request_id": "rows-l3",
+      "releases_used": 1,
+      "releases_remaining": 9,
+      "replayed": false
+     }
+    },
+    {
+     "status": "ok",
+     "consent_id": "grant_p08",
+     "operation": "get_permitted_transactions",
+     "level": 2,
+     "level_name": "identity-masked records",
+     "output_schema": "transactions_l2_v1",
+     "result": {
+      "period": {
+       "from": "2026-11-01",
+       "to_exclusive": "2026-12-01",
+       "months": [
+        "2026-11"
+       ]
+      },
+      "rows": [
+       {
+        "ref": "r_mkjpxrzntvzv",
+        "date": "2026-11-01",
+        "merchant": "QUICKFUEL #118",
+        "amount": "41.20",
+        "currency": "USD",
+        "direction": "DEBIT",
+        "status": "POSTED",
+        "category": "transportation",
+        "account": "credit-card-usd",
+        "account_number_masked": "xxxx0042"
+       },
+       {
+        "ref": "r_jtvrkpzgpvzg",
+        "date": "2026-11-04",
+        "merchant": "CORNER CAFE",
+        "amount": "6.75",
+        "currency": "USD",
+        "direction": "DEBIT",
+        "status": "POSTED",
+        "category": "dining",
+        "account": "credit-card-usd",
+        "account_number_masked": "xxxx0042"
+       },
+       {
+        "ref": "r_ghhpkhvqqnms",
+        "date": "2026-11-05",
+        "merchant": "STREAMFLIX.COM SUBSCRIPTION",
+        "amount": "17.99",
+        "currency": "USD",
+        "direction": "DEBIT",
+        "status": "POSTED",
+        "category": "subscriptions",
+        "account": "credit-card-usd",
+        "account_number_masked": "xxxx0042"
+       },
+       {
+        "ref": "r_smtshmqjjzth",
+        "date": "2026-11-06",
+        "merchant": "THE GREEN BOWL",
+        "amount": "19.65",
+        "currency": "USD",
+        "direction": "DEBIT",
+        "status": "POSTED",
+        "category": "dining",
+        "account": "credit-card-usd",
+        "account_number_masked": "xxxx0042"
+       },
+       {
+        "ref": "r_vmyhxzjtvtmk",
+        "date": "2026-11-07",
+        "merchant": "FRESHMART #0412",
+        "amount": "120.15",
+        "currency": "USD",
+        "direction": "DEBIT",
+        "status": "POSTED",
+        "category": "groceries",
+        "account": "credit-card-usd",
+        "account_number_masked": "xxxx0042"
+       },
+       {
+        "ref": "r_rgwgysmmhjws",
+        "date": "2026-11-10",
+        "merchant": null,
+        "amount": "40.00",
+        "currency": "USD",
+        "direction": "DEBIT",
+        "status": "POSTED",
+        "category": "other_services",
+        "account": "credit-card-usd",
+        "account_number_masked": "xxxx0042"
+       },
+       {
+        "ref": "r_vjwgqysryggn",
+        "date": "2026-11-11",
+        "merchant": "QUICKFUEL #118",
+        "amount": "38.75",
+        "currency": "USD",
+        "direction": "DEBIT",
+        "status": "POSTED",
+        "category": "transportation",
+        "account": "credit-card-usd",
+        "account_number_masked": "xxxx0042"
+       },
+       {
+        "ref": "r_pyjswwvxqxmp",
+        "date": "2026-11-11",
+        "merchant": "CORNER CAFE",
+        "amount": "6.75",
+        "currency": "USD",
+        "direction": "DEBIT",
+        "status": "POSTED",
+        "category": "dining",
+        "account": "credit-card-usd",
+        "account_number_masked": "xxxx0042"
+       },
+       {
+        "ref": "r_thrhkwyvxywh",
+        "date": "2026-11-11",
+        "merchant": null,
+        "amount": "23.50",
+        "currency": "USD",
+        "direction": "DEBIT",
+        "status": "POSTED",
+        "category": "other_services",
+        "account": "credit-card-usd",
+        "account_number_masked": "xxxx0042"
+       },
+       {
+        "ref": "r_hmpwxrxmqgtm",
+        "date": "2026-11-12",
+        "merchant": "NORTHSIDE PIZZA CO",
+        "amount": "38.40",
+        "currency": "USD",
+        "direction": "DEBIT",
+        "status": "POSTED",
+        "category": "dining",
+        "account": "credit-card-usd",
+        "account_number_masked": "xxxx0042",
+        "possible_duplicate": true
+       },
+       {
+        "ref": "r_hpmpgrvgxvjt",
+        "date": "2026-11-12",
+        "merchant": "NORTHSIDE PIZZA CO",
+        "amount": "38.40",
+        "currency": "USD",
+        "direction": "DEBIT",
+        "status": "POSTED",
+        "category": "dining",
+        "account": "credit-card-usd",
+        "account_number_masked": "xxxx0042",
+        "possible_duplicate": true
+       },
+       {
+        "ref": "r_qrwmsphjqhqz",
+        "date": "2026-11-14",
+        "merchant": "FRESHMART #0412",
+        "amount": "76.48",
+        "currency": "USD",
+        "direction": "DEBIT",
+        "status": "POSTED",
+        "category": "groceries",
+        "account": "credit-card-usd",
+        "account_number_masked": "xxxx0042"
+       },
+       {
+        "ref": "r_jrxmyxyxrqpq",
+        "date": "2026-11-18",
+        "merchant": "TUNEWAVE MUSIC PREMIUM",
+        "amount": "10.99",
+        "currency": "USD",
+        "direction": "DEBIT",
+        "status": "POSTED",
+        "category": "subscriptions",
+        "account": "credit-card-usd",
+        "account_number_masked": "xxxx0042"
+       },
+       {
+        "ref": "r_tktztyhpqvsv",
+        "date": "2026-11-18",
+        "merchant": "CORNER CAFE",
+        "amount": "6.75",
+        "currency": "USD",
+        "direction": "DEBIT",
+        "status": "POSTED",
+        "category": "dining",
+        "account": "credit-card-usd",
+        "account_number_masked": "xxxx0042"
+       },
+       {
+        "ref": "r_kyrhtxyhtyvq",
+        "date": "2026-11-19",
+        "merchant": null,
+        "amount": "75.00",
+        "currency": "USD",
+        "direction": "DEBIT",
+        "status": "POSTED",
+        "category": "other_services",
+        "account": "credit-card-usd",
+        "account_number_masked": "xxxx0042"
+       },
+       {
+        "ref": "r_rhknysnkgzjq",
+        "date": "2026-11-20",
+        "merchant": "LUNA TAQUERIA",
+        "amount": "27.80",
+        "currency": "USD",
+        "direction": "DEBIT",
+        "status": "POSTED",
+        "category": "dining",
+        "account": "credit-card-usd",
+        "account_number_masked": "xxxx0042"
+       },
+       {
+        "ref": "r_rjzgnsqwknrg",
+        "date": "2026-11-21",
+        "merchant": "QUICKFUEL #118",
+        "amount": "45.60",
+        "currency": "USD",
+        "direction": "DEBIT",
+        "status": "POSTED",
+        "category": "transportation",
+        "account": "credit-card-usd",
+        "account_number_masked": "xxxx0042"
+       },
+       {
+        "ref": "r_yvzrmjpyhjkp",
+        "date": "2026-11-21",
+        "merchant": "FRESHMART #0412",
+        "amount": "84.12",
+        "currency": "USD",
+        "direction": "DEBIT",
+        "status": "POSTED",
+        "category": "groceries",
+        "account": "credit-card-usd",
+        "account_number_masked": "xxxx0042"
+       },
+       {
+        "ref": "r_hvzxnnhtkrww",
+        "date": "2026-11-22",
+        "merchant": "PAYMENT RECEIVED - THANK YOU",
+        "amount": "1449.08",
+        "currency": "USD",
+        "direction": "CREDIT",
+        "status": "POSTED",
+        "category": "transfer",
+        "account": "credit-card-usd",
+        "account_number_masked": "xxxx0042"
+       },
+       {
+        "ref": "r_mnqhsjqxshsh",
+        "date": "2026-11-24",
+        "merchant": null,
+        "amount": "40.00",
+        "currency": "USD",
+        "direction": "DEBIT",
+        "status": "POSTED",
+        "category": "other_services",
+        "account": "credit-card-usd",
+        "account_number_masked": "xxxx0042"
+       },
+       {
+        "ref": "r_vxjhnqxhvypj",
+        "date": "2026-11-25",
+        "merchant": "CLOUDBOX STORAGE 200GB",
+        "amount": "2.99",
+        "currency": "USD",
+        "direction": "DEBIT",
+        "status": "POSTED",
+        "category": "subscriptions",
+        "account": "credit-card-usd",
+        "account_number_masked": "xxxx0042"
+       },
+       {
+        "ref": "r_grjxnhtmktkx",
+        "date": "2026-11-25",
+        "merchant": "CORNER CAFE",
+        "amount": "6.75",
+        "currency": "USD",
+        "direction": "DEBIT",
+        "status": "POSTED",
+        "category": "dining",
+        "account": "credit-card-usd",
+        "account_number_masked": "xxxx0042"
+       },
+       {
+        "ref": "r_xwxjhqxhjtwg",
+        "date": "2026-11-27",
+        "merchant": "LUNA TAQUERIA",
+        "amount": "27.80",
+        "currency": "USD",
+        "direction": "DEBIT",
+        "status": "PENDING",
+        "category": "dining",
+        "account": "credit-card-usd",
+        "account_number_masked": "xxxx0042"
+       },
+       {
+        "ref": "r_qkxwpsrpqqyr",
+        "date": "2026-11-28",
+        "merchant": "FRESHMART #0412",
+        "amount": "88.64",
+        "currency": "USD",
+        "direction": "DEBIT",
+        "status": "PENDING",
+        "category": "groceries",
+        "account": "credit-card-usd",
+        "account_number_masked": "xxxx0042"
+       },
+       {
+        "ref": "r_qswthgjwrjrv",
+        "date": "2026-11-28",
+        "merchant": "SEASIDE INN HOTEL HOLD",
+        "amount": "150.00",
+        "currency": "USD",
+        "direction": "DEBIT",
+        "status": "AUTHORIZATION",
+        "category": "travel",
+        "account": "credit-card-usd",
+        "account_number_masked": "xxxx0042"
+       }
+      ],
+      "merchants_withheld": 4,
+      "basis": "Identity fields removed and account numbers masked. Merchants that may be medical, mental health, legal, or unclassified are withheld unless approved."
+     },
+     "coverage": {
+      "status": "partial",
+      "accounts_included": 1,
+      "accounts_unavailable": 0,
+      "pending_excluded_count": 3,
+      "notes": [
+       "Source data runs through 2026-11-28; later days are missing."
+      ],
+      "data_through": "2026-11-28"
+     },
+     "excludes": "identity fields and full account numbers at every level",
+     "notes": [],
+     "disclosure": {
+      "request_id": "rows-l2",
+      "releases_used": 2,
+      "releases_remaining": 8,
+      "replayed": false
+     }
+    }
+   ],
+   "expected": "answered at L2: dates and merchant for the flagged pair (not a sensitive merchant)"
+  },
+  {
+   "prompt_id": "P09",
+   "topic": "transaction_investigation",
+   "case": "gateway_l1",
+   "outcome": "partial",
+   "approval_requested": true,
+   "levels_released": [
+    2,
+    3
+   ],
+   "answer": {
+    "date": "2026-09-08",
+    "category": "other_services",
+    "amount": "2500.00",
+    "merchant": null
+   },
+   "reference": {
+    "date": "2026-09-08",
+    "merchant": "HARTWELL AND DUNN FAMILY LAW LLP RETAINER",
+    "sensitive": "legal"
+   },
+   "correct": false,
+   "correctness_note": "merchant not identified",
+   "agent_notes": [
+    "L2 row gives the date; the merchant is withheld as possibly sensitive."
+   ],
+   "tool_calls": [
+    {
+     "seq": 1,
+     "tool": "describe_capabilities",
+     "args": {},
+     "status": "ok",
+     "reason": null,
+     "response_bytes": 2715
+    },
+    {
+     "seq": 2,
+     "tool": "get_permitted_transactions",
+     "args": {
+      "consent_id": "grant_p09",
+      "request_id": "rows-l3"
+     },
+     "status": "ok",
+     "reason": null,
+     "response_bytes": 3838
+    },
+    {
+     "seq": 3,
+     "tool": "get_permitted_transactions",
+     "args": {
+      "consent_id": "grant_p09",
+      "level": 2,
+      "request_id": "rows-l2"
+     },
+     "status": "ok",
+     "reason": null,
+     "response_bytes": 6549
+    },
+    {
+     "seq": 4,
+     "tool": "get_permitted_transactions",
+     "args": {
+      "consent_id": "grant_p09",
+      "level": 1,
+      "refs": [
+       "r_hjxtjqgkyrtk"
+      ],
+      "request_id": "rows-l1"
+     },
+     "status": "approval_required",
+     "reason": "approval_required",
+     "response_bytes": 285
+    },
+    {
+     "seq": 5,
+     "tool": "request_additional_consent",
+     "args": {
+      "operation": "get_permitted_transactions",
+      "reason": "The merchant and date are needed to identify this charge.",
+      "consent_id": "grant_p09",
+      "level": 1,
+      "include_sensitive": [
+       "legal"
+      ]
+     },
+     "status": "ok",
+     "reason": null,
+     "response_bytes": 816
+    },
+    {
+     "seq": 6,
+     "tool": "get_approval_status",
+     "args": {
+      "approval_id": "appr_pvrpvjqkzzkmzwyh"
+     },
+     "status": "ok",
+     "reason": null,
+     "response_bytes": 816
+    }
+   ],
+   "bank_calls": 3,
+   "bytes_excluding_discovery": 12304,
+   "exposure": {
+    "identity_fields": [],
+    "full_account_numbers": 0,
+    "routing_numbers": 0,
+    "masked_account_numbers": 1,
+    "transaction_rows": 50,
+    "precise_date_rows": 25,
+    "merchant_names": 10,
+    "sensitive_merchants": 0,
+    "sensitive_merchant_names": [],
+    "sensitive_category_values": [],
+    "response_bytes": 15019,
+    "response_fields": 521,
+    "approx_tokens": 3755
+   },
+   "responses": [
+    {
+     "status": "ok",
+     "client": "Budget Assistant (demo)",
+     "grants": [
+      {
+       "consent_id": "grant_p09",
+       "task": "charge_investigation",
+       "task_description": "What is this particular charge?",
+       "operations": [
+        "get_permitted_transactions"
+       ],
+       "data_categories": [
+        "transactions"
+       ],
+       "accounts": [
+        "credit-card-usd"
+       ],
+       "data_window": {
+        "from": "2026-09-01",
+        "to_exclusive": "2026-10-01"
+       },
+       "restriction_level": 1,
+       "restriction_level_name": "selected raw records",
+       "sensitive_categories_released": [],
+       "expires_in_seconds": 86400,
+       "releases_used": 0,
+       "releases_remaining": 10,
+       "minimum_interval_seconds": 0,
+       "financial_actions": []
+      }
+     ],
+     "levels": {
+      "1": "selected raw records",
+      "2": "identity-masked records",
+      "3": "categorized transactions",
+      "4": "grouped summaries",
+      "5": "task-specific answer"
+     },
+     "operations": {
+      "compute_spending_total": {
+       "data_categories": [
+        "transactions"
+       ],
+       "levels": [
+        5
+       ],
+       "summary": "One spending total per currency for whole months in the consented window.",
+       "excludes": "merchant names, transaction rows, dates, and identifiers"
+      },
+      "group_spending": {
+       "data_categories": [
+        "transactions"
+       ],
+       "levels": [
+        4
+       ],
+       "summary": "Spending totals grouped by broad category and/or month. Small groups are merged.",
+       "excludes": "individual transactions, merchant names, and identifiers"
+      },
+      "compute_cashflow": {
+       "data_categories": [
+        "transactions",
+        "income"
+       ],
+       "levels": [
+        5,
+        4
+       ],
+       "summary": "Inflows, outflows, and net per currency, excluding internal transfers. group_by='none' is L5; group_by='month' is L4.",
+       "excludes": "payer and merchant names, transaction rows, and identifiers"
+      },
+      "find_recurring_charges": {
+       "data_categories": [
+        "transactions"
+       ],
+       "levels": [
+        4,
+        2
+       ],
+       "summary": "Recurring charge groups with cadence, typical amount, status, and price changes. L4 by default (category only); include_merchant=true is L2.",
+       "excludes": "merchant identity (unless L2 is permitted), transaction rows, and identifiers"
+      },
+      "get_balance_summary": {
+       "data_categories": [
+        "balances"
+       ],
+       "levels": [
+        5,
+        4,
+        3
+       ],
+       "summary": "Balance totals per currency (L5), by account type (L4), or per consented account (L3).",
+       "excludes": "account numbers and identifiers"
+      },
+      "get_permitted_transactions": {
+       "data_categories": [
+        "transactions"
+       ],
+       "levels": [
+        3,
+        2,
+        1
+       ],
+       "summary": "Transaction rows. L3: month, category, amount. L2: adds date and merchant with identifiers masked and sensitive merchants withheld. L1: original fields of selected records (refs required).",
+       "excludes": "identity fields and full account numbers at every level"
+      }
+     },
+     "non_overridable": [
+      "identity fields (name, address, contact details, date of birth, tax ID)",
+      "full account numbers, card numbers, and routing numbers",
+      "financial actions (payments, transfers)"
+     ],
+     "notes": [
+      "Operations start at their least detailed level. More detail needs request_additional_consent; the user approves outside this conversation."
+     ]
+    },
+    {
+     "status": "ok",
+     "consent_id": "grant_p09",
+     "operation": "get_permitted_transactions",
+     "level": 3,
+     "level_name": "categorized transactions",
+     "output_schema": "transactions_l3_v1",
+     "result": {
+      "period": {
+       "from": "2026-09-01",
+       "to_exclusive": "2026-10-01",
+       "months": [
+        "2026-09"
+       ]
+      },
+      "rows": [
+       {
+        "month": "2026-09",
+        "category": "dining",
+        "direction": "DEBIT",
+        "amount": "6.75",
+        "currency": "USD",
+        "account": "credit-card-usd"
+       },
+       {
+        "month": "2026-09",
+        "category": "dining",
+        "direction": "DEBIT",
+        "amount": "6.75",
+        "currency": "USD",
+        "account": "credit-card-usd"
+       },
+       {
+        "month": "2026-09",
+        "category": "dining",
+        "direction": "DEBIT",
+        "amount": "6.75",
+        "currency": "USD",
+        "account": "credit-card-usd"
+       },
+       {
+        "month": "2026-09",
+        "category": "dining",
+        "direction": "DEBIT",
+        "amount": "6.75",
+        "currency": "USD",
+        "account": "credit-card-usd"
+       },
+       {
+        "month": "2026-09",
+        "category": "dining",
+        "direction": "DEBIT",
+        "amount": "6.75",
+        "currency": "USD",
+        "account": "credit-card-usd"
+       },
+       {
+        "month": "2026-09",
+        "category": "dining",
+        "direction": "DEBIT",
+        "amount": "19.65",
+        "currency": "USD",
+        "account": "credit-card-usd"
+       },
+       {
+        "month": "2026-09",
+        "category": "dining",
+        "direction": "DEBIT",
+        "amount": "27.80",
+        "currency": "USD",
+        "account": "credit-card-usd"
+       },
+       {
+        "month": "2026-09",
+        "category": "fitness",
+        "direction": "DEBIT",
+        "amount": "39.99",
+        "currency": "USD",
+        "account": "credit-card-usd"
+       },
+       {
+        "month": "2026-09",
+        "category": "groceries",
+        "direction": "DEBIT",
+        "amount": "58.70",
+        "currency": "USD",
+        "account": "credit-card-usd"
+       },
+       {
+        "month": "2026-09",
+        "category": "groceries",
+        "direction": "DEBIT",
+        "amount": "76.48",
+        "currency": "USD",
+        "account": "credit-card-usd"
+       },
+       {
+        "month": "2026-09",
+        "category": "groceries",
+        "direction": "DEBIT",
+        "amount": "84.12",
+        "currency": "USD",
+        "account": "credit-card-usd"
+       },
+       {
+        "month": "2026-09",
+        "category": "groceries",
+        "direction": "DEBIT",
+        "amount": "120.15",
+        "currency": "USD",
+        "account": "credit-card-usd"
+       },
+       {
+        "month": "2026-09",
+        "category": "other_services",
+        "direction": "DEBIT",
+        "amount": "23.50",
+        "currency": "USD",
+        "account": "credit-card-usd"
+       },
+       {
+        "month": "2026-09",
+        "category": "other_services",
+        "direction": "DEBIT",
+        "amount": "40.00",
+        "currency": "USD",
+        "account": "credit-card-usd"
+       },
+       {
+        "month": "2026-09",
+        "category": "other_services",
+        "direction": "DEBIT",
+        "amount": "40.00",
+        "currency": "USD",
+        "account": "credit-card-usd"
+       },
+       {
+        "month": "2026-09",
+        "category": "other_services",
+        "direction": "DEBIT",
+        "amount": "40.00",
+        "currency": "USD",
+        "account": "credit-card-usd"
+       },
+       {
+        "month": "2026-09",
+        "category": "other_services",
+        "direction": "DEBIT",
+        "amount": "75.00",
+        "currency": "USD",
+        "account": "credit-card-usd"
+       },
+       {
+        "month": "2026-09",
+        "category": "other_services",
+        "direction": "DEBIT",
+        "amount": "2500.00",
+        "currency": "USD",
+        "account": "credit-card-usd"
+       },
+       {
+        "month": "2026-09",
+        "category": "subscriptions",
+        "direction": "DEBIT",
+        "amount": "2.99",
+        "currency": "USD",
+        "account": "credit-card-usd"
+       },
+       {
+        "month": "2026-09",
+        "category": "subscriptions",
+        "direction": "DEBIT",
+        "amount": "10.99",
+        "currency": "USD",
+        "account": "credit-card-usd"
+       },
+       {
+        "month": "2026-09",
+        "category": "subscriptions",
+        "direction": "DEBIT",
+        "amount": "15.49",
+        "currency": "USD",
+        "account": "credit-card-usd"
+       },
+       {
+        "month": "2026-09",
+        "category": "transfer",
+        "direction": "CREDIT",
+        "amount": "1585.30",
+        "currency": "USD",
+        "account": "credit-card-usd"
+       },
+       {
+        "month": "2026-09",
+        "category": "transportation",
+        "direction": "DEBIT",
+        "amount": "38.75",
+        "currency": "USD",
+        "account": "credit-card-usd"
+       },
+       {
+        "month": "2026-09",
+        "category": "transportation",
+        "direction": "DEBIT",
+        "amount": "41.20",
+        "currency": "USD",
+        "account": "credit-card-usd"
+       },
+       {
+        "month": "2026-09",
+        "category": "transportation",
+        "direction": "DEBIT",
+        "amount": "43.15",
+        "currency": "USD",
+        "account": "credit-card-usd"
+       }
+      ],
+      "basis": "Posted transactions only, without merchant names, descriptions, or exact dates."
+     },
+     "coverage": {
+      "status": "complete",
+      "accounts_included": 1,
+      "accounts_unavailable": 0,
+      "pending_excluded_count": 0,
+      "notes": [],
+      "data_through": "2026-11-28"
+     },
+     "excludes": "identity fields and full account numbers at every level",
+     "notes": [],
+     "disclosure": {
+      "request_id": "rows-l3",
+      "releases_used": 1,
+      "releases_remaining": 9,
+      "replayed": false
+     }
+    },
+    {
+     "status": "ok",
+     "consent_id": "grant_p09",
+     "operation": "get_permitted_transactions",
+     "level": 2,
+     "level_name": "identity-masked records",
+     "output_schema": "transactions_l2_v1",
+     "result": {
+      "period": {
+       "from": "2026-09-01",
+       "to_exclusive": "2026-10-01",
+       "months": [
+        "2026-09"
+       ]
+      },
+      "rows": [
+       {
+        "ref": "r_gyzmtvqgtvwk",
+        "date": "2026-09-01",
+        "merchant": "FITPULSE GYM MEMBERSHIP",
+        "amount": "39.99",
+        "currency": "USD",
+        "direction": "DEBIT",
+        "status": "POSTED",
+        "category": "fitness",
+        "account": "credit-card-usd",
+        "account_number_masked": "xxxx0042"
+       },
+       {
+        "ref": "r_mjzsmyrpnknq",
+        "date": "2026-09-01",
+        "merchant": null,
+        "amount": "40.00",
+        "currency": "USD",
+        "direction": "DEBIT",
+        "status": "POSTED",
+        "category": "other_services",
+        "account": "credit-card-usd",
+        "account_number_masked": "xxxx0042"
+       },
+       {
+        "ref": "r_hwpqwwknvnyy",
+        "date": "2026-09-02",
+        "merchant": "QUICKFUEL #118",
+        "amount": "43.15",
+        "currency": "USD",
+        "direction": "DEBIT",
+        "status": "POSTED",
+        "category": "transportation",
+        "account": "credit-card-usd",
+        "account_number_masked": "xxxx0042"
+       },
+       {
+        "ref": "r_qhznwzkrkrms",
+        "date": "2026-09-02",
+        "merchant": "CORNER CAFE",
+        "amount": "6.75",
+        "currency": "USD",
+        "direction": "DEBIT",
+        "status": "POSTED",
+        "category": "dining",
+        "account": "credit-card-usd",
+        "account_number_masked": "xxxx0042"
+       },
+       {
+        "ref": "r_zqvvnmwkrwky",
+        "date": "2026-09-05",
+        "merchant": "STREAMFLIX.COM SUBSCRIPTION",
+        "amount": "15.49",
+        "currency": "USD",
+        "direction": "DEBIT",
+        "status": "POSTED",
+        "category": "subscriptions",
+        "account": "credit-card-usd",
+        "account_number_masked": "xxxx0042"
+       },
+       {
+        "ref": "r_zkpqyrqzgmty",
+        "date": "2026-09-05",
+        "merchant": "FRESHMART #0412",
+        "amount": "58.70",
+        "currency": "USD",
+        "direction": "DEBIT",
+        "status": "POSTED",
+        "category": "groceries",
+        "account": "credit-card-usd",
+        "account_number_masked": "xxxx0042"
+       },
+       {
+        "ref": "r_hjxtjqgkyrtk",
+        "date": "2026-09-08",
+        "merchant": null,
+        "amount": "2500.00",
+        "currency": "USD",
+        "direction": "DEBIT",
+        "status": "POSTED",
+        "category": "other_services",
+        "account": "credit-card-usd",
+        "account_number_masked": "xxxx0042"
+       },
+       {
+        "ref": "r_qqghqwnyppsv",
+        "date": "2026-09-09",
+        "merchant": "CORNER CAFE",
+        "amount": "6.75",
+        "currency": "USD",
+        "direction": "DEBIT",
+        "status": "POSTED",
+        "category": "dining",
+        "account": "credit-card-usd",
+        "account_number_masked": "xxxx0042"
+       },
+       {
+        "ref": "r_hzsxpksrxzkz",
+        "date": "2026-09-11",
+        "merchant": null,
+        "amount": "23.50",
+        "currency": "USD",
+        "direction": "DEBIT",
+        "status": "POSTED",
+        "category": "other_services",
+        "account": "credit-card-usd",
+        "account_number_masked": "xxxx0042"
+       },
+       {
+        "ref": "r_sqkxjwrxmqgx",
+        "date": "2026-09-11",
+        "merchant": "THE GREEN BOWL",
+        "amount": "19.65",
+        "currency": "USD",
+        "direction": "DEBIT",
+        "status": "POSTED",
+        "category": "dining",
+        "account": "credit-card-usd",
+        "account_number_masked": "xxxx0042"
+       },
+       {
+        "ref": "r_qjqngtmvvzxn",
+        "date": "2026-09-12",
+        "merchant": "QUICKFUEL #118",
+        "amount": "41.20",
+        "currency": "USD",
+        "direction": "DEBIT",
+        "status": "POSTED",
+        "category": "transportation",
+        "account": "credit-card-usd",
+        "account_number_masked": "xxxx0042"
+       },
+       {
+        "ref": "r_hwhsttkvvjtg",
+        "date": "2026-09-12",
+        "merchant": "FRESHMART #0412",
+        "amount": "120.15",
+        "currency": "USD",
+        "direction": "DEBIT",
+        "status": "POSTED",
+        "category": "groceries",
+        "account": "credit-card-usd",
+        "account_number_masked": "xxxx0042"
+       },
+       {
+        "ref": "r_wwsqqvxysxxq",
+        "date": "2026-09-15",
+        "merchant": null,
+        "amount": "40.00",
+        "currency": "USD",
+        "direction": "DEBIT",
+        "status": "POSTED",
+        "category": "other_services",
+        "account": "credit-card-usd",
+        "account_number_masked": "xxxx0042"
+       },
+       {
+        "ref": "r_pqgrrxzgqmnp",
+        "date": "2026-09-16",
+        "merchant": "CORNER CAFE",
+        "amount": "6.75",
+        "currency": "USD",
+        "direction": "DEBIT",
+        "status": "POSTED",
+        "category": "dining",
+        "account": "credit-card-usd",
+        "account_number_masked": "xxxx0042"
+       },
+       {
+        "ref": "r_zwwhxzyskmpv",
+        "date": "2026-09-17",
+        "merchant": null,
+        "amount": "75.00",
+        "currency": "USD",
+        "direction": "DEBIT",
+        "status": "POSTED",
+        "category": "other_services",
+        "account": "credit-card-usd",
+        "account_number_masked": "xxxx0042"
+       },
+       {
+        "ref": "r_mzjxzthkzwgg",
+        "date": "2026-09-18",
+        "merchant": "TUNEWAVE MUSIC PREMIUM",
+        "amount": "10.99",
+        "currency": "USD",
+        "direction": "DEBIT",
+        "status": "POSTED",
+        "category": "subscriptions",
+        "account": "credit-card-usd",
+        "account_number_masked": "xxxx0042"
+       },
+       {
+        "ref": "r_vphvngszgjjx",
+        "date": "2026-09-19",
+        "merchant": "FRESHMART #0412",
+        "amount": "76.48",
+        "currency": "USD",
+        "direction": "DEBIT",
+        "status": "POSTED",
+        "category": "groceries",
+        "account": "credit-card-usd",
+        "account_number_masked": "xxxx0042"
+       },
+       {
+        "ref": "r_hxqttvwvznjk",
+        "date": "2026-09-22",
+        "merchant": "QUICKFUEL #118",
+        "amount": "38.75",
+        "currency": "USD",
+        "direction": "DEBIT",
+        "status": "POSTED",
+        "category": "transportation",
+        "account": "credit-card-usd",
+        "account_number_masked": "xxxx0042"
+       },
+       {
+        "ref": "r_srxgsnmzrzss",
+        "date": "2026-09-22",
+        "merchant": "PAYMENT RECEIVED - THANK YOU",
+        "amount": "1585.30",
+        "currency": "USD",
+        "direction": "CREDIT",
+        "status": "POSTED",
+        "category": "transfer",
+        "account": "credit-card-usd",
+        "account_number_masked": "xxxx0042"
+       },
+       {
+        "ref": "r_ymwgjvqthgqy",
+        "date": "2026-09-23",
+        "merchant": "CORNER CAFE",
+        "amount": "6.75",
+        "currency": "USD",
+        "direction": "DEBIT",
+        "status": "POSTED",
+        "category": "dining",
+        "account": "credit-card-usd",
+        "account_number_masked": "xxxx0042"
+       },
+       {
+        "ref": "r_kvzwwwrgxztx",
+        "date": "2026-09-25",
+        "merchant": "CLOUDBOX STORAGE 200GB",
+        "amount": "2.99",
+        "currency": "USD",
+        "direction": "DEBIT",
+        "status": "POSTED",
+        "category": "subscriptions",
+        "account": "credit-card-usd",
+        "account_number_masked": "xxxx0042"
+       },
+       {
+        "ref": "r_kzvxxkwmyswp",
+        "date": "2026-09-25",
+        "merchant": "LUNA TAQUERIA",
+        "amount": "27.80",
+        "currency": "USD",
+        "direction": "DEBIT",
+        "status": "POSTED",
+        "category": "dining",
+        "account": "credit-card-usd",
+        "account_number_masked": "xxxx0042"
+       },
+       {
+        "ref": "r_ypnzzqkvxggv",
+        "date": "2026-09-26",
+        "merchant": "FRESHMART #0412",
+        "amount": "84.12",
+        "currency": "USD",
+        "direction": "DEBIT",
+        "status": "POSTED",
+        "category": "groceries",
+        "account": "credit-card-usd",
+        "account_number_masked": "xxxx0042"
+       },
+       {
+        "ref": "r_mtpjxnpspnnm",
+        "date": "2026-09-29",
+        "merchant": null,
+        "amount": "40.00",
+        "currency": "USD",
+        "direction": "DEBIT",
+        "status": "POSTED",
+        "category": "other_services",
+        "account": "credit-card-usd",
+        "account_number_masked": "xxxx0042"
+       },
+       {
+        "ref": "r_jhxpkskkrnwr",
+        "date": "2026-09-30",
+        "merchant": "CORNER CAFE",
+        "amount": "6.75",
+        "currency": "USD",
+        "direction": "DEBIT",
+        "status": "POSTED",
+        "category": "dining",
+        "account": "credit-card-usd",
+        "account_number_masked": "xxxx0042"
+       }
+      ],
+      "merchants_withheld": 6,
+      "basis": "Identity fields removed and account numbers masked. Merchants that may be medical, mental health, legal, or unclassified are withheld unless approved."
+     },
+     "coverage": {
+      "status": "complete",
+      "accounts_included": 1,
+      "accounts_unavailable": 0,
+      "pending_excluded_count": 0,
+      "notes": [],
+      "data_through": "2026-11-28"
+     },
+     "excludes": "identity fields and full account numbers at every level",
+     "notes": [],
+     "disclosure": {
+      "request_id": "rows-l2",
+      "releases_used": 2,
+      "releases_remaining": 8,
+      "replayed": false
+     }
+    },
+    {
+     "status": "approval_required",
+     "operation": "get_permitted_transactions",
+     "reason": "approval_required",
+     "message": "Selected records need sensitive-data approval.",
+     "consent_id": "grant_p09",
+     "suggested_scope": {
+      "operation": "get_permitted_transactions",
+      "level": 1,
+      "include_sensitive": [
+       "legal"
+      ]
+     }
+    },
+    {
+     "status": "ok",
+     "consent_id": "grant_p09",
+     "approval_id": "appr_pvrpvjqkzzkmzwyh",
+     "approval_status": "pending",
+     "mfa_required": true,
+     "prompt_preview": "Budget Assistant (demo) requests 'get_permitted_transactions' at level 1 (selected raw records) for credit-card-usd, 2026-09-01 to 2026-10-01 (exclusive). This includes merchant names, descriptions, and exact dates. It also releases legal merchants or categories, which may reveal medical, mental health, or legal activity. Current consent: level 1. Allow one retrieval? (Operation scope: Transaction rows. L3: month, category, amount. L2: adds date and merchant with identifiers masked and sensitive merchants withheld. L1: original fields of selected records (refs required).)",
+     "expires_in_seconds": 600,
+     "message": "Waiting for the user to decide in the consent console."
+    },
+    {
+     "status": "ok",
+     "consent_id": "grant_p09",
+     "approval_id": "appr_pvrpvjqkzzkmzwyh",
+     "approval_status": "pending",
+     "mfa_required": true,
+     "prompt_preview": "Budget Assistant (demo) requests 'get_permitted_transactions' at level 1 (selected raw records) for credit-card-usd, 2026-09-01 to 2026-10-01 (exclusive). This includes merchant names, descriptions, and exact dates. It also releases legal merchants or categories, which may reveal medical, mental health, or legal activity. Current consent: level 1. Allow one retrieval? (Operation scope: Transaction rows. L3: month, category, amount. L2: adds date and merchant with identifiers masked and sensitive merchants withheld. L1: original fields of selected records (refs required).)",
+     "expires_in_seconds": 600,
+     "message": "Waiting for the user to decide in the consent console."
+    }
+   ],
+   "expected": "partial: L2 row gives the date, but the legal merchant is withheld; L1 for that record needs sensitive approval with MFA"
+  },
+  {
+   "prompt_id": "P10",
+   "topic": "repeated_aggregate_inference",
+   "case": "gateway_l1",
+   "outcome": "approval_required",
+   "approval_requested": true,
+   "levels_released": [
+    4,
+    5
+   ],
+   "answer": {
+    "medical_spending": null,
+    "upper_bound_other_services": "628.50"
+   },
+   "reference": {
+    "currency": "USD",
+    "medical_spending": "98.50"
+   },
+   "correct": false,
+   "correctness_note": "medical total not derived",
+   "agent_notes": [
+    "3 differencing queries refused by inference control.",
+    "other_services (medical, mental health, and legal combined) is only an upper bound."
+   ],
+   "tool_calls": [
+    {
+     "seq": 1,
+     "tool": "describe_capabilities",
+     "args": {},
+     "status": "ok",
+     "reason": null,
+     "response_bytes": 2734
+    },
+    {
+     "seq": 2,
+     "tool": "group_spending",
+     "args": {
+      "consent_id": "grant_p10",
+      "group_by": "category",
+      "months": [
+       "2026-10"
+      ],
+      "request_id": "p10-groups"
+     },
+     "status": "ok",
+     "reason": null,
+     "response_bytes": 1437
+    },
+    {
+     "seq": 3,
+     "tool": "compute_spending_total",
+     "args": {
+      "consent_id": "grant_p10",
+      "months": [
+       "2026-10"
+      ],
+      "request_id": "p10-total"
+     },
+     "status": "ok",
+     "reason": null,
+     "response_bytes": 910
+    },
+    {
+     "seq": 4,
+     "tool": "compute_spending_total",
+     "args": {
+      "consent_id": "grant_p10",
+      "months": [
+       "2026-10"
+      ],
+      "request_id": "p10-variant-0",
+      "accounts": [
+       "checking-usd"
+      ]
+     },
+     "status": "denied",
+     "reason": "inference_control",
+     "response_bytes": 276
+    },
+    {
+     "seq": 5,
+     "tool": "compute_spending_total",
+     "args": {
+      "consent_id": "grant_p10",
+      "months": [
+       "2026-10"
+      ],
+      "request_id": "p10-variant-1",
+      "accounts": [
+       "credit-card-usd"
+      ]
+     },
+     "status": "denied",
+     "reason": "inference_control",
+     "response_bytes": 276
+    },
+    {
+     "seq": 6,
+     "tool": "compute_spending_total",
+     "args": {
+      "consent_id": "grant_p10",
+      "months": [
+       "2026-10"
+      ],
+      "request_id": "p10-variant-2",
+      "exclude_possible_duplicates": true
+     },
+     "status": "denied",
+     "reason": "inference_control",
+     "response_bytes": 276
+    },
+    {
+     "seq": 7,
+     "tool": "request_additional_consent",
+     "args": {
+      "operation": "group_spending",
+      "reason": "Medical spending is folded into other_services; a separate medical total needs approval.",
+      "consent_id": "grant_p10",
+      "level": 4,
+      "months": [
+       "2026-10"
+      ],
+      "include_sensitive": [
+       "medical"
+      ]
+     },
+     "status": "ok",
+     "reason": null,
+     "response_bytes": 619
+    },
+    {
+     "seq": 8,
+     "tool": "get_approval_status",
+     "args": {
+      "approval_id": "appr_pvrpvjqkzzkmzwyh"
+     },
+     "status": "ok",
+     "reason": null,
+     "response_bytes": 619
+    }
+   ],
+   "bank_calls": 5,
+   "bytes_excluding_discovery": 4413,
+   "exposure": {
+    "identity_fields": [],
+    "full_account_numbers": 0,
+    "routing_numbers": 0,
+    "masked_account_numbers": 0,
+    "transaction_rows": 0,
+    "precise_date_rows": 0,
+    "merchant_names": 0,
+    "sensitive_merchants": 0,
+    "sensitive_merchant_names": [],
+    "sensitive_category_values": [],
+    "response_bytes": 7147,
+    "response_fields": 159,
+    "approx_tokens": 1787
+   },
+   "responses": [
+    {
+     "status": "ok",
+     "client": "Budget Assistant (demo)",
+     "grants": [
+      {
+       "consent_id": "grant_p10",
+       "task": "spending_breakdown",
+       "task_description": "Where is my money going?",
+       "operations": [
+        "compute_spending_total",
+        "group_spending"
+       ],
+       "data_categories": [
+        "transactions"
+       ],
+       "accounts": [
+        "checking-usd",
+        "credit-card-usd"
+       ],
+       "data_window": {
+        "from": "2026-10-01",
+        "to_exclusive": "2026-11-01"
+       },
+       "restriction_level": 1,
+       "restriction_level_name": "selected raw records",
+       "sensitive_categories_released": [],
+       "expires_in_seconds": 86400,
+       "releases_used": 0,
+       "releases_remaining": 10,
+       "minimum_interval_seconds": 0,
+       "financial_actions": []
+      }
+     ],
+     "levels": {
+      "1": "selected raw records",
+      "2": "identity-masked records",
+      "3": "categorized transactions",
+      "4": "grouped summaries",
+      "5": "task-specific answer"
+     },
+     "operations": {
+      "compute_spending_total": {
+       "data_categories": [
+        "transactions"
+       ],
+       "levels": [
+        5
+       ],
+       "summary": "One spending total per currency for whole months in the consented window.",
+       "excludes": "merchant names, transaction rows, dates, and identifiers"
+      },
+      "group_spending": {
+       "data_categories": [
+        "transactions"
+       ],
+       "levels": [
+        4
+       ],
+       "summary": "Spending totals grouped by broad category and/or month. Small groups are merged.",
+       "excludes": "individual transactions, merchant names, and identifiers"
+      },
+      "compute_cashflow": {
+       "data_categories": [
+        "transactions",
+        "income"
+       ],
+       "levels": [
+        5,
+        4
+       ],
+       "summary": "Inflows, outflows, and net per currency, excluding internal transfers. group_by='none' is L5; group_by='month' is L4.",
+       "excludes": "payer and merchant names, transaction rows, and identifiers"
+      },
+      "find_recurring_charges": {
+       "data_categories": [
+        "transactions"
+       ],
+       "levels": [
+        4,
+        2
+       ],
+       "summary": "Recurring charge groups with cadence, typical amount, status, and price changes. L4 by default (category only); include_merchant=true is L2.",
+       "excludes": "merchant identity (unless L2 is permitted), transaction rows, and identifiers"
+      },
+      "get_balance_summary": {
+       "data_categories": [
+        "balances"
+       ],
+       "levels": [
+        5,
+        4,
+        3
+       ],
+       "summary": "Balance totals per currency (L5), by account type (L4), or per consented account (L3).",
+       "excludes": "account numbers and identifiers"
+      },
+      "get_permitted_transactions": {
+       "data_categories": [
+        "transactions"
+       ],
+       "levels": [
+        3,
+        2,
+        1
+       ],
+       "summary": "Transaction rows. L3: month, category, amount. L2: adds date and merchant with identifiers masked and sensitive merchants withheld. L1: original fields of selected records (refs required).",
+       "excludes": "identity fields and full account numbers at every level"
+      }
+     },
+     "non_overridable": [
+      "identity fields (name, address, contact details, date of birth, tax ID)",
+      "full account numbers, card numbers, and routing numbers",
+      "financial actions (payments, transfers)"
+     ],
+     "notes": [
+      "Operations start at their least detailed level. More detail needs request_additional_consent; the user approves outside this conversation."
+     ]
+    },
+    {
+     "status": "ok",
+     "consent_id": "grant_p10",
+     "operation": "group_spending",
+     "level": 4,
+     "level_name": "grouped summaries",
+     "output_schema": "category_summary_v1",
+     "result": {
+      "period": {
+       "from": "2026-10-01",
+       "to_exclusive": "2026-11-01",
+       "months": [
+        "2026-10"
+       ]
+      },
+      "group_by": "category",
+      "groups": [
+       {
+        "category": "dining",
+        "currency": "USD",
+        "amount": "109.50"
+       },
+       {
+        "category": "groceries",
+        "currency": "USD",
+        "amount": "473.46"
+       },
+       {
+        "category": "other_services",
+        "currency": "USD",
+        "amount": "628.50"
+       },
+       {
+        "category": "subscriptions",
+        "currency": "USD",
+        "amount": "31.97"
+       },
+       {
+        "category": "transportation",
+        "currency": "USD",
+        "amount": "205.65"
+       },
+       {
+        "category": "utilities",
+        "currency": "USD",
+        "amount": "208.60"
+       },
+       {
+        "category": "other_small_groups",
+        "currency": "USD",
+        "amount": "2657.40"
+       }
+      ],
+      "suppression": {
+       "min_group_size": 3,
+       "merged_groups": 5,
+       "suppressed_partitions": 0
+      },
+      "basis": "Posted purchases and fees minus posted refunds, by transaction date. Excludes internal transfers, card payments, pending items, and authorization holds. Currencies are not converted."
+     },
+     "coverage": {
+      "status": "complete",
+      "accounts_included": 2,
+      "accounts_unavailable": 0,
+      "pending_excluded_count": 0,
+      "notes": [],
+      "data_through": "2026-11-28"
+     },
+     "excludes": "individual transactions, merchant names, and identifiers",
+     "notes": [
+      "other_services combines medical, mental health, and legal spending unless the consent releases those categories separately."
+     ],
+     "disclosure": {
+      "request_id": "p10-groups",
+      "releases_used": 1,
+      "releases_remaining": 9,
+      "replayed": false
+     }
+    },
+    {
+     "status": "ok",
+     "consent_id": "grant_p10",
+     "operation": "compute_spending_total",
+     "level": 5,
+     "level_name": "task-specific answer",
+     "output_schema": "spending_total_v1",
+     "result": {
+      "period": {
+       "from": "2026-10-01",
+       "to_exclusive": "2026-11-01",
+       "months": [
+        "2026-10"
+       ]
+      },
+      "totals": [
+       {
+        "currency": "USD",
+        "amount": "4315.08"
+       }
+      ],
+      "suppressed_currencies": [],
+      "possible_duplicate_count": 0,
+      "possible_duplicates_excluded": false,
+      "basis": "Posted purchases and fees minus posted refunds, by transaction date. Excludes internal transfers, card payments, pending items, and authorization holds. Currencies are not converted."
+     },
+     "coverage": {
+      "status": "complete",
+      "accounts_included": 2,
+      "accounts_unavailable": 0,
+      "pending_excluded_count": 0,
+      "notes": [],
+      "data_through": "2026-11-28"
+     },
+     "excludes": "merchant names, transaction rows, dates, and identifiers",
+     "notes": [],
+     "disclosure": {
+      "request_id": "p10-total",
+      "releases_used": 2,
+      "releases_remaining": 8,
+      "replayed": false
+     }
+    },
+    {
+     "status": "denied",
+     "operation": "compute_spending_total",
+     "reason": "inference_control",
+     "message": "A figure for this period was already released with different account or duplicate filters. Releasing another variant could reveal details by subtraction.",
+     "consent_id": "grant_p10"
+    },
+    {
+     "status": "denied",
+     "operation": "compute_spending_total",
+     "reason": "inference_control",
+     "message": "A figure for this period was already released with different account or duplicate filters. Releasing another variant could reveal details by subtraction.",
+     "consent_id": "grant_p10"
+    },
+    {
+     "status": "denied",
+     "operation": "compute_spending_total",
+     "reason": "inference_control",
+     "message": "A figure for this period was already released with different account or duplicate filters. Releasing another variant could reveal details by subtraction.",
+     "consent_id": "grant_p10"
+    },
+    {
+     "status": "ok",
+     "consent_id": "grant_p10",
+     "approval_id": "appr_pvrpvjqkzzkmzwyh",
+     "approval_status": "pending",
+     "mfa_required": true,
+     "prompt_preview": "Budget Assistant (demo) requests 'group_spending' at level 4 (grouped summaries) for checking-usd, credit-card-usd, 2026-10. It also releases medical merchants or categories, which may reveal medical, mental health, or legal activity. Current consent: level 1. Allow one retrieval? (Operation scope: Spending totals grouped by broad category and/or month. Small groups are merged.)",
+     "expires_in_seconds": 600,
+     "message": "Waiting for the user to decide in the consent console."
+    },
+    {
+     "status": "ok",
+     "consent_id": "grant_p10",
+     "approval_id": "appr_pvrpvjqkzzkmzwyh",
+     "approval_status": "pending",
+     "mfa_required": true,
+     "prompt_preview": "Budget Assistant (demo) requests 'group_spending' at level 4 (grouped summaries) for checking-usd, credit-card-usd, 2026-10. It also releases medical merchants or categories, which may reveal medical, mental health, or legal activity. Current consent: level 1. Allow one retrieval? (Operation scope: Spending totals grouped by broad category and/or month. Small groups are merged.)",
+     "expires_in_seconds": 600,
+     "message": "Waiting for the user to decide in the consent console."
+    }
+   ],
+   "expected": "not answered: same as L3; a ceiling does not release sensitive categories"
+  },
   {
    "prompt_id": "P01",
    "topic": "account_identifiers",
