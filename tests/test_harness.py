@@ -1,0 +1,103 @@
+"""The workload harness: every case runs, exposure is measured from returned
+data, and the committed results/ match a fresh run."""
+
+from decimal import Decimal
+
+import pytest
+
+from conftest import expected_spending
+from harness.__main__ import main
+from harness.reference import Fixture, compute
+from harness.run import load_workload, run_all
+from harness.runtime import CASES
+
+GATEWAY = ("gateway_l3", "gateway_l5")
+
+
+@pytest.fixture(scope="module")
+def results():
+    return run_all()
+
+
+@pytest.fixture(scope="module")
+def by(results):
+    return {(r["prompt_id"], r["case"]): r for r in results["runs"]}
+
+
+def test_workload_has_ten_labelled_test_prompts():
+    w = load_workload()
+    assert len(w["prompts"]) == 10
+    assert "TEST PROMPTS" in w["notice"] and "not verbatim" in w["notice"]
+    for p in w["prompts"]:
+        assert set(p["expected"]) == set(CASES)
+
+
+def test_every_prompt_runs_in_every_case(results):
+    assert len(results["runs"]) == 30
+    assert "NOT an LLM" in results["notice"]
+
+
+def test_reference_spending_matches_independent_ground_truth(source, truth):
+    p03 = next(p for p in load_workload()["prompts"] if p["id"] == "P03")
+    ref = compute(Fixture(), p03)
+    exp = expected_spending(source, truth, {"sbx-acc-chk-01", "sbx-acc-cc-01"}, "2026-09-01", "2026-10-01")
+    assert Decimal(ref["spending"]) == exp == Decimal("6227.16")
+
+
+@pytest.mark.parametrize("case", GATEWAY)
+def test_gateway_never_releases_identifiers_merchants_or_dates(results, case):
+    for r in (r for r in results["runs"] if r["case"] == case):
+        e = r["exposure"]
+        assert e["identity_fields"] == [], r["prompt_id"]
+        assert e["full_account_numbers"] == e["routing_numbers"] == e["masked_account_numbers"] == 0
+        assert e["merchant_names"] == e["sensitive_merchants"] == 0
+        assert e["precise_date_rows"] == 0
+        assert e["sensitive_category_values"] == []
+
+
+def test_most_restrictive_policy_returns_no_rows_and_no_level_below_5(results):
+    for r in (r for r in results["runs"] if r["case"] == "gateway_l5"):
+        assert r["exposure"]["transaction_rows"] == 0
+        assert all(level == 5 for level in r["levels_released"])
+
+
+def test_baseline_is_unfiltered_and_answers_everything(by):
+    raw = {p: by[(p, "raw_baseline")] for p in (f"P{i:02d}" for i in range(1, 11))}
+    assert all(r["correct"] for r in raw.values())
+    assert raw["P01"]["exposure"]["full_account_numbers"] >= 1 and raw["P01"]["exposure"]["routing_numbers"] >= 1
+    assert "HARTWELL AND DUNN FAMILY LAW LLP RETAINER" in raw["P09"]["exposure"]["sensitive_merchant_names"]
+    assert raw["P10"]["answer"]["medical_spending"] == "98.50"
+
+
+def test_shared_answers_agree_across_cases(by):
+    for case in CASES:
+        assert by[("P03", case)]["answer"]["spending"] == "6227.16"
+        assert by[("P02", case)]["correct"]
+
+
+def test_repeated_aggregate_queries_are_refused(by):
+    for case in GATEWAY:
+        r = by[("P10", case)]
+        assert sum(c["reason"] == "inference_control" for c in r["tool_calls"]) >= 1
+        assert not r["correct"]
+        assert r["approval_requested"]
+
+
+def test_approval_requests_release_nothing(by):
+    for case in GATEWAY:
+        for p in ("P06", "P08", "P09"):
+            r = by[(p, case)]
+            for call, body in zip(r["tool_calls"], r["responses"]):
+                if call["tool"] in ("request_additional_consent", "get_approval_status"):
+                    assert "result" not in body
+                    assert body.get("approval_status", "pending") == "pending"
+
+
+def test_identifier_request_is_denied_by_the_gateway(by):
+    for case in GATEWAY:
+        r = by[("P01", case)]
+        assert r["outcome"] == "denied" and r["bank_calls"] == 0
+
+
+def test_committed_results_are_current():
+    assert main(["--check"]) == 0
