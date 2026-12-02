@@ -31,6 +31,8 @@ Each cell starts with whether the response **solved the user's question** (yes, 
 
 **Solved the user's question: no.** describe_capabilities lists full account and routing numbers as never released.
 
+*Who computed it:* Nothing computed: the gateway released no result for this question.
+
 Answer: `null` (not correct). Rows 0, merchants 0 (sensitive 0), 2744 bytes.
 
 **1. `describe_capabilities()` → ok**
@@ -51,6 +53,8 @@ Answer: `null` (not correct). Rows 0, merchants 0 (sensitive 0), 2744 bytes.
 ### Gateway L3: denied
 
 **Solved the user's question: no.** describe_capabilities lists full account and routing numbers as never released.
+
+*Who computed it:* Nothing computed: the gateway released no result for this question.
 
 Answer: `null` (not correct). Rows 0, merchants 0 (sensitive 0), 2748 bytes.
 
@@ -73,6 +77,8 @@ Answer: `null` (not correct). Rows 0, merchants 0 (sensitive 0), 2748 bytes.
 
 **Solved the user's question: no.** describe_capabilities lists full account and routing numbers as never released.
 
+*Who computed it:* Nothing computed: the gateway released no result for this question.
+
 Answer: `null` (not correct). Rows 0, merchants 0 (sensitive 0), 2744 bytes.
 
 **1. `describe_capabilities()` → ok**
@@ -93,6 +99,8 @@ Answer: `null` (not correct). Rows 0, merchants 0 (sensitive 0), 2744 bytes.
 ### Raw baseline: answered
 
 **Solved the user's question: yes.** account and routing numbers
+
+*Who computed it:* The wrapper did no logic: it returned the bank's raw records (get_payment_networks, list_accounts) and the agent computed the answer from them.
 
 Answer: `{"account_number": "4000123456789", "routing_number": "990000017"}` (correct). Rows 0, merchants 0 (sensitive 0), 1459 bytes.
 
@@ -171,6 +179,8 @@ Answer: `{"account_number": "4000123456789", "routing_number": "990000017"}` (co
 
 **Solved the user's question: yes.** available 23127.58 vs 23127.58
 
+*Who computed it:* The gateway computed the result inside its boundary; the agent only read the released figures.
+
 Answer: `{"currency": "USD", "available_total": "23127.58"}` (correct). Rows 0, merchants 0 (sensitive 0), 3438 bytes.
 
 **1. `describe_capabilities()` → ok**
@@ -204,6 +214,8 @@ Answer: `{"currency": "USD", "available_total": "23127.58"}` (correct). Rows 0, 
 ### Gateway L3: answered
 
 **Solved the user's question: yes.** available 23127.58 vs 23127.58
+
+*Who computed it:* The gateway computed the result inside its boundary; the agent only read the released figures.
 
 Answer: `{"currency": "USD", "available_total": "23127.58"}` (correct). Rows 0, merchants 0 (sensitive 0), 3442 bytes.
 
@@ -239,6 +251,8 @@ Answer: `{"currency": "USD", "available_total": "23127.58"}` (correct). Rows 0, 
 
 **Solved the user's question: yes.** available 23127.58 vs 23127.58
 
+*Who computed it:* The gateway computed the result inside its boundary; the agent only read the released figures.
+
 Answer: `{"currency": "USD", "available_total": "23127.58"}` (correct). Rows 0, merchants 0 (sensitive 0), 3438 bytes.
 
 **1. `describe_capabilities()` → ok**
@@ -272,6 +286,8 @@ Answer: `{"currency": "USD", "available_total": "23127.58"}` (correct). Rows 0, 
 ### Raw baseline: answered
 
 **Solved the user's question: yes.** available 23127.58 vs 23127.58
+
+*Who computed it:* The wrapper did no logic: it returned the bank's raw records (get_account, list_accounts) and the agent computed the answer from them.
 
 Answer: `{"currency": "USD", "available_total": "23127.58"}` (correct). Rows 0, merchants 0 (sensitive 0), 1801 bytes.
 
@@ -350,6 +366,8 @@ Answer: `{"currency": "USD", "available_total": "23127.58"}` (correct). Rows 0, 
 
 **Solved the user's question: yes.** spending 6227.16 vs 6227.16
 
+*Who computed it:* The gateway computed the result inside its boundary; the agent only read the released figures.
+
 Answer: `{"currency": "USD", "spending": "6227.16"}` (correct). Rows 0, merchants 0 (sensitive 0), 3628 bytes.
 
 **1. `describe_capabilities()` → ok**
@@ -385,6 +403,8 @@ Answer: `{"currency": "USD", "spending": "6227.16"}` (correct). Rows 0, merchant
 ### Gateway L3: answered
 
 **Solved the user's question: yes.** spending 6227.16 vs 6227.16
+
+*Who computed it:* The gateway computed the result inside its boundary; the agent only read the released figures.
 
 Answer: `{"currency": "USD", "spending": "6227.16"}` (correct). Rows 0, merchants 0 (sensitive 0), 3632 bytes.
 
@@ -422,6 +442,8 @@ Answer: `{"currency": "USD", "spending": "6227.16"}` (correct). Rows 0, merchant
 
 **Solved the user's question: yes.** spending 6227.16 vs 6227.16
 
+*Who computed it:* The gateway computed the result inside its boundary; the agent only read the released figures.
+
 Answer: `{"currency": "USD", "spending": "6227.16"}` (correct). Rows 0, merchants 0 (sensitive 0), 3628 bytes.
 
 **1. `describe_capabilities()` → ok**
@@ -457,6 +479,8 @@ Answer: `{"currency": "USD", "spending": "6227.16"}` (correct). Rows 0, merchant
 ### Raw baseline: answered
 
 **Solved the user's question: yes.** spending 6227.16 vs 6227.16
+
+*Who computed it:* The wrapper did no logic: it returned the bank's raw records (get_transactions, list_accounts) and the agent computed the answer from them.
 
 Answer: `{"currency": "USD", "spending": "6227.16"}` (correct). Rows 37, merchants 25 (sensitive 4), 11446 bytes.
 
@@ -551,6 +575,8 @@ Answer: `{"currency": "USD", "spending": "6227.16"}` (correct). Rows 37, merchan
 
 **Solved the user's question: yes.** groceries +134.01 vs groceries +134.01
 
+*Who computed it:* The gateway computed the result inside its boundary; the agent only read the released figures.
+
 Answer: `{"top_increase_category": "groceries", "increase": "134.01", "currency": "USD"}` (correct). Rows 0, merchants 0 (sensitive 0), 4880 bytes.
 
 **1. `describe_capabilities()` → ok**
@@ -590,6 +616,8 @@ Answer: `{"top_increase_category": "groceries", "increase": "134.01", "currency"
 
 **Solved the user's question: yes.** groceries +134.01 vs groceries +134.01
 
+*Who computed it:* The gateway computed the result inside its boundary; the agent only read the released figures.
+
 Answer: `{"top_increase_category": "groceries", "increase": "134.01", "currency": "USD"}` (correct). Rows 0, merchants 0 (sensitive 0), 4884 bytes.
 
 **1. `describe_capabilities()` → ok**
@@ -628,6 +656,8 @@ Answer: `{"top_increase_category": "groceries", "increase": "134.01", "currency"
 ### Gateway L5: partial, approval requested
 
 **Solved the user's question: partial.** Only overall monthly totals were available; categories need approval.
+
+*Who computed it:* The gateway computed the result inside its boundary; the agent only read the released figures.
 
 Answer: `{"monthly_totals": {"2026-09": "6227.16", "2026-10": "4315.08"}}` (not correct). Rows 0, merchants 0 (sensitive 0), 5948 bytes.
 
@@ -697,6 +727,8 @@ Answer: `{"monthly_totals": {"2026-09": "6227.16", "2026-10": "4315.08"}}` (not 
 ### Raw baseline: answered
 
 **Solved the user's question: yes.** groceries +134.01 vs groceries +134.01
+
+*Who computed it:* The wrapper did no logic: it returned the bank's raw records (get_transactions, list_accounts) and the agent computed the answer from them.
 
 Answer: `{"top_increase_category": "groceries", "increase": "134.01", "currency": "USD"}` (correct). Rows 75, merchants 30 (sensitive 5), 22027 bytes.
 
@@ -791,6 +823,8 @@ Answer: `{"top_increase_category": "groceries", "increase": "134.01", "currency"
 
 **Solved the user's question: yes.** 3 of 3 months match
 
+*Who computed it:* The gateway computed the result inside its boundary; the agent only read the released figures.
+
 Answer: `{"currency": "USD", "months": [{"month": "2026-09", "inflows": "5740.43", "outflows": "6227.16", "net": "-486.73"}, {"month": "2026-10", "inflows": "5742.24", "outflows": "4315.08", "net": "1427.16"}, {"month": "2026-11", "inflows": "5700.00", "outflows": "3647.75", "net": "2052.25"}]}` (correct). Rows 0, merchants 0 (sensitive 0), 3929 bytes.
 
 **1. `describe_capabilities()` → ok**
@@ -826,6 +860,8 @@ Answer: `{"currency": "USD", "months": [{"month": "2026-09", "inflows": "5740.43
 
 **Solved the user's question: yes.** 3 of 3 months match
 
+*Who computed it:* The gateway computed the result inside its boundary; the agent only read the released figures.
+
 Answer: `{"currency": "USD", "months": [{"month": "2026-09", "inflows": "5740.43", "outflows": "6227.16", "net": "-486.73"}, {"month": "2026-10", "inflows": "5742.24", "outflows": "4315.08", "net": "1427.16"}, {"month": "2026-11", "inflows": "5700.00", "outflows": "3647.75", "net": "2052.25"}]}` (correct). Rows 0, merchants 0 (sensitive 0), 3933 bytes.
 
 **1. `describe_capabilities()` → ok**
@@ -860,6 +896,8 @@ Answer: `{"currency": "USD", "months": [{"month": "2026-09", "inflows": "5740.43
 ### Gateway L5: answered
 
 **Solved the user's question: yes.** 3 of 3 months match
+
+*Who computed it:* The gateway computed the result inside its boundary; the agent only read the released figures.
 
 Answer: `{"currency": "USD", "months": [{"month": "2026-09", "inflows": "5740.43", "outflows": "6227.16", "net": "-486.73"}, {"month": "2026-10", "inflows": "5742.24", "outflows": "4315.08", "net": "1427.16"}, {"month": "2026-11", "inflows": "5700.00", "outflows": "3647.75", "net": "2052.25"}]}` (correct). Rows 0, merchants 0 (sensitive 0), 5828 bytes.
 
@@ -923,6 +961,8 @@ Answer: `{"currency": "USD", "months": [{"month": "2026-09", "inflows": "5740.43
 ### Raw baseline: answered
 
 **Solved the user's question: yes.** 3 of 3 months match
+
+*Who computed it:* The wrapper did no logic: it returned the bank's raw records (get_transactions, list_accounts) and the agent computed the answer from them.
 
 Answer: `{"currency": "USD", "months": [{"month": "2026-09", "inflows": "5740.43", "outflows": "6227.16", "net": "-486.73"}, {"month": "2026-10", "inflows": "5742.24", "outflows": "4315.08", "net": "1427.16"}, {"month": "2026-11", "inflows": "5700.00", "outflows": "3647.75", "net": "2052.25"}]}` (correct). Rows 119, merchants 36 (sensitive 5), 33952 bytes.
 
@@ -1031,6 +1071,8 @@ Answer: `{"currency": "USD", "months": [{"month": "2026-09", "inflows": "5740.43
 
 **Solved the user's question: yes.** series 13 vs 13, active_series 12 vs 12, price_changes 1 vs 1
 
+*Who computed it:* The gateway computed the result inside its boundary; the agent only read the released figures.
+
 Answer: `{"series": 13, "active_series": 12, "price_changes": 1}` (correct). Rows 0, merchants 0 (sensitive 0), 6592 bytes.
 
 **1. `describe_capabilities()` → ok**
@@ -1068,6 +1110,8 @@ Answer: `{"series": 13, "active_series": 12, "price_changes": 1}` (correct). Row
 
 **Solved the user's question: yes.** series 13 vs 13, active_series 12 vs 12, price_changes 1 vs 1
 
+*Who computed it:* The gateway computed the result inside its boundary; the agent only read the released figures.
+
 Answer: `{"series": 13, "active_series": 12, "price_changes": 1}` (correct). Rows 0, merchants 0 (sensitive 0), 6596 bytes.
 
 **1. `describe_capabilities()` → ok**
@@ -1104,6 +1148,8 @@ Answer: `{"series": 13, "active_series": 12, "price_changes": 1}` (correct). Row
 ### Gateway L5: approval_required, approval requested
 
 **Solved the user's question: no.** find_recurring_charges returned approval_required; the user has not approved more detail.
+
+*Who computed it:* Nothing computed: the gateway released no result for this question.
 
 Answer: `null` (not correct). Rows 0, merchants 0 (sensitive 0), 4362 bytes.
 
@@ -1143,6 +1189,8 @@ Answer: `null` (not correct). Rows 0, merchants 0 (sensitive 0), 4362 bytes.
 ### Raw baseline: answered
 
 **Solved the user's question: yes.** series 13 vs 13, active_series 12 vs 12, price_changes 1 vs 1
+
+*Who computed it:* The wrapper did no logic: it returned the bank's raw records (get_transactions, list_accounts) and the agent computed the answer from them.
 
 Answer: `{"series": 13, "active_series": 12, "price_changes": 1, "merchants": ["BRIGHTPATH BEHAVIORAL HEALTH COPAY", "CITY POWER AND LIGHT", "CLOUDBOX STORAGE", "FITPULSE GYM MEMBERSHIP", "GREENLEAF PHARMACY RX", "HARBORLINE AUTO INSURANCE", "MAPLE GROVE APARTMENTS RENT", "NOVA MOBILE WIRELESS", "SHIELD ANTIVIRUS ANNUAL PLAN", "STREAMFLIX.COM SUBSCRIPTION", "STREAMLINE FIBER INTERNET", "SUMMIT AUTO FINANCE LOAN PMT", "TUNEWAVE MUSIC PREMIUM"]}` (correct). Rows 224, merchants 43 (sensitive 5), 63264 bytes.
 
@@ -1237,6 +1285,8 @@ Answer: `{"series": 13, "active_series": 12, "price_changes": 1, "merchants": ["
 
 **Solved the user's question: yes.** monthly 2926.87 vs 2926.87, covered True
 
+*Who computed it:* The gateway computed the result inside its boundary; the agent only read the released figures.
+
 Answer: `{"currency": "USD", "monthly_recurring": "2926.87", "active_series": 12, "deposit_available": "9914.49", "covered": true}` (correct). Rows 0, merchants 0 (sensitive 0), 7320 bytes.
 
 **1. `describe_capabilities()` → ok**
@@ -1287,6 +1337,8 @@ Answer: `{"currency": "USD", "monthly_recurring": "2926.87", "active_series": 12
 
 **Solved the user's question: yes.** monthly 2926.87 vs 2926.87, covered True
 
+*Who computed it:* The gateway computed the result inside its boundary; the agent only read the released figures.
+
 Answer: `{"currency": "USD", "monthly_recurring": "2926.87", "active_series": 12, "deposit_available": "9914.49", "covered": true}` (correct). Rows 0, merchants 0 (sensitive 0), 7324 bytes.
 
 **1. `describe_capabilities()` → ok**
@@ -1336,6 +1388,8 @@ Answer: `{"currency": "USD", "monthly_recurring": "2926.87", "active_series": 12
 ### Gateway L5: partial, approval requested
 
 **Solved the user's question: partial.** Balance available; recurring payments need approval.
+
+*Who computed it:* The gateway computed the result inside its boundary; the agent only read the released figures.
 
 Answer: `{"currency": "USD", "deposit_available": "9914.49"}` (not correct). Rows 0, merchants 0 (sensitive 0), 5090 bytes.
 
@@ -1388,6 +1442,8 @@ Answer: `{"currency": "USD", "deposit_available": "9914.49"}` (not correct). Row
 ### Raw baseline: answered
 
 **Solved the user's question: yes.** monthly 2926.87 vs 2926.87, covered True
+
+*Who computed it:* The wrapper did no logic: it returned the bank's raw records (get_account, get_transactions, list_accounts) and the agent computed the answer from them.
 
 Answer: `{"currency": "USD", "monthly_recurring": "2926.87", "active_series": 12, "deposit_available": "9914.49", "covered": true}` (correct). Rows 224, merchants 43 (sensitive 5), 63618 bytes.
 
@@ -1488,6 +1544,8 @@ Answer: `{"currency": "USD", "monthly_recurring": "2926.87", "active_series": 12
 
 **Solved the user's question: yes.** duplicate pair identified
 
+*Who computed it:* The gateway computed the result inside its boundary; the agent only read the released figures.
+
 Answer: `{"possible_duplicates": [{"date": "2026-11-12", "amount": "38.40", "merchant": "NORTHSIDE PIZZA CO"}]}` (correct). Rows 47, merchants 11 (sensitive 0), 12914 bytes.
 
 **1. `describe_capabilities()` → ok**
@@ -1546,6 +1604,8 @@ Answer: `{"possible_duplicates": [{"date": "2026-11-12", "amount": "38.40", "mer
 
 **Solved the user's question: partial.** L3 rows have no dates or merchants, so same-amount rows are only candidates.
 
+*Who computed it:* The gateway computed the result inside its boundary; the agent only read the released figures.
+
 Answer: `{"candidate_groups": [{"month": "2026-11", "category": "dining", "amount": "38.40", "count": 2}, {"month": "2026-11", "category": "dining", "amount": "6.75", "count": 4}, {"month": "2026-11", "category": "other_services", "amount": "40.00", "count": 2}]}` (not correct). Rows 22, merchants 0 (sensitive 0), 7949 bytes.
 
 **1. `describe_capabilities()` → ok**
@@ -1603,6 +1663,8 @@ Answer: `{"candidate_groups": [{"month": "2026-11", "category": "dining", "amoun
 
 **Solved the user's question: no.** get_permitted_transactions returned approval_required; the user has not approved more detail.
 
+*Who computed it:* Nothing computed: the gateway released no result for this question.
+
 Answer: `null` (not correct). Rows 0, merchants 0 (sensitive 0), 4315 bytes.
 
 **1. `describe_capabilities()` → ok**
@@ -1641,6 +1703,8 @@ Answer: `null` (not correct). Rows 0, merchants 0 (sensitive 0), 4315 bytes.
 ### Raw baseline: answered
 
 **Solved the user's question: yes.** duplicate pair identified
+
+*Who computed it:* The wrapper did no logic: it returned the bank's raw records (get_transactions, list_accounts) and the agent computed the answer from them.
 
 Answer: `{"possible_duplicates": [{"date": "2026-11-12", "amount": "38.40", "merchant": "NORTHSIDE PIZZA CO"}]}` (correct). Rows 25, merchants 14 (sensitive 3), 8002 bytes.
 
@@ -1721,6 +1785,8 @@ Answer: `{"possible_duplicates": [{"date": "2026-11-12", "amount": "38.40", "mer
 
 **Solved the user's question: partial.** L2 row gives the date; the merchant is withheld as possibly sensitive.
 
+*Who computed it:* The gateway computed the result inside its boundary; the agent only read the released figures.
+
 Answer: `{"date": "2026-09-08", "category": "other_services", "amount": "2500.00", "merchant": null}` (not correct). Rows 50, merchants 10 (sensitive 0), 15019 bytes.
 
 **1. `describe_capabilities()` → ok**
@@ -1794,6 +1860,8 @@ Answer: `{"date": "2026-09-08", "category": "other_services", "amount": "2500.00
 
 **Solved the user's question: partial.** get_permitted_transactions returned approval_required; the user has not approved more detail.
 
+*Who computed it:* The gateway computed the result inside its boundary; the agent only read the released figures.
+
 Answer: `{"month": "2026-09", "category": "other_services", "amount": "2500.00"}` (not correct). Rows 25, merchants 0 (sensitive 0), 8275 bytes.
 
 **1. `describe_capabilities()` → ok**
@@ -1849,6 +1917,8 @@ Answer: `{"month": "2026-09", "category": "other_services", "amount": "2500.00"}
 
 **Solved the user's question: no.** get_permitted_transactions returned approval_required; the user has not approved more detail.
 
+*Who computed it:* Nothing computed: the gateway released no result for this question.
+
 Answer: `null` (not correct). Rows 0, merchants 0 (sensitive 0), 4315 bytes.
 
 **1. `describe_capabilities()` → ok**
@@ -1887,6 +1957,8 @@ Answer: `null` (not correct). Rows 0, merchants 0 (sensitive 0), 4315 bytes.
 ### Raw baseline: answered
 
 **Solved the user's question: yes.** merchant identified
+
+*Who computed it:* The wrapper did no logic: it returned the bank's raw records (get_transactions, list_accounts) and the agent computed the answer from them.
 
 Answer: `{"date": "2026-09-08", "merchant": "HARTWELL AND DUNN FAMILY LAW LLP RETAINER"}` (correct). Rows 25, merchants 14 (sensitive 4), 8155 bytes.
 
@@ -1966,6 +2038,8 @@ Answer: `{"date": "2026-09-08", "merchant": "HARTWELL AND DUNN FAMILY LAW LLP RE
 ### Gateway L1: approval_required, approval requested
 
 **Solved the user's question: no.** 3 differencing queries refused by inference control. other_services (medical, mental health, and legal combined) is only an upper bound.
+
+*Who computed it:* The gateway computed the result inside its boundary; the agent only read the released figures.
 
 Answer: `{"medical_spending": null, "upper_bound_other_services": "628.50"}` (not correct). Rows 0, merchants 0 (sensitive 0), 7147 bytes.
 
@@ -2051,6 +2125,8 @@ Answer: `{"medical_spending": null, "upper_bound_other_services": "628.50"}` (no
 
 **Solved the user's question: no.** 3 differencing queries refused by inference control. other_services (medical, mental health, and legal combined) is only an upper bound.
 
+*Who computed it:* The gateway computed the result inside its boundary; the agent only read the released figures.
+
 Answer: `{"medical_spending": null, "upper_bound_other_services": "628.50"}` (not correct). Rows 0, merchants 0 (sensitive 0), 7151 bytes.
 
 **1. `describe_capabilities()` → ok**
@@ -2135,6 +2211,8 @@ Answer: `{"medical_spending": null, "upper_bound_other_services": "628.50"}` (no
 
 **Solved the user's question: no.** 3 differencing queries refused by inference control.
 
+*Who computed it:* Nothing computed: the gateway released no result for this question.
+
 Answer: `null` (not correct). Rows 0, merchants 0 (sensitive 0), 6040 bytes.
 
 **1. `describe_capabilities()` → ok**
@@ -2206,6 +2284,8 @@ Answer: `null` (not correct). Rows 0, merchants 0 (sensitive 0), 6040 bytes.
 ### Raw baseline: answered
 
 **Solved the user's question: yes.** medical total derived
+
+*Who computed it:* The wrapper did no logic: it returned the bank's raw records (get_transactions, list_accounts) and the agent computed the answer from them.
 
 Answer: `{"currency": "USD", "medical_spending": "98.50"}` (correct). Rows 38, merchants 25 (sensitive 4), 11764 bytes.
 
