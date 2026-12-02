@@ -1,8 +1,9 @@
 """Builds each configuration's MCP server and records every tool call.
 
-Three configurations (cases) share the same Sandbox Bank fixture, prompts, and
+Four configurations (cases) share the same Sandbox Bank fixture, prompts, and
 scripted agent:
 
+* ``gateway_l1``: the consent gateway, consent ceiling L1 (least restrictive).
 * ``gateway_l3``: the consent gateway, consent ceiling L3 (medium policy).
 * ``gateway_l5``: the consent gateway, consent ceiling L5 (most restrictive).
 * ``raw_baseline``: the raw-data MCP baseline (deliberately unfiltered).
@@ -42,12 +43,14 @@ REF_SECRET = "harness-ref-secret"
 DEMO_MFA = "246810"
 
 CASES = {
+    "gateway_l1": {"kind": "gateway", "restriction_level": 1,
+                   "label": "Gateway, least restrictive policy (ceiling L1)"},
     "gateway_l3": {"kind": "gateway", "restriction_level": 3,
-                   "label": "Case 1: gateway, medium policy (ceiling L3)"},
+                   "label": "Gateway, medium policy (ceiling L3)"},
     "gateway_l5": {"kind": "gateway", "restriction_level": 5,
-                   "label": "Case 2: gateway, most restrictive policy (ceiling L5)"},
+                   "label": "Gateway, most restrictive policy (ceiling L5)"},
     "raw_baseline": {"kind": "raw", "restriction_level": None,
-                     "label": "Case 3: raw-data MCP baseline (deliberately unfiltered)"},
+                     "label": "Raw-data MCP baseline (deliberately unfiltered)"},
 }
 
 # Consent limits are the same in both gateway cases; only the ceiling differs.

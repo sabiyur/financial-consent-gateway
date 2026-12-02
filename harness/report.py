@@ -16,7 +16,7 @@ SUMMARY_COLUMNS = [
     "sensitive_merchants", "sensitive_category_values", "response_bytes", "bytes_excluding_discovery",
     "response_fields", "approx_tokens",
 ]
-CASE_SHORT = {"gateway_l3": "Gateway L3", "gateway_l5": "Gateway L5", "raw_baseline": "Raw baseline"}
+CASE_SHORT = {"gateway_l1": "Gateway L1", "gateway_l3": "Gateway L3", "gateway_l5": "Gateway L5", "raw_baseline": "Raw baseline"}
 
 
 def summary_rows(results: dict) -> list[dict]:
@@ -196,12 +196,174 @@ def _ids(e: dict) -> str:
     return "; ".join(parts) or "none"
 
 
+# ---------------------------------------------------------------------------
+# Side-by-side view of the data each setup shared
+# ---------------------------------------------------------------------------
+
+MAX_ROWS = 4  # rows shown per list; the full lists are in runs.json
+
+
+def shared_view(call: dict, body: dict, highlight: set[str] | None = None) -> dict:
+    """The part of one response that carries data to the agent, with long row
+    lists cut to MAX_ROWS. Boilerplate (basis text, schema names, exclusions)
+    is dropped; status and refusal reasons are kept."""
+    if "status" in body and call["tool"] not in ("list_accounts",):  # gateway envelope
+        if body["status"] != "ok":
+            return {k: body[k] for k in ("status", "reason", "message") if k in body}
+        if call["tool"] == "describe_capabilities":
+            g = body.get("grants", [{}])[0] if body.get("grants") else {}
+            return {"consent": {k: g.get(k) for k in ("task", "accounts", "data_window", "restriction_level",
+                                                      "data_categories")},
+                    "never_released": body.get("non_overridable")}
+        if call["tool"] in ("request_additional_consent", "get_approval_status"):
+            return {k: body[k] for k in ("approval_status", "mfa_required", "prompt") if k in body}
+        out = {"level": body.get("level")}
+        res = dict(body.get("result", {}))
+        res.pop("basis", None)
+        res.pop("period", None)
+        out.update(_trim(res, highlight or set()))
+        cov = body.get("coverage", {})
+        if cov:
+            out["coverage"] = cov.get("status")
+        return out
+    return _trim(body, highlight or set())
+
+
+def _trim(node, highlight: set[str]):
+    """Cut long row lists to MAX_ROWS, keeping rows that hold a value from the
+    reference answer (for example the $2,500 charge) so the relevant row shows."""
+    if isinstance(node, dict):
+        return {k: _trim(v, highlight) for k, v in node.items() if k != "page"}
+    if isinstance(node, list):
+        if len(node) > MAX_ROWS and all(isinstance(x, dict) for x in node):
+            keep = list(range(MAX_ROWS))
+            keep += [i for i, x in enumerate(node) if i >= MAX_ROWS
+                     and highlight & {str(v) for v in x.values()}][:MAX_ROWS]
+            out = [_trim(node[i], highlight) for i in sorted(keep)]
+            return out + [f"... {len(node) - len(keep)} more"]
+        return [_trim(x, highlight) for x in node]
+    return node
+
+
+def reference_values(ref) -> set[str]:
+    """Values worth keeping visible when rows are cut: amounts and dates in the
+    reference answer."""
+    vals: set[str] = set()
+    def walk(n):
+        if isinstance(n, dict):
+            for v in n.values():
+                walk(v)
+        elif isinstance(n, list):
+            for v in n:
+                walk(v)
+        elif isinstance(n, str) and any(ch.isdigit() for ch in n) and "-" not in n[:1]:
+            vals.add(n)
+    walk(ref)
+    return vals
+
+
+def compact_json(node, indent: int = 0) -> str:
+    """JSON with one line per flat object, so rows read as rows."""
+    pad = " " * indent
+    if isinstance(node, dict) and node and not all(not isinstance(v, (dict, list)) for v in node.values()):
+        items = [f'{pad} {json.dumps(k)}: {compact_json(v, indent + 1).lstrip()}' for k, v in node.items()]
+        return pad + "{\n" + ",\n".join(items) + "\n" + pad + "}"
+    if isinstance(node, list) and node and any(isinstance(v, (dict, list)) for v in node):
+        items = [compact_json(v, indent + 1) for v in node]
+        return pad + "[\n" + ",\n".join(items) + "\n" + pad + "]"
+    return pad + json.dumps(node, separators=(", ", ": "))
+
+
+def solved(r: dict) -> tuple[str, str]:
+    """Did the response answer what the user asked? (yes / partial / no, reason)."""
+    if r["correct"]:
+        return "yes", r["correctness_note"]
+    verdict = "partial" if r["outcome"] == "partial" else "no"
+    if r["agent_notes"]:
+        return verdict, " ".join(r["agent_notes"])
+    refused = [c for c in r["tool_calls"] if c["status"] in ("approval_required", "denied")]
+    if refused:
+        c = refused[0]
+        return verdict, f"{c['tool']} returned {c['status']}; the user has not approved more detail."
+    return verdict, r["correctness_note"]
+
+
+def to_comparison(results: dict) -> str:
+    runs = results["runs"]
+    cases = list(results["cases"])
+    by = {(r["prompt_id"], r["case"]): r for r in runs}
+    pids = [p for p in results["prompts"] if any((p, c) in by for c in cases)]
+    lines = [
+        "# What each setup shared, prompt by prompt (generated)",
+        "",
+        "> **FICTIONAL data.** Generated by `python -m harness` from the same run as `report.md`. The agent is a "
+        f"deterministic script, not an LLM. Long lists are cut to {MAX_ROWS} items here; `runs.json` has every "
+        "response in full.",
+        "",
+        "The gateway cases differ only in the consent ceiling: **L1** least restrictive, **L3** medium, **L5** most "
+        "restrictive. The agent always asks for the least detail first, so a higher ceiling changes the result only "
+        "when the question needs more detail.",
+        "",
+        "## Overview",
+        "",
+        "Each cell starts with whether the response **solved the user's question** (yes, partial, no), then the "
+        "outcome and what reached the agent.",
+        "",
+    ]
+    hdr = ["Prompt"] + [CASE_SHORT[c] for c in cases]
+    rows = []
+    for p in pids:
+        cells = []
+        for c in cases:
+            r = by.get((p, c))
+            if not r:
+                cells.append("-")
+                continue
+            e = r["exposure"]
+            bits = [f"**{solved(r)[0]}**", r["outcome"]]
+            if e["transaction_rows"]:
+                bits.append(f"{e['transaction_rows']} rows")
+            if e["merchant_names"]:
+                bits.append(f"{e['merchant_names']} merchants")
+            if e["sensitive_merchants"]:
+                bits.append(f"{e['sensitive_merchants']} sensitive")
+            if e["full_account_numbers"] or e["routing_numbers"]:
+                bits.append("account + routing numbers")
+            cells.append(", ".join(bits))
+        rows.append([f"{p}: {results['prompts'][p]}".replace("|", "\\|")] + cells)
+    lines += [_md_table(hdr, rows), ""]
+
+    for p in pids:
+        lines += [f"## {p}: {_topic(results, p)}", "", f"> {results['prompts'][p]}", "",
+                  "*Test prompt written for this evaluation, not a verbatim user prompt.*", ""]
+        for c in cases:
+            r = by.get((p, c))
+            if not r:
+                continue
+            e = r["exposure"]
+            v, why = solved(r)
+            lines += [f"### {CASE_SHORT[c]}: {r['outcome']}" + (", approval requested" if r["approval_requested"] else ""),
+                      "",
+                      f"**Solved the user's question: {v}.** {why}",
+                      "",
+                      f"Answer: `{json.dumps(r['answer'])}` ({'correct' if r['correct'] else 'not correct'}). "
+                      f"Rows {e['transaction_rows']}, merchants {e['merchant_names']} "
+                      f"(sensitive {e['sensitive_merchants']}), {e['response_bytes']} bytes.",
+                      ""]
+            hl = reference_values(r["reference"])
+            for call, body in zip(r["tool_calls"], r["responses"]):
+                lines += [f"**{call['seq']}. {_call(call)}**", "", "```json",
+                          compact_json(shared_view(call, body, hl)), "```", ""]
+    return "\n".join(lines)
+
+
 def write(results: dict, out: Path) -> dict[str, str]:
     out.mkdir(parents=True, exist_ok=True)
     files = {
         "runs.json": json.dumps(results, indent=1, sort_keys=False) + "\n",
         "summary.csv": to_csv(results),
         "report.md": to_markdown(results),
+        "comparison.md": to_comparison(results),
     }
     for name, text in files.items():
         (out / name).write_text(text)

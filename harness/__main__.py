@@ -49,7 +49,7 @@ def main(argv: list[str] | None = None) -> int:
               f"rows {sum(r['exposure']['transaction_rows'] for r in rs):4d}  "
               f"sensitive merchants {sum(r['exposure']['sensitive_merchants'] for r in rs):3d}  "
               f"bytes {sum(r['exposure']['response_bytes'] for r in rs)}")
-    print(f"wrote {args.out}/runs.json, summary.csv, report.md")
+    print(f"wrote {args.out}/runs.json, summary.csv, report.md, comparison.md")
     return 0
 
 

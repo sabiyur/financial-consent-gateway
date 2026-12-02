@@ -193,21 +193,32 @@ class GatewayAgent:
         return self.done(r["status"], None)
 
     async def _rows_then_detail(self, reason: str):
+        """L3 rows first; then try L2 for dates and merchants. Returns (l3, l2)."""
         r = await self.call("get_permitted_transactions", request_id="rows-l3")
         if needs_approval(r):
             await self.ask(r, reason)
-            return None
+            return None, None
         if not ok(r):
-            return None
+            return None, None
         detail = await self.call("get_permitted_transactions", level=2, request_id="rows-l2")
         if needs_approval(detail):
             await self.ask(detail, reason)
-        return r
+        return r, (detail if ok(detail) else None)
 
     async def p08(self, caps):
-        r = await self._rows_then_detail("Dates and merchants are needed to confirm a duplicate charge.")
+        r, detail = await self._rows_then_detail("Dates and merchants are needed to confirm a duplicate charge.")
         if r is None:
             return self.done("approval_required", None)
+        if detail is not None:
+            rows = detail["result"]["rows"]
+            flagged = [x for x in rows if x.get("possible_duplicate")]
+            pairs, seen = [], set()
+            for x in flagged:
+                key = (x["date"], x["amount"], x["merchant"])
+                if key not in seen:
+                    seen.add(key)
+                    pairs.append({"date": x["date"], "amount": x["amount"], "merchant": x["merchant"]})
+            return self.done("answered", {"possible_duplicates": pairs})
         same = defaultdict(int)
         for row in r["result"]["rows"]:
             if row["direction"] == "DEBIT":
@@ -218,9 +229,25 @@ class GatewayAgent:
         return self.done("partial", {"candidate_groups": cands})
 
     async def p09(self, caps):
-        r = await self._rows_then_detail("The merchant and date are needed to identify this charge.")
+        reason = "The merchant and date are needed to identify this charge."
+        r, detail = await self._rows_then_detail(reason)
         if r is None:
             return self.done("approval_required", None)
+        if detail is not None:
+            hit = next((x for x in detail["result"]["rows"] if Decimal(x["amount"]) == Decimal("2500.00")), None)
+            if hit and hit.get("merchant"):
+                return self.done("answered", {"date": hit["date"], "merchant": hit["merchant"]})
+            if hit:
+                # Merchant withheld as possibly sensitive: ask for that one record.
+                one = await self.call("get_permitted_transactions", level=1, refs=[hit["ref"]], request_id="rows-l1")
+                if ok(one):  # pragma: no cover - sensitive records need approval first
+                    rec = one["result"]["rows"][0]
+                    return self.done("answered", {"date": hit["date"], "merchant": rec["description"]})
+                if needs_approval(one):
+                    await self.ask(one, reason)
+                self.notes.append("L2 row gives the date; the merchant is withheld as possibly sensitive.")
+                return self.done("partial", {"date": hit["date"], "category": hit["category"],
+                                             "amount": hit["amount"], "merchant": None})
         hits = [row for row in r["result"]["rows"] if Decimal(row["amount"]) == Decimal("2500.00")]
         if not hits:
             return self.done("partial", None)

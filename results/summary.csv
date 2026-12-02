@@ -1,4 +1,14 @@
 prompt_id,case,outcome,correct,approval_requested,levels_released,tool_calls,denials,bank_calls,identity_fields,full_account_numbers,routing_numbers,masked_account_numbers,transaction_rows,precise_date_rows,merchant_names,sensitive_merchants,sensitive_category_values,response_bytes,bytes_excluding_discovery,response_fields,approx_tokens
+P01,gateway_l1,denied,False,False,-,1,0,0,-,0,0,0,0,0,0,0,-,2744,0,58,686
+P02,gateway_l1,answered,True,False,L5,2,0,5,-,0,0,0,0,0,0,0,-,3438,680,81,860
+P03,gateway_l1,answered,True,False,L5,2,0,5,-,0,0,0,0,0,0,0,-,3628,910,81,907
+P04,gateway_l1,answered,True,False,L4,2,0,5,-,0,0,0,0,0,0,0,-,4880,2146,140,1220
+P05,gateway_l1,answered,True,False,L4,2,0,7,-,0,0,0,0,0,0,0,-,3929,1171,98,983
+P06,gateway_l1,answered,True,False,L4,2,0,5,-,0,0,0,0,0,0,0,-,6592,3872,216,1648
+P07,gateway_l1,answered,True,False,L4 L5,3,0,5,-,0,0,0,0,0,0,0,-,7320,4543,241,1830
+P08,gateway_l1,answered,True,False,L2 L3,3,0,3,-,0,0,1,47,25,11,0,-,12914,10199,483,3229
+P09,gateway_l1,partial,False,True,L2 L3,6,1,3,-,0,0,1,50,25,10,0,-,15019,12304,521,3755
+P10,gateway_l1,approval_required,False,True,L4 L5,8,3,5,-,0,0,0,0,0,0,0,-,7147,4413,159,1787
 P01,gateway_l3,denied,False,False,-,1,0,0,-,0,0,0,0,0,0,0,-,2748,0,58,687
 P02,gateway_l3,answered,True,False,L5,2,0,5,-,0,0,0,0,0,0,0,-,3442,680,81,861
 P03,gateway_l3,answered,True,False,L5,2,0,5,-,0,0,0,0,0,0,0,-,3632,910,81,908
