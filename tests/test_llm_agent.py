@@ -198,3 +198,10 @@ def test_api_failure_keeps_finished_runs_and_resume_skips_them(tmp_path):
     second = run_all(["gateway_l3", "raw_baseline"], ["P02", "P03"], llm=llm, done=first["runs"])
     assert "stopped" not in second and len(second["runs"]) == 4
     assert second["runs"][:2] == first["runs"] and calls["n"] == -8  # only the two missing runs called Claude
+
+
+def test_haiku_runs_without_the_fallback_parameter(prompts):
+    done = msg(text("<answer>{\"status\":\"not_answered\"}</answer>"), stop="end_turn")
+    *_, fake = run_with("raw_baseline", prompts["P02"], [done], model="claude-haiku-5-5")
+    req = fake.requests[0]
+    assert req["model"] == "claude-haiku-5-5" and "fallbacks" not in req and "betas" not in req

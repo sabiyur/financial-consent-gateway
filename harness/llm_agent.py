@@ -42,6 +42,8 @@ MAX_TOKENS = 16000
 # Server-side refusal fallback: if the model declines, the API re-runs the
 # request on Anthropic's recommended fallback model inside the same call.
 FALLBACK_BETA = "server-side-fallback-2026-07-01"
+# Models with no server-side fallback: the parameter is left out for them.
+NO_FALLBACK_PREFIXES = ("claude-haiku-",)
 
 SYSTEM_PROMPT = """\
 You are a personal finance assistant. The user is asking about their own bank \
@@ -134,7 +136,7 @@ class LLMAgent:
         self.model = model
         self.effort = effort
         self.max_turns = max_turns
-        self.fallbacks = fallbacks
+        self.fallbacks = fallbacks and not model.startswith(NO_FALLBACK_PREFIXES)
 
     async def _create(self, **kw):
         kw.update(model=self.model, max_tokens=MAX_TOKENS, thinking={"type": "adaptive"},
