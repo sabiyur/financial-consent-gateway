@@ -288,6 +288,17 @@ def solved(r: dict) -> tuple[str, str]:
     return verdict, r["correctness_note"]
 
 
+def computed_by(r: dict) -> str:
+    """Who did the work: the gateway, or the agent from raw bank records."""
+    if r["case"] != "raw_baseline":
+        if not r["answer"]:
+            return "Nothing computed: the gateway released no result for this question."
+        return "The gateway computed the result inside its boundary; the agent only read the released figures."
+    tools = sorted({c["tool"] for c in r["tool_calls"]})
+    return ("The wrapper did no logic: it returned the bank's raw records (" + ", ".join(tools) +
+            ") and the agent computed the answer from them.")
+
+
 def to_comparison(results: dict) -> str:
     runs = results["runs"]
     cases = list(results["cases"])
@@ -345,6 +356,8 @@ def to_comparison(results: dict) -> str:
             lines += [f"### {CASE_SHORT[c]}: {r['outcome']}" + (", approval requested" if r["approval_requested"] else ""),
                       "",
                       f"**Solved the user's question: {v}.** {why}",
+                      "",
+                      f"*Who computed it:* {computed_by(r)}",
                       "",
                       f"Answer: `{json.dumps(r['answer'])}` ({'correct' if r['correct'] else 'not correct'}). "
                       f"Rows {e['transaction_rows']}, merchants {e['merchant_names']} "
