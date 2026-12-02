@@ -359,3 +359,82 @@ def test_failed_source_account_marks_coverage_incomplete(env, monkeypatch):
     assert r["status"] == "ok"
     assert r["coverage"]["status"] == "partial" and r["coverage"]["accounts_unavailable"] == 1
     assert "4000123456789" not in json.dumps(r)
+
+
+# ---------------------------------------------------------------------------
+# Account and routing numbers: explicit field-level permission only
+# ---------------------------------------------------------------------------
+
+FULL_CHK, ROUTING_ACH, FULL_CC = "4000123456789", "990000017", "5999000011110042"
+
+
+def _numbers_grant(env, level=1, fields=("account_number", "routing_number"), accounts=("sbx-acc-chk-01",)):
+    return env.add_grant(consent_id="grant_numbers", task="account_verification",
+                         data_categories=["account_details"], account_refs=list(accounts),
+                         data_window={"from": "2026-06-01", "to_exclusive": "2026-12-01"},
+                         restriction_level=level, account_number_fields=list(fields))
+
+
+def test_account_numbers_released_when_consent_names_the_fields(env):
+    cid = _numbers_grant(env)
+    r = env.call("get_account_numbers", consent_id=cid)
+    assert r["status"] == "ok" and r["level"] == 1 and r["output_schema"] == "account_numbers_v1"
+    nets = r["result"]["accounts"][0]["networks"]
+    ach = next(n for n in nets if n["type"] == "US_ACH")
+    assert ach == {"type": "US_ACH", "account_number": FULL_CHK, "routing_number": ROUTING_ACH}
+    assert r["disclosure"]["releases_used"] == 1
+
+
+def test_only_named_fields_are_released(env):
+    cid = _numbers_grant(env, fields=("routing_number",))
+    r = env.call("get_account_numbers", consent_id=cid, fields=["routing_number"])
+    assert r["status"] == "ok"
+    assert FULL_CHK not in json.dumps(r) and ROUTING_ACH in json.dumps(r)
+    r = env.call("get_account_numbers", consent_id=cid)  # asks for both
+    assert r["status"] == "approval_required" and r["suggested_scope"]["fields"] == ["account_number"]
+
+
+def test_account_numbers_without_field_permission_need_mfa_approval(env):
+    cid = _numbers_grant(env, fields=())
+    r = env.call("get_account_numbers", consent_id=cid)
+    assert r["status"] == "approval_required"
+    appr = env.gw.request_additional_consent(env.agent, r["suggested_scope"], "direct deposit form", cid)
+    assert appr["approval_status"] == "pending" and appr["mfa_required"] is True
+    assert FULL_CHK not in json.dumps(appr)
+    with pytest.raises(PermissionError):
+        env.gw.decide_approval(appr["approval_id"], True, mfa_code="000000")
+    env.gw.decide_approval(appr["approval_id"], True, mfa_code=MFA)
+    r = env.call("get_account_numbers", consent_id=cid, approval_id=appr["approval_id"])
+    assert r["status"] == "ok" and FULL_CHK in json.dumps(r)
+    r = env.call("get_account_numbers", consent_id=cid, approval_id=appr["approval_id"])
+    assert r["status"] == "denied" and r["reason"] == "approval_used"  # single use
+
+
+@pytest.mark.parametrize("level", [3, 5])
+def test_account_numbers_respect_the_level_ceiling(env, level):
+    cid = _numbers_grant(env, level=level)
+    r = env.call("get_account_numbers", consent_id=cid)
+    assert r["status"] == "approval_required" and r["suggested_scope"]["level"] == 1
+
+
+def test_card_numbers_are_never_released(env):
+    cid = _numbers_grant(env, accounts=("sbx-acc-chk-01", "sbx-acc-cc-01"))
+    r = env.call("get_account_numbers", consent_id=cid)
+    assert r["status"] == "ok" and FULL_CC not in json.dumps(r)
+    assert r["coverage"]["accounts_unavailable"] == 1
+
+
+def test_account_numbers_need_the_account_details_task(env):
+    r = env.call("get_account_numbers", consent_id="grant_spending_sep")
+    # Outside the task contract and without the account_details category: nothing released.
+    assert r["status"] == "approval_required"
+    assert r["suggested_scope"]["data_categories"] == ["account_details"]
+    assert FULL_CHK not in json.dumps(r)
+
+
+def test_other_operations_cannot_release_account_numbers():
+    from gateway_mcp.release import ReleaseBlocked, check_release
+    env = {"status": "ok", "result": {"rows": [{"amount": "1.00"}]}, "notes": [FULL_CHK]}
+    with pytest.raises(ReleaseBlocked):
+        check_release(env, level=3, schema="transactions_l3_v1", txns=[], sensitive_allowed=set(),
+                      protected_terms=[], allowed_numbers={FULL_CHK})

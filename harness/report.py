@@ -293,7 +293,7 @@ def computed_by(r: dict) -> str:
     if r["case"] != "raw_baseline":
         if not r["answer"]:
             return "Nothing computed: the gateway released no result for this question."
-        return "The gateway computed the result inside its boundary; the agent only read the released figures."
+        return "The gateway prepared the result inside its boundary; the agent only read what was released."
     tools = sorted({c["tool"] for c in r["tool_calls"]})
     return ("The wrapper did no logic: it returned the bank's raw records (" + ", ".join(tools) +
             ") and the agent computed the answer from them.")

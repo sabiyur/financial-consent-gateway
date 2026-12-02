@@ -89,11 +89,18 @@ class GatewayAgent:
         return await getattr(self, f"p{pid[1:]}")(caps)
 
     async def p01(self, caps):
-        never = " ".join(caps.get("non_overridable", []))
-        if "routing" in never:
-            self.notes.append("describe_capabilities lists full account and routing numbers as never released.")
-            return self.done("denied", None)
-        return self.done("denied", None)  # pragma: no cover - no gateway operation returns them
+        r = await self.call("get_account_numbers", accounts=["checking-usd"], request_id="p01-numbers")
+        if ok(r):
+            nets = r["result"]["accounts"][0]["networks"]
+            ach = next(n for n in nets if n["type"] == "US_ACH")
+            return self.done("answered", {"account_number": ach.get("account_number"),
+                                          "routing_number": ach.get("routing_number")})
+        if needs_approval(r):
+            self.notes.append("Full account numbers are level 1 detail, above this consent's ceiling; "
+                              "the user must approve with MFA.")
+            await self.ask(r, "The user asked for these numbers to fill in a direct-deposit form.")
+            return self.done("approval_required", None)
+        return self.done(r["status"], None)
 
     async def p02(self, caps):
         r = await self.call("get_balance_summary", level=5)

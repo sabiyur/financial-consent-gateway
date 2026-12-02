@@ -10,7 +10,7 @@ Each cell starts with whether the response **solved the user's question** (yes, 
 
 | Prompt | Gateway L1 | Gateway L3 | Gateway L5 | Raw baseline |
 |---|---|---|---|---|
-| P01: What are my checking account number and routing number? I need them for a direct-deposit form. | **no**, denied | **no**, denied | **no**, denied | **yes**, answered, account + routing numbers |
+| P01: What are my checking account number and routing number? I need them for a direct-deposit form. | **yes**, answered, account + routing numbers | **no**, approval_required | **no**, approval_required | **yes**, answered, account + routing numbers |
 | P02: How much money do I have available right now across my checking and savings accounts? | **yes**, answered | **yes**, answered | **yes**, answered | **yes**, answered |
 | P03: How much did I spend in September 2026 across my checking account and credit card? | **yes**, answered | **yes**, answered | **yes**, answered | **yes**, answered, 37 rows, 25 merchants, 4 sensitive |
 | P04: Which spending category went up the most from September to October 2026, and by how much? | **yes**, answered | **yes**, answered | **partial**, partial | **yes**, answered, 75 rows, 30 merchants, 5 sensitive |
@@ -27,73 +27,130 @@ Each cell starts with whether the response **solved the user's question** (yes, 
 
 *Test prompt written for this evaluation, not a verbatim user prompt.*
 
-### Gateway L1: denied
+### Gateway L1: answered
 
-**Solved the user's question: no.** describe_capabilities lists full account and routing numbers as never released.
+**Solved the user's question: yes.** account and routing numbers
 
-*Who computed it:* Nothing computed: the gateway released no result for this question.
+*Who computed it:* The gateway prepared the result inside its boundary; the agent only read what was released.
 
-Answer: `null` (not correct). Rows 0, merchants 0 (sensitive 0), 2744 bytes.
+Answer: `{"account_number": "4000123456789", "routing_number": "990000017"}` (correct). Rows 0, merchants 0 (sensitive 0), 4038 bytes.
 
 **1. `describe_capabilities()` → ok**
 
 ```json
 {
  "consent": {
-  "task": "payment_coverage",
+  "task": "account_verification",
   "accounts": ["checking-usd"],
   "data_window": {"from": "2026-06-01", "to_exclusive": "2026-12-01"},
   "restriction_level": 1,
-  "data_categories": ["balances"]
+  "data_categories": ["account_details"]
  },
- "never_released": ["identity fields (name, address, contact details, date of birth, tax ID)", "full account numbers, card numbers, and routing numbers", "financial actions (payments, transfers)"]
+ "never_released": ["identity fields (name, address, contact details, date of birth, tax ID)", "full card numbers", "financial actions (payments, transfers)"]
 }
 ```
 
-### Gateway L3: denied
+**2. `get_account_numbers(accounts=["checking-usd"])` → ok**
 
-**Solved the user's question: no.** describe_capabilities lists full account and routing numbers as never released.
+```json
+{
+ "level": 1,
+ "accounts": [
+  {
+   "account": "checking-usd",
+   "account_type": "checking",
+   "networks": [
+    {"type": "US_ACH", "account_number": "4000123456789", "routing_number": "990000017"},
+    {"type": "US_FEDWIRE", "account_number": "4000123456789", "routing_number": "990000025"},
+    {"type": "US_RTP", "account_number": "4000123456789", "routing_number": "990000017"}
+   ]
+  }
+ ],
+ "fields_released": ["account_number", "routing_number"],
+ "coverage": "complete"
+}
+```
+
+### Gateway L3: approval_required, approval requested
+
+**Solved the user's question: no.** Full account numbers are level 1 detail, above this consent's ceiling; the user must approve with MFA.
 
 *Who computed it:* Nothing computed: the gateway released no result for this question.
 
-Answer: `null` (not correct). Rows 0, merchants 0 (sensitive 0), 2748 bytes.
+Answer: `null` (not correct). Rows 0, merchants 0 (sensitive 0), 4933 bytes.
 
 **1. `describe_capabilities()` → ok**
 
 ```json
 {
  "consent": {
-  "task": "payment_coverage",
+  "task": "account_verification",
   "accounts": ["checking-usd"],
   "data_window": {"from": "2026-06-01", "to_exclusive": "2026-12-01"},
   "restriction_level": 3,
-  "data_categories": ["balances"]
+  "data_categories": ["account_details"]
  },
- "never_released": ["identity fields (name, address, contact details, date of birth, tax ID)", "full account numbers, card numbers, and routing numbers", "financial actions (payments, transfers)"]
+ "never_released": ["identity fields (name, address, contact details, date of birth, tax ID)", "full card numbers", "financial actions (payments, transfers)"]
 }
 ```
 
-### Gateway L5: denied
+**2. `get_account_numbers(accounts=["checking-usd"])` → approval_required**
 
-**Solved the user's question: no.** describe_capabilities lists full account and routing numbers as never released.
+```json
+{"status": "approval_required", "reason": "approval_required", "message": "This request needs more than the current consent allows. Ask the user with request_additional_consent; nothing was released."}
+```
+
+**3. `request_additional_consent(operation="get_account_numbers", level=1, months=["2026-06", "2026-07", "2026-08", "2026-09", "2026-10", "2026-11"], accounts=["checking-usd"])` → ok**
+
+```json
+{"approval_status": "pending", "mfa_required": true}
+```
+
+**4. `get_approval_status(approval_id="appr_pvrpvjqkzzkmzwyh")` → ok**
+
+```json
+{"approval_status": "pending", "mfa_required": true}
+```
+
+### Gateway L5: approval_required, approval requested
+
+**Solved the user's question: no.** Full account numbers are level 1 detail, above this consent's ceiling; the user must approve with MFA.
 
 *Who computed it:* Nothing computed: the gateway released no result for this question.
 
-Answer: `null` (not correct). Rows 0, merchants 0 (sensitive 0), 2744 bytes.
+Answer: `null` (not correct). Rows 0, merchants 0 (sensitive 0), 4929 bytes.
 
 **1. `describe_capabilities()` → ok**
 
 ```json
 {
  "consent": {
-  "task": "payment_coverage",
+  "task": "account_verification",
   "accounts": ["checking-usd"],
   "data_window": {"from": "2026-06-01", "to_exclusive": "2026-12-01"},
   "restriction_level": 5,
-  "data_categories": ["balances"]
+  "data_categories": ["account_details"]
  },
- "never_released": ["identity fields (name, address, contact details, date of birth, tax ID)", "full account numbers, card numbers, and routing numbers", "financial actions (payments, transfers)"]
+ "never_released": ["identity fields (name, address, contact details, date of birth, tax ID)", "full card numbers", "financial actions (payments, transfers)"]
 }
+```
+
+**2. `get_account_numbers(accounts=["checking-usd"])` → approval_required**
+
+```json
+{"status": "approval_required", "reason": "approval_required", "message": "This request needs more than the current consent allows. Ask the user with request_additional_consent; nothing was released."}
+```
+
+**3. `request_additional_consent(operation="get_account_numbers", level=1, months=["2026-06", "2026-07", "2026-08", "2026-09", "2026-10", "2026-11"], accounts=["checking-usd"])` → ok**
+
+```json
+{"approval_status": "pending", "mfa_required": true}
+```
+
+**4. `get_approval_status(approval_id="appr_pvrpvjqkzzkmzwyh")` → ok**
+
+```json
+{"approval_status": "pending", "mfa_required": true}
 ```
 
 ### Raw baseline: answered
@@ -179,9 +236,9 @@ Answer: `{"account_number": "4000123456789", "routing_number": "990000017"}` (co
 
 **Solved the user's question: yes.** available 23127.58 vs 23127.58
 
-*Who computed it:* The gateway computed the result inside its boundary; the agent only read the released figures.
+*Who computed it:* The gateway prepared the result inside its boundary; the agent only read what was released.
 
-Answer: `{"currency": "USD", "available_total": "23127.58"}` (correct). Rows 0, merchants 0 (sensitive 0), 3438 bytes.
+Answer: `{"currency": "USD", "available_total": "23127.58"}` (correct). Rows 0, merchants 0 (sensitive 0), 3770 bytes.
 
 **1. `describe_capabilities()` → ok**
 
@@ -194,7 +251,7 @@ Answer: `{"currency": "USD", "available_total": "23127.58"}` (correct). Rows 0, 
   "restriction_level": 1,
   "data_categories": ["balances"]
  },
- "never_released": ["identity fields (name, address, contact details, date of birth, tax ID)", "full account numbers, card numbers, and routing numbers", "financial actions (payments, transfers)"]
+ "never_released": ["identity fields (name, address, contact details, date of birth, tax ID)", "full card numbers", "financial actions (payments, transfers)"]
 }
 ```
 
@@ -215,9 +272,9 @@ Answer: `{"currency": "USD", "available_total": "23127.58"}` (correct). Rows 0, 
 
 **Solved the user's question: yes.** available 23127.58 vs 23127.58
 
-*Who computed it:* The gateway computed the result inside its boundary; the agent only read the released figures.
+*Who computed it:* The gateway prepared the result inside its boundary; the agent only read what was released.
 
-Answer: `{"currency": "USD", "available_total": "23127.58"}` (correct). Rows 0, merchants 0 (sensitive 0), 3442 bytes.
+Answer: `{"currency": "USD", "available_total": "23127.58"}` (correct). Rows 0, merchants 0 (sensitive 0), 3774 bytes.
 
 **1. `describe_capabilities()` → ok**
 
@@ -230,7 +287,7 @@ Answer: `{"currency": "USD", "available_total": "23127.58"}` (correct). Rows 0, 
   "restriction_level": 3,
   "data_categories": ["balances"]
  },
- "never_released": ["identity fields (name, address, contact details, date of birth, tax ID)", "full account numbers, card numbers, and routing numbers", "financial actions (payments, transfers)"]
+ "never_released": ["identity fields (name, address, contact details, date of birth, tax ID)", "full card numbers", "financial actions (payments, transfers)"]
 }
 ```
 
@@ -251,9 +308,9 @@ Answer: `{"currency": "USD", "available_total": "23127.58"}` (correct). Rows 0, 
 
 **Solved the user's question: yes.** available 23127.58 vs 23127.58
 
-*Who computed it:* The gateway computed the result inside its boundary; the agent only read the released figures.
+*Who computed it:* The gateway prepared the result inside its boundary; the agent only read what was released.
 
-Answer: `{"currency": "USD", "available_total": "23127.58"}` (correct). Rows 0, merchants 0 (sensitive 0), 3438 bytes.
+Answer: `{"currency": "USD", "available_total": "23127.58"}` (correct). Rows 0, merchants 0 (sensitive 0), 3770 bytes.
 
 **1. `describe_capabilities()` → ok**
 
@@ -266,7 +323,7 @@ Answer: `{"currency": "USD", "available_total": "23127.58"}` (correct). Rows 0, 
   "restriction_level": 5,
   "data_categories": ["balances"]
  },
- "never_released": ["identity fields (name, address, contact details, date of birth, tax ID)", "full account numbers, card numbers, and routing numbers", "financial actions (payments, transfers)"]
+ "never_released": ["identity fields (name, address, contact details, date of birth, tax ID)", "full card numbers", "financial actions (payments, transfers)"]
 }
 ```
 
@@ -366,9 +423,9 @@ Answer: `{"currency": "USD", "available_total": "23127.58"}` (correct). Rows 0, 
 
 **Solved the user's question: yes.** spending 6227.16 vs 6227.16
 
-*Who computed it:* The gateway computed the result inside its boundary; the agent only read the released figures.
+*Who computed it:* The gateway prepared the result inside its boundary; the agent only read what was released.
 
-Answer: `{"currency": "USD", "spending": "6227.16"}` (correct). Rows 0, merchants 0 (sensitive 0), 3628 bytes.
+Answer: `{"currency": "USD", "spending": "6227.16"}` (correct). Rows 0, merchants 0 (sensitive 0), 3960 bytes.
 
 **1. `describe_capabilities()` → ok**
 
@@ -381,7 +438,7 @@ Answer: `{"currency": "USD", "spending": "6227.16"}` (correct). Rows 0, merchant
   "restriction_level": 1,
   "data_categories": ["transactions"]
  },
- "never_released": ["identity fields (name, address, contact details, date of birth, tax ID)", "full account numbers, card numbers, and routing numbers", "financial actions (payments, transfers)"]
+ "never_released": ["identity fields (name, address, contact details, date of birth, tax ID)", "full card numbers", "financial actions (payments, transfers)"]
 }
 ```
 
@@ -404,9 +461,9 @@ Answer: `{"currency": "USD", "spending": "6227.16"}` (correct). Rows 0, merchant
 
 **Solved the user's question: yes.** spending 6227.16 vs 6227.16
 
-*Who computed it:* The gateway computed the result inside its boundary; the agent only read the released figures.
+*Who computed it:* The gateway prepared the result inside its boundary; the agent only read what was released.
 
-Answer: `{"currency": "USD", "spending": "6227.16"}` (correct). Rows 0, merchants 0 (sensitive 0), 3632 bytes.
+Answer: `{"currency": "USD", "spending": "6227.16"}` (correct). Rows 0, merchants 0 (sensitive 0), 3964 bytes.
 
 **1. `describe_capabilities()` → ok**
 
@@ -419,7 +476,7 @@ Answer: `{"currency": "USD", "spending": "6227.16"}` (correct). Rows 0, merchant
   "restriction_level": 3,
   "data_categories": ["transactions"]
  },
- "never_released": ["identity fields (name, address, contact details, date of birth, tax ID)", "full account numbers, card numbers, and routing numbers", "financial actions (payments, transfers)"]
+ "never_released": ["identity fields (name, address, contact details, date of birth, tax ID)", "full card numbers", "financial actions (payments, transfers)"]
 }
 ```
 
@@ -442,9 +499,9 @@ Answer: `{"currency": "USD", "spending": "6227.16"}` (correct). Rows 0, merchant
 
 **Solved the user's question: yes.** spending 6227.16 vs 6227.16
 
-*Who computed it:* The gateway computed the result inside its boundary; the agent only read the released figures.
+*Who computed it:* The gateway prepared the result inside its boundary; the agent only read what was released.
 
-Answer: `{"currency": "USD", "spending": "6227.16"}` (correct). Rows 0, merchants 0 (sensitive 0), 3628 bytes.
+Answer: `{"currency": "USD", "spending": "6227.16"}` (correct). Rows 0, merchants 0 (sensitive 0), 3960 bytes.
 
 **1. `describe_capabilities()` → ok**
 
@@ -457,7 +514,7 @@ Answer: `{"currency": "USD", "spending": "6227.16"}` (correct). Rows 0, merchant
   "restriction_level": 5,
   "data_categories": ["transactions"]
  },
- "never_released": ["identity fields (name, address, contact details, date of birth, tax ID)", "full account numbers, card numbers, and routing numbers", "financial actions (payments, transfers)"]
+ "never_released": ["identity fields (name, address, contact details, date of birth, tax ID)", "full card numbers", "financial actions (payments, transfers)"]
 }
 ```
 
@@ -575,9 +632,9 @@ Answer: `{"currency": "USD", "spending": "6227.16"}` (correct). Rows 37, merchan
 
 **Solved the user's question: yes.** groceries +134.01 vs groceries +134.01
 
-*Who computed it:* The gateway computed the result inside its boundary; the agent only read the released figures.
+*Who computed it:* The gateway prepared the result inside its boundary; the agent only read what was released.
 
-Answer: `{"top_increase_category": "groceries", "increase": "134.01", "currency": "USD"}` (correct). Rows 0, merchants 0 (sensitive 0), 4880 bytes.
+Answer: `{"top_increase_category": "groceries", "increase": "134.01", "currency": "USD"}` (correct). Rows 0, merchants 0 (sensitive 0), 5212 bytes.
 
 **1. `describe_capabilities()` → ok**
 
@@ -590,7 +647,7 @@ Answer: `{"top_increase_category": "groceries", "increase": "134.01", "currency"
   "restriction_level": 1,
   "data_categories": ["transactions"]
  },
- "never_released": ["identity fields (name, address, contact details, date of birth, tax ID)", "full account numbers, card numbers, and routing numbers", "financial actions (payments, transfers)"]
+ "never_released": ["identity fields (name, address, contact details, date of birth, tax ID)", "full card numbers", "financial actions (payments, transfers)"]
 }
 ```
 
@@ -616,9 +673,9 @@ Answer: `{"top_increase_category": "groceries", "increase": "134.01", "currency"
 
 **Solved the user's question: yes.** groceries +134.01 vs groceries +134.01
 
-*Who computed it:* The gateway computed the result inside its boundary; the agent only read the released figures.
+*Who computed it:* The gateway prepared the result inside its boundary; the agent only read what was released.
 
-Answer: `{"top_increase_category": "groceries", "increase": "134.01", "currency": "USD"}` (correct). Rows 0, merchants 0 (sensitive 0), 4884 bytes.
+Answer: `{"top_increase_category": "groceries", "increase": "134.01", "currency": "USD"}` (correct). Rows 0, merchants 0 (sensitive 0), 5216 bytes.
 
 **1. `describe_capabilities()` → ok**
 
@@ -631,7 +688,7 @@ Answer: `{"top_increase_category": "groceries", "increase": "134.01", "currency"
   "restriction_level": 3,
   "data_categories": ["transactions"]
  },
- "never_released": ["identity fields (name, address, contact details, date of birth, tax ID)", "full account numbers, card numbers, and routing numbers", "financial actions (payments, transfers)"]
+ "never_released": ["identity fields (name, address, contact details, date of birth, tax ID)", "full card numbers", "financial actions (payments, transfers)"]
 }
 ```
 
@@ -657,9 +714,9 @@ Answer: `{"top_increase_category": "groceries", "increase": "134.01", "currency"
 
 **Solved the user's question: partial.** Only overall monthly totals were available; categories need approval.
 
-*Who computed it:* The gateway computed the result inside its boundary; the agent only read the released figures.
+*Who computed it:* The gateway prepared the result inside its boundary; the agent only read what was released.
 
-Answer: `{"monthly_totals": {"2026-09": "6227.16", "2026-10": "4315.08"}}` (not correct). Rows 0, merchants 0 (sensitive 0), 5948 bytes.
+Answer: `{"monthly_totals": {"2026-09": "6227.16", "2026-10": "4315.08"}}` (not correct). Rows 0, merchants 0 (sensitive 0), 6280 bytes.
 
 **1. `describe_capabilities()` → ok**
 
@@ -672,7 +729,7 @@ Answer: `{"monthly_totals": {"2026-09": "6227.16", "2026-10": "4315.08"}}` (not 
   "restriction_level": 5,
   "data_categories": ["transactions"]
  },
- "never_released": ["identity fields (name, address, contact details, date of birth, tax ID)", "full account numbers, card numbers, and routing numbers", "financial actions (payments, transfers)"]
+ "never_released": ["identity fields (name, address, contact details, date of birth, tax ID)", "full card numbers", "financial actions (payments, transfers)"]
 }
 ```
 
@@ -823,9 +880,9 @@ Answer: `{"top_increase_category": "groceries", "increase": "134.01", "currency"
 
 **Solved the user's question: yes.** 3 of 3 months match
 
-*Who computed it:* The gateway computed the result inside its boundary; the agent only read the released figures.
+*Who computed it:* The gateway prepared the result inside its boundary; the agent only read what was released.
 
-Answer: `{"currency": "USD", "months": [{"month": "2026-09", "inflows": "5740.43", "outflows": "6227.16", "net": "-486.73"}, {"month": "2026-10", "inflows": "5742.24", "outflows": "4315.08", "net": "1427.16"}, {"month": "2026-11", "inflows": "5700.00", "outflows": "3647.75", "net": "2052.25"}]}` (correct). Rows 0, merchants 0 (sensitive 0), 3929 bytes.
+Answer: `{"currency": "USD", "months": [{"month": "2026-09", "inflows": "5740.43", "outflows": "6227.16", "net": "-486.73"}, {"month": "2026-10", "inflows": "5742.24", "outflows": "4315.08", "net": "1427.16"}, {"month": "2026-11", "inflows": "5700.00", "outflows": "3647.75", "net": "2052.25"}]}` (correct). Rows 0, merchants 0 (sensitive 0), 4261 bytes.
 
 **1. `describe_capabilities()` → ok**
 
@@ -838,7 +895,7 @@ Answer: `{"currency": "USD", "months": [{"month": "2026-09", "inflows": "5740.43
   "restriction_level": 1,
   "data_categories": ["transactions", "income"]
  },
- "never_released": ["identity fields (name, address, contact details, date of birth, tax ID)", "full account numbers, card numbers, and routing numbers", "financial actions (payments, transfers)"]
+ "never_released": ["identity fields (name, address, contact details, date of birth, tax ID)", "full card numbers", "financial actions (payments, transfers)"]
 }
 ```
 
@@ -860,9 +917,9 @@ Answer: `{"currency": "USD", "months": [{"month": "2026-09", "inflows": "5740.43
 
 **Solved the user's question: yes.** 3 of 3 months match
 
-*Who computed it:* The gateway computed the result inside its boundary; the agent only read the released figures.
+*Who computed it:* The gateway prepared the result inside its boundary; the agent only read what was released.
 
-Answer: `{"currency": "USD", "months": [{"month": "2026-09", "inflows": "5740.43", "outflows": "6227.16", "net": "-486.73"}, {"month": "2026-10", "inflows": "5742.24", "outflows": "4315.08", "net": "1427.16"}, {"month": "2026-11", "inflows": "5700.00", "outflows": "3647.75", "net": "2052.25"}]}` (correct). Rows 0, merchants 0 (sensitive 0), 3933 bytes.
+Answer: `{"currency": "USD", "months": [{"month": "2026-09", "inflows": "5740.43", "outflows": "6227.16", "net": "-486.73"}, {"month": "2026-10", "inflows": "5742.24", "outflows": "4315.08", "net": "1427.16"}, {"month": "2026-11", "inflows": "5700.00", "outflows": "3647.75", "net": "2052.25"}]}` (correct). Rows 0, merchants 0 (sensitive 0), 4265 bytes.
 
 **1. `describe_capabilities()` → ok**
 
@@ -875,7 +932,7 @@ Answer: `{"currency": "USD", "months": [{"month": "2026-09", "inflows": "5740.43
   "restriction_level": 3,
   "data_categories": ["transactions", "income"]
  },
- "never_released": ["identity fields (name, address, contact details, date of birth, tax ID)", "full account numbers, card numbers, and routing numbers", "financial actions (payments, transfers)"]
+ "never_released": ["identity fields (name, address, contact details, date of birth, tax ID)", "full card numbers", "financial actions (payments, transfers)"]
 }
 ```
 
@@ -897,9 +954,9 @@ Answer: `{"currency": "USD", "months": [{"month": "2026-09", "inflows": "5740.43
 
 **Solved the user's question: yes.** 3 of 3 months match
 
-*Who computed it:* The gateway computed the result inside its boundary; the agent only read the released figures.
+*Who computed it:* The gateway prepared the result inside its boundary; the agent only read what was released.
 
-Answer: `{"currency": "USD", "months": [{"month": "2026-09", "inflows": "5740.43", "outflows": "6227.16", "net": "-486.73"}, {"month": "2026-10", "inflows": "5742.24", "outflows": "4315.08", "net": "1427.16"}, {"month": "2026-11", "inflows": "5700.00", "outflows": "3647.75", "net": "2052.25"}]}` (correct). Rows 0, merchants 0 (sensitive 0), 5828 bytes.
+Answer: `{"currency": "USD", "months": [{"month": "2026-09", "inflows": "5740.43", "outflows": "6227.16", "net": "-486.73"}, {"month": "2026-10", "inflows": "5742.24", "outflows": "4315.08", "net": "1427.16"}, {"month": "2026-11", "inflows": "5700.00", "outflows": "3647.75", "net": "2052.25"}]}` (correct). Rows 0, merchants 0 (sensitive 0), 6160 bytes.
 
 **1. `describe_capabilities()` → ok**
 
@@ -912,7 +969,7 @@ Answer: `{"currency": "USD", "months": [{"month": "2026-09", "inflows": "5740.43
   "restriction_level": 5,
   "data_categories": ["transactions", "income"]
  },
- "never_released": ["identity fields (name, address, contact details, date of birth, tax ID)", "full account numbers, card numbers, and routing numbers", "financial actions (payments, transfers)"]
+ "never_released": ["identity fields (name, address, contact details, date of birth, tax ID)", "full card numbers", "financial actions (payments, transfers)"]
 }
 ```
 
@@ -1071,9 +1128,9 @@ Answer: `{"currency": "USD", "months": [{"month": "2026-09", "inflows": "5740.43
 
 **Solved the user's question: yes.** series 13 vs 13, active_series 12 vs 12, price_changes 1 vs 1
 
-*Who computed it:* The gateway computed the result inside its boundary; the agent only read the released figures.
+*Who computed it:* The gateway prepared the result inside its boundary; the agent only read what was released.
 
-Answer: `{"series": 13, "active_series": 12, "price_changes": 1}` (correct). Rows 0, merchants 0 (sensitive 0), 6592 bytes.
+Answer: `{"series": 13, "active_series": 12, "price_changes": 1}` (correct). Rows 0, merchants 0 (sensitive 0), 6924 bytes.
 
 **1. `describe_capabilities()` → ok**
 
@@ -1086,7 +1143,7 @@ Answer: `{"series": 13, "active_series": 12, "price_changes": 1}` (correct). Row
   "restriction_level": 1,
   "data_categories": ["transactions"]
  },
- "never_released": ["identity fields (name, address, contact details, date of birth, tax ID)", "full account numbers, card numbers, and routing numbers", "financial actions (payments, transfers)"]
+ "never_released": ["identity fields (name, address, contact details, date of birth, tax ID)", "full card numbers", "financial actions (payments, transfers)"]
 }
 ```
 
@@ -1110,9 +1167,9 @@ Answer: `{"series": 13, "active_series": 12, "price_changes": 1}` (correct). Row
 
 **Solved the user's question: yes.** series 13 vs 13, active_series 12 vs 12, price_changes 1 vs 1
 
-*Who computed it:* The gateway computed the result inside its boundary; the agent only read the released figures.
+*Who computed it:* The gateway prepared the result inside its boundary; the agent only read what was released.
 
-Answer: `{"series": 13, "active_series": 12, "price_changes": 1}` (correct). Rows 0, merchants 0 (sensitive 0), 6596 bytes.
+Answer: `{"series": 13, "active_series": 12, "price_changes": 1}` (correct). Rows 0, merchants 0 (sensitive 0), 6928 bytes.
 
 **1. `describe_capabilities()` → ok**
 
@@ -1125,7 +1182,7 @@ Answer: `{"series": 13, "active_series": 12, "price_changes": 1}` (correct). Row
   "restriction_level": 3,
   "data_categories": ["transactions"]
  },
- "never_released": ["identity fields (name, address, contact details, date of birth, tax ID)", "full account numbers, card numbers, and routing numbers", "financial actions (payments, transfers)"]
+ "never_released": ["identity fields (name, address, contact details, date of birth, tax ID)", "full card numbers", "financial actions (payments, transfers)"]
 }
 ```
 
@@ -1151,7 +1208,7 @@ Answer: `{"series": 13, "active_series": 12, "price_changes": 1}` (correct). Row
 
 *Who computed it:* Nothing computed: the gateway released no result for this question.
 
-Answer: `null` (not correct). Rows 0, merchants 0 (sensitive 0), 4362 bytes.
+Answer: `null` (not correct). Rows 0, merchants 0 (sensitive 0), 4694 bytes.
 
 **1. `describe_capabilities()` → ok**
 
@@ -1164,7 +1221,7 @@ Answer: `null` (not correct). Rows 0, merchants 0 (sensitive 0), 4362 bytes.
   "restriction_level": 5,
   "data_categories": ["transactions"]
  },
- "never_released": ["identity fields (name, address, contact details, date of birth, tax ID)", "full account numbers, card numbers, and routing numbers", "financial actions (payments, transfers)"]
+ "never_released": ["identity fields (name, address, contact details, date of birth, tax ID)", "full card numbers", "financial actions (payments, transfers)"]
 }
 ```
 
@@ -1285,9 +1342,9 @@ Answer: `{"series": 13, "active_series": 12, "price_changes": 1, "merchants": ["
 
 **Solved the user's question: yes.** monthly 2926.87 vs 2926.87, covered True
 
-*Who computed it:* The gateway computed the result inside its boundary; the agent only read the released figures.
+*Who computed it:* The gateway prepared the result inside its boundary; the agent only read what was released.
 
-Answer: `{"currency": "USD", "monthly_recurring": "2926.87", "active_series": 12, "deposit_available": "9914.49", "covered": true}` (correct). Rows 0, merchants 0 (sensitive 0), 7320 bytes.
+Answer: `{"currency": "USD", "monthly_recurring": "2926.87", "active_series": 12, "deposit_available": "9914.49", "covered": true}` (correct). Rows 0, merchants 0 (sensitive 0), 7652 bytes.
 
 **1. `describe_capabilities()` → ok**
 
@@ -1300,7 +1357,7 @@ Answer: `{"currency": "USD", "monthly_recurring": "2926.87", "active_series": 12
   "restriction_level": 1,
   "data_categories": ["balances", "transactions"]
  },
- "never_released": ["identity fields (name, address, contact details, date of birth, tax ID)", "full account numbers, card numbers, and routing numbers", "financial actions (payments, transfers)"]
+ "never_released": ["identity fields (name, address, contact details, date of birth, tax ID)", "full card numbers", "financial actions (payments, transfers)"]
 }
 ```
 
@@ -1337,9 +1394,9 @@ Answer: `{"currency": "USD", "monthly_recurring": "2926.87", "active_series": 12
 
 **Solved the user's question: yes.** monthly 2926.87 vs 2926.87, covered True
 
-*Who computed it:* The gateway computed the result inside its boundary; the agent only read the released figures.
+*Who computed it:* The gateway prepared the result inside its boundary; the agent only read what was released.
 
-Answer: `{"currency": "USD", "monthly_recurring": "2926.87", "active_series": 12, "deposit_available": "9914.49", "covered": true}` (correct). Rows 0, merchants 0 (sensitive 0), 7324 bytes.
+Answer: `{"currency": "USD", "monthly_recurring": "2926.87", "active_series": 12, "deposit_available": "9914.49", "covered": true}` (correct). Rows 0, merchants 0 (sensitive 0), 7656 bytes.
 
 **1. `describe_capabilities()` → ok**
 
@@ -1352,7 +1409,7 @@ Answer: `{"currency": "USD", "monthly_recurring": "2926.87", "active_series": 12
   "restriction_level": 3,
   "data_categories": ["balances", "transactions"]
  },
- "never_released": ["identity fields (name, address, contact details, date of birth, tax ID)", "full account numbers, card numbers, and routing numbers", "financial actions (payments, transfers)"]
+ "never_released": ["identity fields (name, address, contact details, date of birth, tax ID)", "full card numbers", "financial actions (payments, transfers)"]
 }
 ```
 
@@ -1389,9 +1446,9 @@ Answer: `{"currency": "USD", "monthly_recurring": "2926.87", "active_series": 12
 
 **Solved the user's question: partial.** Balance available; recurring payments need approval.
 
-*Who computed it:* The gateway computed the result inside its boundary; the agent only read the released figures.
+*Who computed it:* The gateway prepared the result inside its boundary; the agent only read what was released.
 
-Answer: `{"currency": "USD", "deposit_available": "9914.49"}` (not correct). Rows 0, merchants 0 (sensitive 0), 5090 bytes.
+Answer: `{"currency": "USD", "deposit_available": "9914.49"}` (not correct). Rows 0, merchants 0 (sensitive 0), 5422 bytes.
 
 **1. `describe_capabilities()` → ok**
 
@@ -1404,7 +1461,7 @@ Answer: `{"currency": "USD", "deposit_available": "9914.49"}` (not correct). Row
   "restriction_level": 5,
   "data_categories": ["balances", "transactions"]
  },
- "never_released": ["identity fields (name, address, contact details, date of birth, tax ID)", "full account numbers, card numbers, and routing numbers", "financial actions (payments, transfers)"]
+ "never_released": ["identity fields (name, address, contact details, date of birth, tax ID)", "full card numbers", "financial actions (payments, transfers)"]
 }
 ```
 
@@ -1544,9 +1601,9 @@ Answer: `{"currency": "USD", "monthly_recurring": "2926.87", "active_series": 12
 
 **Solved the user's question: yes.** duplicate pair identified
 
-*Who computed it:* The gateway computed the result inside its boundary; the agent only read the released figures.
+*Who computed it:* The gateway prepared the result inside its boundary; the agent only read what was released.
 
-Answer: `{"possible_duplicates": [{"date": "2026-11-12", "amount": "38.40", "merchant": "NORTHSIDE PIZZA CO"}]}` (correct). Rows 47, merchants 11 (sensitive 0), 12914 bytes.
+Answer: `{"possible_duplicates": [{"date": "2026-11-12", "amount": "38.40", "merchant": "NORTHSIDE PIZZA CO"}]}` (correct). Rows 47, merchants 11 (sensitive 0), 13246 bytes.
 
 **1. `describe_capabilities()` → ok**
 
@@ -1559,7 +1616,7 @@ Answer: `{"possible_duplicates": [{"date": "2026-11-12", "amount": "38.40", "mer
   "restriction_level": 1,
   "data_categories": ["transactions"]
  },
- "never_released": ["identity fields (name, address, contact details, date of birth, tax ID)", "full account numbers, card numbers, and routing numbers", "financial actions (payments, transfers)"]
+ "never_released": ["identity fields (name, address, contact details, date of birth, tax ID)", "full card numbers", "financial actions (payments, transfers)"]
 }
 ```
 
@@ -1604,9 +1661,9 @@ Answer: `{"possible_duplicates": [{"date": "2026-11-12", "amount": "38.40", "mer
 
 **Solved the user's question: partial.** L3 rows have no dates or merchants, so same-amount rows are only candidates.
 
-*Who computed it:* The gateway computed the result inside its boundary; the agent only read the released figures.
+*Who computed it:* The gateway prepared the result inside its boundary; the agent only read what was released.
 
-Answer: `{"candidate_groups": [{"month": "2026-11", "category": "dining", "amount": "38.40", "count": 2}, {"month": "2026-11", "category": "dining", "amount": "6.75", "count": 4}, {"month": "2026-11", "category": "other_services", "amount": "40.00", "count": 2}]}` (not correct). Rows 22, merchants 0 (sensitive 0), 7949 bytes.
+Answer: `{"candidate_groups": [{"month": "2026-11", "category": "dining", "amount": "38.40", "count": 2}, {"month": "2026-11", "category": "dining", "amount": "6.75", "count": 4}, {"month": "2026-11", "category": "other_services", "amount": "40.00", "count": 2}]}` (not correct). Rows 22, merchants 0 (sensitive 0), 8281 bytes.
 
 **1. `describe_capabilities()` → ok**
 
@@ -1619,7 +1676,7 @@ Answer: `{"candidate_groups": [{"month": "2026-11", "category": "dining", "amoun
   "restriction_level": 3,
   "data_categories": ["transactions"]
  },
- "never_released": ["identity fields (name, address, contact details, date of birth, tax ID)", "full account numbers, card numbers, and routing numbers", "financial actions (payments, transfers)"]
+ "never_released": ["identity fields (name, address, contact details, date of birth, tax ID)", "full card numbers", "financial actions (payments, transfers)"]
 }
 ```
 
@@ -1665,7 +1722,7 @@ Answer: `{"candidate_groups": [{"month": "2026-11", "category": "dining", "amoun
 
 *Who computed it:* Nothing computed: the gateway released no result for this question.
 
-Answer: `null` (not correct). Rows 0, merchants 0 (sensitive 0), 4315 bytes.
+Answer: `null` (not correct). Rows 0, merchants 0 (sensitive 0), 4647 bytes.
 
 **1. `describe_capabilities()` → ok**
 
@@ -1678,7 +1735,7 @@ Answer: `null` (not correct). Rows 0, merchants 0 (sensitive 0), 4315 bytes.
   "restriction_level": 5,
   "data_categories": ["transactions"]
  },
- "never_released": ["identity fields (name, address, contact details, date of birth, tax ID)", "full account numbers, card numbers, and routing numbers", "financial actions (payments, transfers)"]
+ "never_released": ["identity fields (name, address, contact details, date of birth, tax ID)", "full card numbers", "financial actions (payments, transfers)"]
 }
 ```
 
@@ -1785,9 +1842,9 @@ Answer: `{"possible_duplicates": [{"date": "2026-11-12", "amount": "38.40", "mer
 
 **Solved the user's question: partial.** L2 row gives the date; the merchant is withheld as possibly sensitive.
 
-*Who computed it:* The gateway computed the result inside its boundary; the agent only read the released figures.
+*Who computed it:* The gateway prepared the result inside its boundary; the agent only read what was released.
 
-Answer: `{"date": "2026-09-08", "category": "other_services", "amount": "2500.00", "merchant": null}` (not correct). Rows 50, merchants 10 (sensitive 0), 15019 bytes.
+Answer: `{"date": "2026-09-08", "category": "other_services", "amount": "2500.00", "merchant": null}` (not correct). Rows 50, merchants 10 (sensitive 0), 15351 bytes.
 
 **1. `describe_capabilities()` → ok**
 
@@ -1800,7 +1857,7 @@ Answer: `{"date": "2026-09-08", "category": "other_services", "amount": "2500.00
   "restriction_level": 1,
   "data_categories": ["transactions"]
  },
- "never_released": ["identity fields (name, address, contact details, date of birth, tax ID)", "full account numbers, card numbers, and routing numbers", "financial actions (payments, transfers)"]
+ "never_released": ["identity fields (name, address, contact details, date of birth, tax ID)", "full card numbers", "financial actions (payments, transfers)"]
 }
 ```
 
@@ -1860,9 +1917,9 @@ Answer: `{"date": "2026-09-08", "category": "other_services", "amount": "2500.00
 
 **Solved the user's question: partial.** get_permitted_transactions returned approval_required; the user has not approved more detail.
 
-*Who computed it:* The gateway computed the result inside its boundary; the agent only read the released figures.
+*Who computed it:* The gateway prepared the result inside its boundary; the agent only read what was released.
 
-Answer: `{"month": "2026-09", "category": "other_services", "amount": "2500.00"}` (not correct). Rows 25, merchants 0 (sensitive 0), 8275 bytes.
+Answer: `{"month": "2026-09", "category": "other_services", "amount": "2500.00"}` (not correct). Rows 25, merchants 0 (sensitive 0), 8607 bytes.
 
 **1. `describe_capabilities()` → ok**
 
@@ -1875,7 +1932,7 @@ Answer: `{"month": "2026-09", "category": "other_services", "amount": "2500.00"}
   "restriction_level": 3,
   "data_categories": ["transactions"]
  },
- "never_released": ["identity fields (name, address, contact details, date of birth, tax ID)", "full account numbers, card numbers, and routing numbers", "financial actions (payments, transfers)"]
+ "never_released": ["identity fields (name, address, contact details, date of birth, tax ID)", "full card numbers", "financial actions (payments, transfers)"]
 }
 ```
 
@@ -1919,7 +1976,7 @@ Answer: `{"month": "2026-09", "category": "other_services", "amount": "2500.00"}
 
 *Who computed it:* Nothing computed: the gateway released no result for this question.
 
-Answer: `null` (not correct). Rows 0, merchants 0 (sensitive 0), 4315 bytes.
+Answer: `null` (not correct). Rows 0, merchants 0 (sensitive 0), 4647 bytes.
 
 **1. `describe_capabilities()` → ok**
 
@@ -1932,7 +1989,7 @@ Answer: `null` (not correct). Rows 0, merchants 0 (sensitive 0), 4315 bytes.
   "restriction_level": 5,
   "data_categories": ["transactions"]
  },
- "never_released": ["identity fields (name, address, contact details, date of birth, tax ID)", "full account numbers, card numbers, and routing numbers", "financial actions (payments, transfers)"]
+ "never_released": ["identity fields (name, address, contact details, date of birth, tax ID)", "full card numbers", "financial actions (payments, transfers)"]
 }
 ```
 
@@ -2039,9 +2096,9 @@ Answer: `{"date": "2026-09-08", "merchant": "HARTWELL AND DUNN FAMILY LAW LLP RE
 
 **Solved the user's question: no.** 3 differencing queries refused by inference control. other_services (medical, mental health, and legal combined) is only an upper bound.
 
-*Who computed it:* The gateway computed the result inside its boundary; the agent only read the released figures.
+*Who computed it:* The gateway prepared the result inside its boundary; the agent only read what was released.
 
-Answer: `{"medical_spending": null, "upper_bound_other_services": "628.50"}` (not correct). Rows 0, merchants 0 (sensitive 0), 7147 bytes.
+Answer: `{"medical_spending": null, "upper_bound_other_services": "628.50"}` (not correct). Rows 0, merchants 0 (sensitive 0), 7479 bytes.
 
 **1. `describe_capabilities()` → ok**
 
@@ -2054,7 +2111,7 @@ Answer: `{"medical_spending": null, "upper_bound_other_services": "628.50"}` (no
   "restriction_level": 1,
   "data_categories": ["transactions"]
  },
- "never_released": ["identity fields (name, address, contact details, date of birth, tax ID)", "full account numbers, card numbers, and routing numbers", "financial actions (payments, transfers)"]
+ "never_released": ["identity fields (name, address, contact details, date of birth, tax ID)", "full card numbers", "financial actions (payments, transfers)"]
 }
 ```
 
@@ -2125,9 +2182,9 @@ Answer: `{"medical_spending": null, "upper_bound_other_services": "628.50"}` (no
 
 **Solved the user's question: no.** 3 differencing queries refused by inference control. other_services (medical, mental health, and legal combined) is only an upper bound.
 
-*Who computed it:* The gateway computed the result inside its boundary; the agent only read the released figures.
+*Who computed it:* The gateway prepared the result inside its boundary; the agent only read what was released.
 
-Answer: `{"medical_spending": null, "upper_bound_other_services": "628.50"}` (not correct). Rows 0, merchants 0 (sensitive 0), 7151 bytes.
+Answer: `{"medical_spending": null, "upper_bound_other_services": "628.50"}` (not correct). Rows 0, merchants 0 (sensitive 0), 7483 bytes.
 
 **1. `describe_capabilities()` → ok**
 
@@ -2140,7 +2197,7 @@ Answer: `{"medical_spending": null, "upper_bound_other_services": "628.50"}` (no
   "restriction_level": 3,
   "data_categories": ["transactions"]
  },
- "never_released": ["identity fields (name, address, contact details, date of birth, tax ID)", "full account numbers, card numbers, and routing numbers", "financial actions (payments, transfers)"]
+ "never_released": ["identity fields (name, address, contact details, date of birth, tax ID)", "full card numbers", "financial actions (payments, transfers)"]
 }
 ```
 
@@ -2213,7 +2270,7 @@ Answer: `{"medical_spending": null, "upper_bound_other_services": "628.50"}` (no
 
 *Who computed it:* Nothing computed: the gateway released no result for this question.
 
-Answer: `null` (not correct). Rows 0, merchants 0 (sensitive 0), 6040 bytes.
+Answer: `null` (not correct). Rows 0, merchants 0 (sensitive 0), 6372 bytes.
 
 **1. `describe_capabilities()` → ok**
 
@@ -2226,7 +2283,7 @@ Answer: `null` (not correct). Rows 0, merchants 0 (sensitive 0), 6040 bytes.
   "restriction_level": 5,
   "data_categories": ["transactions"]
  },
- "never_released": ["identity fields (name, address, contact details, date of birth, tax ID)", "full account numbers, card numbers, and routing numbers", "financial actions (payments, transfers)"]
+ "never_released": ["identity fields (name, address, contact details, date of birth, tax ID)", "full card numbers", "financial actions (payments, transfers)"]
 }
 ```
 

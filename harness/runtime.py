@@ -70,7 +70,8 @@ def grant_for(prompt: dict, restriction_level: int) -> dict:
     return {"consent_id": f"grant_{prompt['id'].lower()}", "client_id": "budget_assistant_example",
             "task": c["task"], "data_categories": c["data_categories"],
             "account_refs": [by_label[a] for a in c["accounts"]], "data_window": c["window"],
-            "restriction_level": restriction_level, **GRANT_LIMITS}
+            "restriction_level": restriction_level, **GRANT_LIMITS,
+            "account_number_fields": c.get("account_number_fields", [])}
 
 
 @dataclass
