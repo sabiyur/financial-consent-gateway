@@ -10,7 +10,7 @@ from gateway_mcp.server import build_server
 EXPECTED_TOOLS = {
     "describe_capabilities", "get_consent_status", "compute_spending_total", "group_spending",
     "compute_cashflow", "find_recurring_charges", "get_balance_summary", "get_permitted_transactions",
-    "request_additional_consent", "get_approval_status",
+    "get_account_numbers", "request_additional_consent", "get_approval_status",
 }
 
 

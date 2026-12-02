@@ -46,6 +46,8 @@ RESULT_SHAPES: dict[str, dict] = {
                                                    "available": N}]},
     "balance_by_account_v1": {"as_of": S, "accounts": [{"account": S, "account_type": S, "currency": S,
                                                         "current": N, "available": N, "credit_line": N}]},
+    "account_numbers_v1": {"accounts": [{"account": S, "account_type": S, "networks": [{
+        "type": S, "account_number": S, "routing_number": S}]}], "fields_released": [S], "basis": S},
     "transactions_l3_v1": {"period": PERIOD, "rows": [{"month": S, "category": S, "direction": S,
                                                        "amount": N, "currency": S, "account": S}],
                            "basis": S},
@@ -130,8 +132,14 @@ def _categories(obj) -> list[str]:
 
 def check_release(envelope: dict, *, level: int, schema: str | None, txns: list[Txn],
                   sensitive_allowed: set[str], protected_terms: list[str],
-                  allowed_refs: set[str] | None = None) -> None:
-    """Raise ReleaseBlocked if ``envelope`` may not leave the gateway."""
+                  allowed_refs: set[str] | None = None, allowed_numbers: set[str] | None = None) -> None:
+    """Raise ReleaseBlocked if ``envelope`` may not leave the gateway.
+
+    ``allowed_numbers`` lists the exact account and routing numbers a consent
+    releases explicitly (schema ``account_numbers_v1`` only). Every other long
+    digit run is still blocked."""
+    if allowed_numbers and schema != "account_numbers_v1":
+        raise ReleaseBlocked("account numbers may only be released through account_numbers_v1")
     shape = dict(ENVELOPE)
     shape["result"] = RESULT_SHAPES[schema] if schema else {}
     _check_shape(envelope, shape, "$")
@@ -141,8 +149,11 @@ def check_release(envelope: dict, *, level: int, schema: str | None, txns: list[
             raise ReleaseBlocked(f"sensitive category '{cat}' not allowed by consent")
 
     text = json.dumps(envelope, ensure_ascii=False)
+    scan = text
+    for n in sorted(allowed_numbers or (), key=len, reverse=True):
+        scan = scan.replace(f'"{n}"', '""')  # whole values only
     for name, pat in ID_PATTERNS:
-        if pat.search(text):
+        if pat.search(scan):
             raise ReleaseBlocked(f"output contains a {name}")
     upper = text.upper()
     for term in protected_terms:

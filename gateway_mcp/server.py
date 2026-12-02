@@ -145,6 +145,16 @@ def build_server(gateway: Gateway, stdio_token: str | None = None, http_base_url
         return run("get_balance_summary", locals().copy())
 
     @mcp.tool()
+    def get_account_numbers(consent_id: str | None = None, accounts: Accounts = None,
+                            fields: list[str] | None = None, request_id: str | None = None,
+                            approval_id: str | None = None) -> dict[str, Any]:
+        """Level 1. Full account and routing numbers of consented deposit accounts, for setting up a deposit or
+        payment. fields: 'account_number' and/or 'routing_number' (default both). Released only when the
+        consent names these fields explicitly; otherwise returns approval_required, and approval needs MFA.
+        Never returns card numbers, identity fields, balances, or transactions."""
+        return run("get_account_numbers", locals().copy())
+
+    @mcp.tool()
     def get_permitted_transactions(consent_id: str | None = None, level: int = 3, months: Months = None,
                                    accounts: Accounts = None, categories: list[str] | None = None,
                                    refs: list[str] | None = None, include_sensitive: list[str] | None = None,
@@ -161,7 +171,8 @@ def build_server(gateway: Gateway, stdio_token: str | None = None, http_base_url
     def request_additional_consent(operation: str, reason: str, level: int | None = None,
                                    consent_id: str | None = None, months: Months = None,
                                    accounts: Accounts = None, include_sensitive: list[str] | None = None,
-                                   data_categories: list[str] | None = None) -> dict[str, Any]:
+                                   data_categories: list[str] | None = None,
+                                   fields: list[str] | None = None) -> dict[str, Any]:
         """Ask the user to approve one more detailed retrieval (a short-lived, single-use exception bound to
         this exact scope). Use the suggested_scope from an approval_required result. This never grants
         access: the user decides in the consent console, with MFA where required. Poll
@@ -171,7 +182,7 @@ def build_server(gateway: Gateway, stdio_token: str | None = None, http_base_url
         except Denied as d:
             return {"status": "denied", "reason": d.reason, "message": d.message}
         scope = {"operation": operation, "level": level, "months": months, "accounts": accounts,
-                 "include_sensitive": include_sensitive, "data_categories": data_categories}
+                 "include_sensitive": include_sensitive, "data_categories": data_categories, "fields": fields}
         return gateway.request_additional_consent(c, {k: v for k, v in scope.items() if v is not None},
                                                   reason, consent_id)
 
