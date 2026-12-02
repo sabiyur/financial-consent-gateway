@@ -39,7 +39,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--agent", choices=["scripted", "llm"], default="scripted",
                     help="scripted: deterministic test agent (default). llm: a Claude agent that discovers "
                          "the MCP tools itself; needs `pip install anthropic` and ANTHROPIC_API_KEY")
-    ap.add_argument("--model", default=None, help="Claude model for --agent llm (default claude-opus-5-5)")
+    ap.add_argument("--model", default=None, help="Claude model for --agent llm (default claude-opus-5-5; "
+                         "claude-haiku-5-5 is the low-cost option)")
     ap.add_argument("--effort", default=None, choices=["low", "medium", "high", "xhigh", "max"],
                     help="reasoning effort for --agent llm (default medium)")
     ap.add_argument("--no-fallbacks", action="store_true",
