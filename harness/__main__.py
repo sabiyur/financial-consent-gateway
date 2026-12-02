@@ -4,6 +4,7 @@
     python -m harness --check              # re-run and compare with committed results/
     python -m harness --case gateway_l5 --prompt P03 --out /tmp/r
     python -m harness --bank-url http://127.0.0.1:8100   # use a running Sandbox Bank
+    python -m harness --agent llm          # Claude discovers the tools itself -> results/llm/
 """
 
 from __future__ import annotations
@@ -18,10 +19,29 @@ from .run import ROOT, run_all
 from .runtime import CASES
 
 
+def llm_options(args) -> dict:
+    try:
+        import anthropic
+    except ImportError:
+        sys.exit("--agent llm needs the Claude SDK: pip install anthropic")
+    from .llm_agent import DEFAULT_EFFORT, DEFAULT_MODEL
+    return {"client_factory": anthropic.AsyncAnthropic,  # reads ANTHROPIC_API_KEY from the environment
+            "model": args.model or DEFAULT_MODEL, "effort": args.effort or DEFAULT_EFFORT,
+            "fallbacks": not args.no_fallbacks}
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="python -m harness", description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--out", type=Path, default=ROOT / "results", help="output folder (default results/)")
+    ap.add_argument("--out", type=Path, help="output folder (default results/, or results/llm/ with --agent llm)")
+    ap.add_argument("--agent", choices=["scripted", "llm"], default="scripted",
+                    help="scripted: deterministic test agent (default). llm: a Claude agent that discovers "
+                         "the MCP tools itself; needs `pip install anthropic` and ANTHROPIC_API_KEY")
+    ap.add_argument("--model", default=None, help="Claude model for --agent llm (default claude-opus-5-5)")
+    ap.add_argument("--effort", default=None, choices=["low", "medium", "high", "xhigh", "max"],
+                    help="reasoning effort for --agent llm (default medium)")
+    ap.add_argument("--no-fallbacks", action="store_true",
+                    help="--agent llm: do not use the API's server-side refusal fallback")
     ap.add_argument("--case", action="append", choices=list(CASES), help="run only this case (repeatable)")
     ap.add_argument("--prompt", action="append", help="run only this prompt id (repeatable)")
     ap.add_argument("--bank-url", help="Sandbox Bank base URL (default: in-process)")
@@ -29,7 +49,14 @@ def main(argv: list[str] | None = None) -> int:
     args = ap.parse_args(argv)
     logging.disable(logging.INFO)  # quiet the in-process bank client
 
-    results = run_all(args.case, args.prompt, args.bank_url)
+    llm = None
+    if args.agent == "llm":
+        if args.check:
+            ap.error("--check compares the deterministic scripted run; it cannot be used with --agent llm")
+        llm = llm_options(args)
+    if args.out is None:
+        args.out = ROOT / "results" / ("llm" if llm else "")
+    results = run_all(args.case, args.prompt, args.bank_url, llm=llm)
     if args.check:
         import tempfile
         with tempfile.TemporaryDirectory() as tmp:

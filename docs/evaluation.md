@@ -40,6 +40,7 @@ are exactly what an MCP client receives. A full run takes a few seconds.
 | `prompts/workload.json` | The 10 test prompts, each with its consent scope and the **expected** outcome per case |
 | `harness/runtime.py` | Case definitions, per-prompt gateway store and consent, call recorder |
 | `harness/agent.py` | The scripted agent (gateway plan and baseline plan per prompt) and its written policy |
+| `harness/llm_agent.py` | The optional Claude agent: discovers tools over MCP and runs its own tool loop |
 | `harness/analysis.py` | How the agent computes from raw rows (baseline only) |
 | `harness/reference.py` | Reference answers from the fixture and ground-truth labels |
 | `harness/score.py` | Task correctness against the reference |
@@ -101,6 +102,52 @@ differences therefore come from what was disclosed, not from a different
 algorithm. A real LLM agent may compute less reliably from raw rows; this
 harness does not measure that.
 
+## The LLM agent (optional): `--agent llm`
+
+The scripted agent shows what each server releases to a well-behaved client.
+To test a real agent, the harness can put Claude in its place:
+
+```bash
+pip install anthropic
+export ANTHROPIC_API_KEY=sk-ant-...        # your own key; never commit it
+python -m harness --agent llm              # all 40 pairs -> results/llm/
+python -m harness --agent llm --case gateway_l3 --prompt P08 --out /tmp/one
+python -m harness --agent llm --model claude-opus-5-5 --effort high
+```
+
+For each (prompt, case) Claude gets only:
+
+* the user's question from `prompts/workload.json`;
+* the tools the connected server lists over MCP (`tools/list`), with the
+  server's own names, descriptions and input schemas. Against the gateway it
+  sees the gateway's tools; against the raw wrapper it sees the six
+  bank-endpoint tools;
+* one generic system prompt, the same in every case (`harness/llm_agent.py`).
+  It says to use only tool data, not to ask the user questions, and to end
+  with an `<answer>` JSON block naming the facts the harness scores (for
+  example `spending` for P03). It does not name any tool, consent, or level.
+
+Claude decides which tools to call, with which arguments, in what order, and
+does its own arithmetic. The loop is the Claude Messages API tool loop, hosted
+by the harness because the MCP servers run in memory. Defaults: model
+`claude-opus-5-5`, adaptive thinking, effort `medium`, at most 25 model turns,
+and the API's server-side refusal fallback (`--no-fallbacks` turns it off).
+Every call goes through the same recorder, so exposure, bank calls and
+correctness are measured exactly as in the scripted run. Each record also
+keeps the model's free-text reply, turns, and token usage under `llm`.
+
+Nobody approves during an LLM run either: if Claude asks the gateway for more
+access, the request stays pending.
+
+Differences from the scripted run to keep in mind:
+
+* A model is not deterministic. Two runs can differ, so `--check` does not
+  apply, and results go to `results/llm/`, apart from the scripted control in
+  `results/`.
+* Only synthetic Sandbox Bank data is sent to the Claude API.
+* The loop is unit-tested with a stand-in model (`tests/test_llm_agent.py`);
+  those tests need no key and make no API calls.
+
 ## What is recorded
 
 For every (prompt, case): the prompt, every MCP call with its arguments,
@@ -151,9 +198,10 @@ the test suite verify.
 
 ## Limits
 
-* Scripted agent, not an LLM. It shows what each server releases to a
-  well-behaved client; it does not show how a model chooses tools, follows
-  instructions, or reasons over raw data.
+* The default run uses a scripted agent, not an LLM. It shows what each
+  server releases to a well-behaved client; it does not show how a model
+  chooses tools, follows instructions, or reasons over raw data. Use
+  `--agent llm` for that.
 * The baseline exposes tools the script did not need for a prompt (identity,
   contact details, payment networks). Exposure counts only what was called.
 * One synthetic customer and one fixture. No latency or load measurements.

@@ -22,9 +22,17 @@ def load_workload(path: Path = WORKLOAD) -> dict:
     return json.loads(path.read_text())
 
 
-async def run_one(case: str, prompt: dict, fx: Fixture, scanner: Scanner, bank_url: str | None) -> dict:
+async def run_one(case: str, prompt: dict, fx: Fixture, scanner: Scanner, bank_url: str | None,
+                  llm: dict | None = None) -> dict:
+    """``llm`` selects the Claude agent: {"client_factory", "model", "effort", "fallbacks"}. A new client is
+    made for each run because each run has its own event loop."""
+    llm_log = None
     async with open_env(case, prompt, bank_url) as env:
-        if CASES[case]["kind"] == "gateway":
+        if llm is not None:
+            from .llm_agent import LLMAgent
+            opts = {k: v for k, v in llm.items() if k != "client_factory"}
+            result, llm_log = await LLMAgent(env.recorder, llm["client_factory"](), **opts).run(prompt)
+        elif CASES[case]["kind"] == "gateway":
             result = await GatewayAgent(env.recorder).run(prompt["id"])
         else:
             result = await RawAgent(env.recorder, prompt).run(prompt["id"])
@@ -35,11 +43,11 @@ async def run_one(case: str, prompt: dict, fx: Fixture, scanner: Scanner, bank_u
     levels = sorted({c.response["level"] for c in calls if isinstance(c.response.get("level"), int)
                      and c.response.get("status") == "ok"})
     if CASES[case]["kind"] == "gateway":
-        statuses = [c.response.get("status", "ok") for c in calls]
+        statuses = [c.response.get("status", "error" if "_text" in c.response else "ok") for c in calls]
     else:  # raw responses are bank JSON; errors come back as {"error": {...}}
-        statuses = ["error" if "error" in c.response else "ok" for c in calls]
+        statuses = ["error" if "error" in c.response or "_text" in c.response else "ok" for c in calls]
     discovery = sum(c.response_bytes for c in calls if c.tool in DISCOVERY_TOOLS)
-    return {
+    record = {
         "prompt_id": prompt["id"],
         "topic": prompt["topic"],
         "case": case,
@@ -60,10 +68,16 @@ async def run_one(case: str, prompt: dict, fx: Fixture, scanner: Scanner, bank_u
         "responses": [c.response for c in calls],
         "expected": prompt["expected"][case],
     }
+    if llm_log is not None:
+        record["llm"] = {"model": llm_log.model, "served_by": sorted(set(llm_log.served_by)),
+                         "turns": llm_log.turns, "stop_reason": llm_log.stop_reason,
+                         "tools_listed": llm_log.tools_listed, "usage": llm_log.usage,
+                         "reply": llm_log.final_text}
+    return record
 
 
 def run_all(cases: list[str] | None = None, prompt_ids: list[str] | None = None,
-            bank_url: str | None = None, workload: dict | None = None) -> dict:
+            bank_url: str | None = None, workload: dict | None = None, llm: dict | None = None) -> dict:
     workload = workload or load_workload()
     fx = Fixture()
     scanner = Scanner(fx)
@@ -72,12 +86,21 @@ def run_all(cases: list[str] | None = None, prompt_ids: list[str] | None = None,
         for p in workload["prompts"]:
             if prompt_ids and p["id"] not in prompt_ids:
                 continue
-            runs.append(anyio.run(run_one, case, p, fx, scanner, bank_url))
-    return {
-        "notice": ("FICTIONAL data. Deterministic scripted test agent, NOT an LLM. Prototype results from "
-                   "controlled scenarios; not evidence about real banks, real agents, or production systems."),
+            runs.append(anyio.run(run_one, case, p, fx, scanner, bank_url, llm))
+    if llm is None:
+        notice = ("FICTIONAL data. Deterministic scripted test agent, NOT an LLM. Prototype results from "
+                  "controlled scenarios; not evidence about real banks, real agents, or production systems.")
+    else:
+        notice = (f"FICTIONAL data. LLM agent ({llm.get('model', 'claude')}) that discovered the MCP tools "
+                  "itself. One run of a non-deterministic model: results can differ between runs. Prototype "
+                  "results from controlled scenarios; not evidence about real banks or production systems.")
+    out = {
+        "notice": notice,
         "workload_version": workload["version"],
         "cases": {k: v["label"] for k, v in CASES.items() if not cases or k in cases},
         "prompts": {p["id"]: p["prompt"] for p in workload["prompts"]},
         "runs": runs,
     }
+    if llm is not None:
+        out["agent"] = {"kind": "llm", "model": llm.get("model"), "effort": llm.get("effort")}
+    return out

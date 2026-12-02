@@ -17,7 +17,7 @@ Agents: A Platform Architecture for Consent and Controlled Disclosure*.
 | `gateway_mcp/` | **Financial Data Consent Gateway** MCP server | ✅ step 2 |
 | `raw_bank_mcp/` | Raw-data MCP baseline (deliberately unfiltered) | ✅ step 3 |
 | `prompts/` | 10-prompt test workload with consent scopes and expected outcomes | ✅ step 4 |
-| `harness/` | Scripted test agent and comparison harness (4 cases) | ✅ step 4 |
+| `harness/` | Scripted test agent, optional Claude agent, and comparison harness (4 cases) | ✅ step 4 |
 | `results/` | Generated run output: traces, summary CSV, report | ✅ step 4 |
 
 ## Sandbox Bank (mock data provider)
@@ -128,6 +128,15 @@ answers. See [docs/evaluation.md](docs/evaluation.md); the generated report is
 ```bash
 python -m harness            # run all 40 (prompt, case) pairs, write results/
 python -m harness --check    # verify committed results/ match a fresh run
+```
+
+To test a real agent instead of the script, Claude can play the agent: it sees
+only the user's question and the tools each server lists, and picks its own
+calls. This needs your own Claude API key and writes to `results/llm/`.
+
+```bash
+pip install anthropic
+ANTHROPIC_API_KEY=sk-ant-... python -m harness --agent llm
 ```
 
 ### Regenerate the fixture
