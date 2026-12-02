@@ -12,10 +12,10 @@ Agents: A Platform Architecture for Consent and Controlled Disclosure*.
 |---|---|---|
 | `fixture/` | Deterministic synthetic bank data and its generator | ✅ step 1 |
 | `mock_bank/` | **Sandbox Bank**, a mock FDX 6.x-style bank data API (FastAPI) | ✅ step 1 |
-| `tests/` | Fixture, API contract, and gateway tests | ✅ steps 1–2 |
-| `docs/` | Fixture, API, calculation-rule, and gateway documentation | ✅ steps 1–2 |
+| `tests/` | Fixture, API contract, gateway, and baseline tests | ✅ steps 1–3 |
+| `docs/` | Fixture, API, calculation-rule, gateway, and baseline documentation | ✅ steps 1–3 |
 | `gateway_mcp/` | **Financial Data Consent Gateway** MCP server | ✅ step 2 |
-| `raw_bank_mcp/` | Raw-data MCP baseline (deliberately unfiltered) | later step |
+| `raw_bank_mcp/` | Raw-data MCP baseline (deliberately unfiltered) | ✅ step 3 |
 | `prompts/`, `harness/`, `results/` | 10-prompt workload, test harness, outputs | later steps |
 
 ## Sandbox Bank (mock data provider)
@@ -95,6 +95,22 @@ Tools: `describe_capabilities`, `get_consent_status`, `compute_spending_total`,
 `group_spending`, `compute_cashflow`, `find_recurring_charges`,
 `get_balance_summary`, `get_permitted_transactions`,
 `request_additional_consent`, `get_approval_status`.
+
+## Raw-data MCP baseline
+
+The comparison point for the evaluation: a thin MCP wrapper with one tool per
+Sandbox Bank endpoint, returning the bank's responses unchanged. No consent,
+no levels, no output check, so identity, full account numbers, and every
+transaction field reach the agent. See [docs/raw-bank-mcp.md](docs/raw-bank-mcp.md).
+
+```bash
+python -m raw_bank_mcp                                # MCP over stdio
+python -m raw_bank_mcp --transport http --port 8300   # Streamable HTTP, bearer demo-agent-token
+python -m raw_bank_mcp --log results/raw_calls.jsonl  # one JSON line per tool call
+```
+
+Tools: `get_customer`, `list_accounts`, `get_account`, `get_transactions`,
+`get_account_contact`, `get_payment_networks`.
 
 ### Regenerate the fixture
 
