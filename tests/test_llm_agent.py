@@ -168,3 +168,33 @@ def test_tool_definitions_keep_the_server_schemas(prompts):
     by = {d["name"]: d for d in defs}
     assert by["get_account_numbers"]["input_schema"] == next(
         t for t in listed if t.name == "get_account_numbers").input_schema
+
+
+class NoCredit(Exception):
+    pass
+
+
+def test_api_failure_keeps_finished_runs_and_resume_skips_them(tmp_path):
+    from harness.report import write
+
+    calls = {"n": 0}
+
+    def factory():
+        calls["n"] += 1
+        if calls["n"] > 2:  # third run: the API refuses, e.g. no credit left
+            async def fail(**kw):
+                raise NoCredit("Your credit balance is too low")
+            return NS(beta=NS(messages=NS(create=fail)))
+        return FakeClaude([msg(text("<answer>{\"status\":\"not_answered\"}</answer>"), stop="end_turn")])
+
+    llm = {"client_factory": factory, "model": "claude-opus-5-5", "effort": "low"}
+    first = run_all(["gateway_l3", "raw_baseline"], ["P02", "P03"], llm=llm)
+    assert len(first["runs"]) == 2
+    assert first["stopped"]["case"] == "raw_baseline" and "credit balance" in first["stopped"]["error"]
+    write(first, tmp_path)  # partial results still render
+    assert "Incomplete run" in (tmp_path / "report.md").read_text()
+
+    calls["n"] = -10  # credit restored
+    second = run_all(["gateway_l3", "raw_baseline"], ["P02", "P03"], llm=llm, done=first["runs"])
+    assert "stopped" not in second and len(second["runs"]) == 4
+    assert second["runs"][:2] == first["runs"] and calls["n"] == -8  # only the two missing runs called Claude
