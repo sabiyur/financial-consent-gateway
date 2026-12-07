@@ -18,7 +18,7 @@ Agents: A Platform Architecture for Consent and Controlled Disclosure*.
 | `raw_bank_mcp/` | Raw-data MCP baseline (deliberately unfiltered) | ✅ step 3 |
 | `prompts/` | 10-prompt test workload with consent scopes and expected outcomes | ✅ step 4 |
 | `harness/` | Scripted test client (not an AI agent), optional LLM agent, and comparison harness (4 cases) | ✅ step 4 |
-| `results/` | Generated run output: traces, summary CSV, report | ✅ step 4 |
+| `results/` | Generated run output: `scripted/` (deterministic test client) and `llm/<model>/` (one folder per model) | ✅ step 4 |
 
 ## Sandbox Bank (mock data provider)
 
@@ -124,12 +124,12 @@ consent ceiling, and the raw baseline) with a **deterministic scripted
 agent, not an LLM**, and records every tool call, the data returned, privacy
 exposure by category, Sandbox Bank calls, and task correctness against known
 answers. See [docs/evaluation.md](docs/evaluation.md); the generated report is
-[results/report.md](results/report.md), and
-[results/comparison.md](results/comparison.md) shows what each setup shared, prompt by prompt.
+[results/scripted/report.md](results/scripted/report.md), and
+[results/scripted/comparison.md](results/scripted/comparison.md) shows what each setup shared, prompt by prompt.
 
 ```bash
-python -m harness            # run all 40 (prompt, case) pairs, write results/
-python -m harness --check    # verify committed results/ match a fresh run
+python -m harness            # run all 40 (prompt, case) pairs, write results/scripted/
+python -m harness --check    # verify committed results/scripted/ match a fresh run
 ```
 
 To test a real agent instead of the script, a language model can play the

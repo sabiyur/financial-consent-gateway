@@ -1,5 +1,5 @@
 """The workload harness: every case runs, exposure is measured from returned
-data, and the committed results/ match a fresh run."""
+data, and the committed results/scripted/ match a fresh run."""
 
 from decimal import Decimal
 
