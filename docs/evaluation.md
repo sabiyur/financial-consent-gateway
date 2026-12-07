@@ -1,7 +1,7 @@
 # Evaluation: 10-prompt workload and harness
 
 > **FICTIONAL data.** Everything runs on Sandbox Bank's synthetic fixture. The
-> test agent is a **deterministic script, not an LLM**. Results are prototype
+> test client is a **deterministic script, not an AI agent or LLM**. Results are prototype
 > findings from controlled scenarios, not evidence about real banks, real AI
 > agents, or production systems.
 
@@ -39,7 +39,7 @@ are exactly what an MCP client receives. A full run takes a few seconds.
 |---|---|
 | `prompts/workload.json` | The 10 test prompts, each with its consent scope and the **expected** outcome per case |
 | `harness/runtime.py` | Case definitions, per-prompt gateway store and consent, call recorder |
-| `harness/agent.py` | The scripted agent (gateway plan and baseline plan per prompt) and its written policy |
+| `harness/scripted_test_client.py` | The scripted functional-test client, not an AI agent (gateway plan and baseline plan per prompt) and its written policy |
 | `harness/llm_agent.py` | The optional Claude agent: discovers tools over MCP and runs its own tool loop |
 | `harness/analysis.py` | How the agent computes from raw rows (baseline only) |
 | `harness/reference.py` | Reference answers from the fixture and ground-truth labels |
@@ -77,9 +77,9 @@ P01's consent names the account-number and routing-number fields explicitly
 (field-level permission). Full numbers are L1 detail, so they are released at
 the L1 ceiling and need an MFA approval at L3 or L5.
 
-## The scripted agent
+## The scripted test client
 
-Its policy (also in `harness/agent.py`):
+Its policy (also in `harness/scripted_test_client.py`):
 
 1. Ask for the least detailed result that answers the question. The consent
    level is a ceiling, not a target.
@@ -104,7 +104,7 @@ harness does not measure that.
 
 ## The LLM agent (optional): `--agent llm`
 
-The scripted agent shows what each server releases to a well-behaved client.
+The scripted test client shows what each server releases to a well-behaved client.
 To test a real agent, the harness can put a language model in its place, on
 the Claude API or on OpenRouter:
 
@@ -251,7 +251,7 @@ the test suite verify.
 
 ## Limits
 
-* The default run uses a scripted agent, not an LLM. It shows what each
+* The default run uses a scripted test client, not an AI agent or LLM. It shows what each
   server releases to a well-behaved client; it does not show how a model
   chooses tools, follows instructions, or reasons over raw data. Use
   `--agent llm` for that.

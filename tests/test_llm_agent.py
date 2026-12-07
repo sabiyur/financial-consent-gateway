@@ -154,7 +154,7 @@ def test_run_all_records_the_llm_run_separately(prompts):
     results = run_all(["raw_baseline"], ["P02"], llm=llm)
     r = results["runs"][0]
     assert results["agent"] == {"kind": "llm", "model": "claude-opus-5-5", "effort": "low", "provider": "anthropic"}
-    assert "NOT an LLM" not in results["notice"]
+    assert "NOT an AI agent" not in results["notice"]
     assert r["llm"]["reply"].startswith("Total") and r["llm"]["tools_listed"]
     assert r["outcome"] == "answered" and not r["correct"]  # scored against the reference, not trusted
 

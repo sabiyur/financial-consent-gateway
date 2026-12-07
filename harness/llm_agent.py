@@ -1,6 +1,6 @@
 """A real LLM agent (Claude) for the harness: ``python -m harness --agent llm``.
 
-Unlike the scripted agent in ``agent.py``, this agent is told nothing about
+Unlike the scripted test client in ``scripted_test_client.py``, this agent is told nothing about
 the server it is connected to. For each (prompt, case) it gets:
 
 * the user's question, as written in ``prompts/workload.json``;
@@ -10,7 +10,7 @@ the server it is connected to. For each (prompt, case) it gets:
 
 Claude then decides which tools to call, with which arguments, and in what
 order. Every call goes through the same :class:`~harness.runtime.Recorder` as
-the scripted agent, so exposure and Sandbox Bank calls are measured the same
+the scripted test client, so exposure and Sandbox Bank calls are measured the same
 way. The loop is the Claude Messages API manual tool loop: the harness hosts
 the loop because the MCP servers run in-process, in memory.
 
@@ -33,7 +33,7 @@ import json
 import re
 from dataclasses import dataclass, field
 
-from .agent import AgentResult
+from .scripted_test_client import AgentResult
 from .providers import is_claude, openrouter_routing
 from .runtime import Recorder
 

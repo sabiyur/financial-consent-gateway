@@ -1,7 +1,7 @@
 """Builds each configuration's MCP server and records every tool call.
 
 Four configurations (cases) share the same Sandbox Bank fixture, prompts, and
-scripted agent:
+scripted test client:
 
 * ``gateway_l1``: the consent gateway, consent ceiling L1 (least restrictive).
 * ``gateway_l3``: the consent gateway, consent ceiling L3 (medium policy).

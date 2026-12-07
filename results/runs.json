@@ -1,5 +1,5 @@
 {
- "notice": "FICTIONAL data. Deterministic scripted test agent, NOT an LLM. Prototype results from controlled scenarios; not evidence about real banks, real agents, or production systems.",
+ "notice": "FICTIONAL data. Deterministic scripted test client, NOT an AI agent or LLM. Prototype results from controlled scenarios; not evidence about real banks, real agents, or production systems.",
  "workload_version": 2,
  "cases": {
   "gateway_l1": "Gateway, least restrictive policy (ceiling L1)",
