@@ -287,10 +287,11 @@ def test_manual_review_overrules_the_automatic_check_and_can_be_undone(tmp_path)
     assert results["runs"][0]["correct"] is False
     (out / REVIEW_FILE).write_text(json.dumps({"reviews": [{
         "prompt_id": "P02", "case": "raw_baseline", "correct": True, "reason": "checked by hand",
-        "reviewed_by": "tester", "date": "2026-12-07"}]}))
+        "reviewed_by": "tester", "date": "2026-12-07", "outcome": "answered"}]}))
     write(json.loads((out / "runs.json").read_text()), out)  # re-render, as --resume does
     r = json.loads((out / "runs.json").read_text())["runs"][0]
     assert r["correct"] is True and r["auto_correct"] is False and "manually verified by tester" in r["correctness_note"]
+    assert r["outcome"] == "answered" or r.get("auto_outcome") is None
     assert "## Manually verified answers" in (out / "report.md").read_text()
     assert "1 of 1 (1 manually verified)" in summarize(tmp_path)[0]
     write(json.loads((out / "runs.json").read_text()), out)  # applying twice changes nothing
@@ -298,4 +299,4 @@ def test_manual_review_overrules_the_automatic_check_and_can_be_undone(tmp_path)
     (out / REVIEW_FILE).unlink()
     write(json.loads((out / "runs.json").read_text()), out)
     r = json.loads((out / "runs.json").read_text())["runs"][0]
-    assert r["correct"] is False and "auto_correct" not in r and "manual_review" not in r
+    assert r["correct"] is False and "auto_correct" not in r and "manual_review" not in r and "auto_outcome" not in r

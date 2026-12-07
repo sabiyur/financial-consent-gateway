@@ -153,7 +153,9 @@ category split than the reference), record it in
               "reason": "why the answer is right", "reviewed_by": "name", "date": "2026-12-07"}]}
 ```
 
-Then run `python -m harness --apply-reviews`. It runs nothing and calls no API.
+An optional `"outcome": "answered"` also overrides the outcome, for example
+where the agent called its own complete answer partial. Then run
+`python -m harness --apply-reviews`. It runs nothing and calls no API.
 It re-renders each model folder and `models.md`. A reviewed run keeps the
 automatic verdict under `auto_correct` and `auto_correctness_note`, its note
 starts with "manually verified", `report.md` lists it under "Manually verified
