@@ -34,7 +34,7 @@ def test_workload_has_ten_labelled_test_prompts():
 
 def test_every_prompt_runs_in_every_case(results):
     assert len(results["runs"]) == 40
-    assert "NOT an LLM" in results["notice"]
+    assert "NOT an AI agent or LLM" in results["notice"]
 
 
 def test_reference_spending_matches_independent_ground_truth(source, truth):

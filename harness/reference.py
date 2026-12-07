@@ -30,7 +30,7 @@ LABEL_TO_ACCOUNT = {
     "checking-eur": "sbx-acc-eur-01",
 }
 # Average occurrences per month, used to turn recurring series into a monthly
-# commitment (P07). The scripted agent applies the same documented rule.
+# commitment (P07). The scripted test client applies the same documented rule.
 CADENCE_PER_MONTH = {"monthly": Decimal(1), "semimonthly": Decimal(2), "biweekly": Decimal(26) / 12,
                      "quarterly": Decimal(1) / 3, "annual": Decimal(1) / 12}
 CENT = Decimal("0.01")

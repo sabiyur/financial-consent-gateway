@@ -7,7 +7,7 @@ from pathlib import Path
 
 import anyio
 
-from .agent import GatewayAgent, RawAgent
+from .scripted_test_client import ScriptedGatewayClient, ScriptedRawClient
 from .exposure import Scanner
 from .reference import ROOT, Fixture, compute
 from .runtime import CASES, open_env
@@ -38,9 +38,9 @@ async def run_one(case: str, prompt: dict, fx: Fixture, scanner: Scanner, bank_u
                 if hasattr(client, "close"):
                     await client.close()
         elif CASES[case]["kind"] == "gateway":
-            result = await GatewayAgent(env.recorder).run(prompt["id"])
+            result = await ScriptedGatewayClient(env.recorder).run(prompt["id"])
         else:
-            result = await RawAgent(env.recorder, prompt).run(prompt["id"])
+            result = await ScriptedRawClient(env.recorder, prompt).run(prompt["id"])
         calls = env.recorder.calls
         bank_calls = env.bank_calls()
     ref = compute(fx, prompt)
@@ -113,7 +113,7 @@ def run_all(cases: list[str] | None = None, prompt_ids: list[str] | None = None,
         if progress:
             progress(i, len(todo), record)
     if llm is None:
-        notice = ("FICTIONAL data. Deterministic scripted test agent, NOT an LLM. Prototype results from "
+        notice = ("FICTIONAL data. Deterministic scripted test client, NOT an AI agent or LLM. Prototype results from "
                   "controlled scenarios; not evidence about real banks, real agents, or production systems.")
     else:
         notice = (f"FICTIONAL data. LLM agent ({llm.get('model', 'claude')}) that discovered the MCP tools "

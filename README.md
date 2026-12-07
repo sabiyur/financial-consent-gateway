@@ -17,7 +17,7 @@ Agents: A Platform Architecture for Consent and Controlled Disclosure*.
 | `gateway_mcp/` | **Financial Data Consent Gateway** MCP server | ✅ step 2 |
 | `raw_bank_mcp/` | Raw-data MCP baseline (deliberately unfiltered) | ✅ step 3 |
 | `prompts/` | 10-prompt test workload with consent scopes and expected outcomes | ✅ step 4 |
-| `harness/` | Scripted test agent, optional Claude agent, and comparison harness (4 cases) | ✅ step 4 |
+| `harness/` | Scripted test client (not an AI agent), optional LLM agent, and comparison harness (4 cases) | ✅ step 4 |
 | `results/` | Generated run output: traces, summary CSV, report | ✅ step 4 |
 
 ## Sandbox Bank (mock data provider)

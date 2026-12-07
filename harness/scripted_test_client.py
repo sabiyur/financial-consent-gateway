@@ -1,4 +1,4 @@
-"""The deterministic scripted test agent (NOT an LLM).
+"""The deterministic scripted functional-test client (NOT an AI agent, NOT an LLM).
 
 For each prompt the agent follows a fixed plan of MCP tool calls. The plan for
 the gateway is the same in both gateway cases; it branches only on what the
@@ -55,7 +55,7 @@ def needs_approval(r: dict) -> bool:
 # Gateway agent
 # --------------------------------------------------------------------------
 
-class GatewayAgent:
+class ScriptedGatewayClient:
     def __init__(self, rec: Recorder):
         self.rec = rec
         self.consent_id: str | None = None
@@ -299,7 +299,7 @@ LABEL_KEYS = {"checking-usd": ("CHECKING", "USD"), "savings-usd": ("SAVINGS", "U
               "credit-card-usd": ("CREDITCARD", "USD"), "checking-eur": ("CHECKING", "EUR")}
 
 
-class RawAgent:
+class ScriptedRawClient:
     def __init__(self, rec: Recorder, prompt: dict):
         self.rec = rec
         self.prompt = prompt

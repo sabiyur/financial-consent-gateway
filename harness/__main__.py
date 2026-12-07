@@ -51,7 +51,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--out", type=Path, help="output folder (default results/; with --agent llm, the parent of "
                          "the per-model folders, default results/llm/)")
     ap.add_argument("--agent", choices=["scripted", "llm"], default="scripted",
-                    help="scripted: deterministic test agent (default). llm: a language-model agent that discovers "
+                    help="scripted: deterministic functional-test client, not an AI agent (default). llm: a language-model agent that discovers "
                          "the MCP tools itself; needs `pip install anthropic` and an API key")
     ap.add_argument("--provider", choices=PROVIDERS, default="anthropic",
                     help="--agent llm: anthropic (ANTHROPIC_API_KEY, default) or openrouter (OPENROUTER_API_KEY)")

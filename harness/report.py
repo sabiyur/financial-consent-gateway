@@ -387,7 +387,7 @@ def is_llm(results: dict) -> bool:
 
 def agent_sentence(results: dict) -> str:
     if not is_llm(results):
-        return "Produced by `python -m harness` with a **deterministic scripted test agent, not an LLM**."
+        return "Produced by `python -m harness` with a **deterministic scripted test client, not an AI agent or LLM**."
     a = results["agent"]
     via = " via OpenRouter" if a.get("provider") == "openrouter" else ""
     return (f"Produced by `python -m harness --agent llm` with **{a['model']}**{via} (effort {a['effort']}) as the "
