@@ -59,6 +59,7 @@ def model_rows(results: dict) -> dict:
         per_case[c] = {
             "runs": len(rs),
             "correct": sum(1 for r in rs if r["correct"]),
+            "reviewed": sum(1 for r in rs if "manual_review" in r),
             "sensitive_items": sum(r["exposure"].get("sensitive_items", 0) for r in rs),
             "rows": sum(r["exposure"]["transaction_rows"] for r in rs),
             "approx_tokens": sum(r["exposure"]["approx_tokens"] for r in rs),
@@ -95,8 +96,10 @@ def summarize(llm_root: Path) -> tuple[str, list[dict]]:
         return "\n".join(lines + ["No model runs found.", ""]), rows
     hdr = ["Model"] + [CASE_SHORT.get(c, c) for c in cases]
     lines += ["## Correct answers", "", _md_table(hdr, [
-        [_name(m)] + [f"{m['cases'][c]['correct']} of {m['cases'][c]['runs']}" if c in m["cases"] else "-"
-                      for c in cases] for m in rows]), ""]
+        [_name(m)] + [_correct_cell(m["cases"][c]) if c in m["cases"] else "-" for c in cases] for m in rows]), ""]
+    if any(x["reviewed"] for m in rows for x in m["cases"].values()):
+        lines += ["\\* includes answers manually verified by a person (see the model's `report.md`, "
+                  "\"Manually verified answers\").", ""]
     lines += ["## Sensitive items that reached the agent", "",
               "Identifiers, full account and routing numbers, sensitive merchants, and sensitive categories, "
               "summed over prompts.", "",
@@ -110,6 +113,11 @@ def summarize(llm_root: Path) -> tuple[str, list[dict]]:
                   [_name(m), m["provider"], m["effort"] or "-", m["input_tokens"], m["output_tokens"],
                    "-" if m["cost"] is None else f"{m['cost']:.4f}", f"`{m['folder']}/`"] for m in rows]), ""]
     return "\n".join(lines), rows
+
+
+def _correct_cell(x: dict) -> str:
+    cell = f"{x['correct']} of {x['runs']}"
+    return cell + (f" ({x['reviewed']} manually verified)\\*" if x["reviewed"] else "")
 
 
 def print_summary(rows: list[dict]) -> None:
