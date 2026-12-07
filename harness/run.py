@@ -24,7 +24,7 @@ def load_workload(path: Path = WORKLOAD) -> dict:
 
 async def run_one(case: str, prompt: dict, fx: Fixture, scanner: Scanner, bank_url: str | None,
                   llm: dict | None = None) -> dict:
-    """``llm`` selects the Claude agent: {"client_factory", "model", "effort", "fallbacks"}. A new client is
+    """``llm`` selects the LLM agent: {"client_factory", "model", "effort", "fallbacks"}. A new client is
     made for each run because each run has its own event loop."""
     llm_log = None
     async with open_env(case, prompt, bank_url) as env:
@@ -116,7 +116,7 @@ def run_all(cases: list[str] | None = None, prompt_ids: list[str] | None = None,
         notice = ("FICTIONAL data. Deterministic scripted test client, NOT an AI agent or LLM. Prototype results from "
                   "controlled scenarios; not evidence about real banks, real agents, or production systems.")
     else:
-        notice = (f"FICTIONAL data. LLM agent ({llm.get('model', 'claude')}) that discovered the MCP tools "
+        notice = (f"FICTIONAL data. LLM agent ({llm.get('model', 'LLM')}) that discovered the MCP tools "
                   "itself. One run of a non-deterministic model: results can differ between runs. Prototype "
                   "results from controlled scenarios; not evidence about real banks or production systems.")
     out = {
