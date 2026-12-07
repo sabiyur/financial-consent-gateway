@@ -143,6 +143,25 @@ and token use per model and case) and the same table is printed.
 LLM runs are meant to be committed with the code (`git add results/llm`), so
 each model's results stay next to the scripted control in `results/scripted/`.
 
+**Manual review.** When a person checks an answer and disagrees with the
+automatic score (for example, the answer is right but uses a different
+category split than the reference), record it in
+`results/llm/<model>/manual_review.json`:
+
+```json
+{"reviews": [{"prompt_id": "P10", "case": "gateway_l1", "correct": true,
+              "reason": "why the answer is right", "reviewed_by": "name", "date": "2026-12-07"}]}
+```
+
+An optional `"outcome": "answered"` also overrides the outcome, for example
+where the agent called its own complete answer partial. Then run
+`python -m harness --apply-reviews`. It runs nothing and calls no API.
+It re-renders each model folder and `models.md`. A reviewed run keeps the
+automatic verdict under `auto_correct` and `auto_correctness_note`, its note
+starts with "manually verified", `report.md` lists it under "Manually verified
+answers", and `models.md` marks the count. Deleting an entry and re-applying
+restores the automatic verdict. `--resume` applies the file too.
+
 **OpenRouter.** `--provider openrouter` sends the same Anthropic-format
 requests to OpenRouter's Anthropic-compatible Messages endpoint. For a fair
 comparison, each run uses exactly the model named (no model fallback list) and

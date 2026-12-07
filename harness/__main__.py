@@ -8,6 +8,7 @@
     python -m harness --agent llm --resume # keep finished runs in that model's folder, run only the rest
     python -m harness --agent llm --model claude-opus-5-5 --model claude-haiku-5-5   # one folder per model
     python -m harness --agent llm --provider openrouter --models anthropic/claude-opus-5-5,openai/<model>
+    python -m harness --apply-reviews      # re-render results/llm/*/ after editing a manual_review.json (no API calls)
 
 Each model's run goes to results/llm/<model>/; afterwards every model run found
 there is compared in results/llm/models.md and printed.
@@ -23,7 +24,7 @@ from pathlib import Path
 
 from .models import migrate_legacy, print_summary, write_summary
 from .providers import DEFAULT_MODELS, PROVIDERS, client_factory, model_folder
-from .report import write
+from .report import REVIEW_FILE, write
 from .run import ROOT, run_all
 from .runtime import CASES
 
@@ -71,8 +72,13 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--prompt", action="append", help="run only this prompt id (repeatable)")
     ap.add_argument("--bank-url", help="Sandbox Bank base URL (default: in-process)")
     ap.add_argument("--check", action="store_true", help="fail if the committed results differ from a fresh run")
+    ap.add_argument("--apply-reviews", action="store_true",
+                    help="re-render every results/llm/<model>/ (or --out) from its runs.json and manual_review.json, "
+                         "then models.md; runs nothing and calls no API")
     args = ap.parse_args(argv)
     logging.disable(logging.INFO)  # quiet the in-process bank client
+    if args.apply_reviews:
+        return apply_reviews_cmd(args.out or ROOT / "results" / "llm")
 
     if args.agent != "llm":
         for flag in ("resume", "model", "models", "pin_provider"):
@@ -97,6 +103,20 @@ def main(argv: list[str] | None = None) -> int:
     print_summary(rows)
     print(f"wrote {llm_root}/models.md")
     return status
+
+
+def apply_reviews_cmd(llm_root: Path) -> int:
+    for path in sorted(llm_root.glob("*/runs.json")):
+        results = json.loads(path.read_text())
+        if not (path.parent / REVIEW_FILE).exists() and not any("manual_review" in r for r in results["runs"]):
+            continue  # nothing to apply or undo: leave the folder as the run wrote it
+        write(results, path.parent)
+        reviewed = [f"{r['prompt_id']}/{r['case']}" for r in results["runs"] if "manual_review" in r]
+        print(f"{path.parent.name}: {len(reviewed)} manually verified{': ' + ', '.join(reviewed) if reviewed else ''}")
+    rows = write_summary(llm_root)
+    print_summary(rows)
+    print(f"wrote {llm_root}/models.md")
+    return 0
 
 
 def run_scripted(args) -> int:
