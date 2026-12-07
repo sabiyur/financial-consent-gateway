@@ -82,7 +82,7 @@ def build_server(gateway: Gateway, stdio_token: str | None = None, http_base_url
 
     @mcp.tool()
     def describe_capabilities() -> dict[str, Any]:
-        """List this client's active consents (task, accounts by type and currency, data window, level,
+        """List this client's active consents (purposes, allowed operations, accounts by type and currency, data window, level,
         remaining releases), the operations and disclosure levels, and what can never be released.
         Reveals no financial figures."""
         try:
@@ -114,9 +114,10 @@ def build_server(gateway: Gateway, stdio_token: str | None = None, http_base_url
                        accounts: Accounts = None, categories: list[str] | None = None,
                        request_id: str | None = None, approval_id: str | None = None) -> dict[str, Any]:
         """Level 4. Spending totals grouped by broad category, month, or category_month. Groups with fewer
-        than 3 transactions are merged into other_small_groups. Medical, mental health, and legal spending
-        appear as other_services unless the consent releases them. Returns no transaction rows or
-        merchant names."""
+        than 3 transactions are merged into other_small_groups when the consent's ceiling is level 4 or 5.
+        Medical, mental health, and legal spending appear under their own category names when the
+        consent's ceiling is level 4 or more detailed, otherwise as other_services. Returns no transaction
+        rows or merchant names."""
         return run("group_spending", locals().copy())
 
     @mcp.tool()
@@ -132,9 +133,10 @@ def build_server(gateway: Gateway, stdio_token: str | None = None, http_base_url
     def find_recurring_charges(consent_id: str | None = None, months: Months = None, accounts: Accounts = None,
                                include_merchant: bool = False, include_sensitive: list[str] | None = None,
                                request_id: str | None = None, approval_id: str | None = None) -> dict[str, Any]:
-        """Recurring charges (biweekly or longer cadence) with category, cadence, typical and latest amount,
-        status (active or ended), and price changes. Level 4 by default with no merchant identity;
-        include_merchant=true is level 2 and still withholds possibly sensitive merchants unless approved."""
+        """Recurring charges (biweekly or longer cadence, seen at least twice) with category, cadence, typical
+        and latest amount, monthly_amount, next_expected_month, status (active or ended), and price changes.
+        Level 4 by default with no merchant identity; include_merchant=true is level 2, and shows possibly
+        sensitive merchants only when the consent's ceiling is level 2 or 1 (otherwise with approval)."""
         return run("find_recurring_charges", locals().copy())
 
     @mcp.tool()
@@ -149,8 +151,8 @@ def build_server(gateway: Gateway, stdio_token: str | None = None, http_base_url
                             fields: list[str] | None = None, request_id: str | None = None,
                             approval_id: str | None = None) -> dict[str, Any]:
         """Level 1. Full account and routing numbers of consented deposit accounts, for setting up a deposit or
-        payment. fields: 'account_number' and/or 'routing_number' (default both). Released only when the
-        consent names these fields explicitly; otherwise returns approval_required, and approval needs MFA.
+        payment. fields: 'account_number' and/or 'routing_number' (default both). Released when the consent's
+        ceiling is level 1; otherwise returns approval_required, and approval needs MFA.
         Never returns card numbers, identity fields, balances, or transactions."""
         return run("get_account_numbers", locals().copy())
 
@@ -162,7 +164,8 @@ def build_server(gateway: Gateway, stdio_token: str | None = None, http_base_url
                                    ) -> dict[str, Any]:
         """Transaction rows at the requested level. Level 3 (default): month, broad category, direction,
         amount, currency, account type, with no merchant or exact date. Level 2: adds ref, date, and merchant
-        with identifiers masked; possibly sensitive merchants withheld unless approved. Level 1: original
+        with identifiers masked; possibly sensitive merchants are shown only when the consent's ceiling is
+        level 2 or 1 (otherwise withheld unless approved). Level 1: original
         fields of 1 to 10 records selected by ref. Identity fields and full account numbers are never
         returned."""
         return run("get_permitted_transactions", locals().copy())

@@ -217,7 +217,7 @@ def shared_view(call: dict, body: dict, highlight: set[str] | None = None) -> di
             return {k: body[k] for k in ("status", "reason", "message") if k in body}
         if call["tool"] == "describe_capabilities":
             g = body.get("grants", [{}])[0] if body.get("grants") else {}
-            return {"consent": {k: g.get(k) for k in ("task", "accounts", "data_window", "restriction_level",
+            return {"consent": {k: g.get(k) for k in ("purposes", "accounts", "data_window", "restriction_level",
                                                       "data_categories")},
                     "never_released": body.get("non_overridable")}
         if call["tool"] in ("request_additional_consent", "get_approval_status"):

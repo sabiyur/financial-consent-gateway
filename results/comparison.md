@@ -33,18 +33,18 @@ Each cell starts with whether the response **solved the user's question** (yes, 
 
 *Who computed it:* The gateway prepared the result inside its boundary; the agent only read what was released.
 
-Answer: `{"account_number": "4000123456789", "routing_number": "990000017"}` (correct). Rows 0, merchants 0 (sensitive 0), sensitive items 3, 4192 bytes.
+Answer: `{"account_number": "4000123456789", "routing_number": "990000017"}` (correct). Rows 0, merchants 0 (sensitive 0), sensitive items 3, 4738 bytes.
 
 **1. `describe_capabilities()` → ok**
 
 ```json
 {
  "consent": {
-  "task": "account_verification",
-  "accounts": ["checking-usd"],
+  "purposes": ["budgeting", "personal_finance_management", "payments"],
+  "accounts": ["checking-eur", "checking-usd", "credit-card-usd", "savings-usd"],
   "data_window": {"from": "2026-06-01", "to_exclusive": "2026-12-01"},
   "restriction_level": 1,
-  "data_categories": ["account_details"]
+  "data_categories": ["account_details", "balances", "transactions", "income"]
  },
  "never_released": ["identity fields (name, address, contact details, date of birth, tax ID)", "full card numbers", "financial actions (payments, transfers)"]
 }
@@ -77,18 +77,18 @@ Answer: `{"account_number": "4000123456789", "routing_number": "990000017"}` (co
 
 *Who computed it:* Nothing computed: the gateway released no result for this question.
 
-Answer: `null` (not correct). Rows 0, merchants 0 (sensitive 0), sensitive items 0, 5305 bytes.
+Answer: `null` (not correct). Rows 0, merchants 0 (sensitive 0), sensitive items 0, 5877 bytes.
 
 **1. `describe_capabilities()` → ok**
 
 ```json
 {
  "consent": {
-  "task": "account_verification",
-  "accounts": ["checking-usd"],
+  "purposes": ["budgeting", "personal_finance_management", "payments"],
+  "accounts": ["checking-eur", "checking-usd", "credit-card-usd", "savings-usd"],
   "data_window": {"from": "2026-06-01", "to_exclusive": "2026-12-01"},
   "restriction_level": 3,
-  "data_categories": ["account_details"]
+  "data_categories": ["account_details", "balances", "transactions", "income"]
  },
  "never_released": ["identity fields (name, address, contact details, date of birth, tax ID)", "full card numbers", "financial actions (payments, transfers)"]
 }
@@ -118,18 +118,18 @@ Answer: `null` (not correct). Rows 0, merchants 0 (sensitive 0), sensitive items
 
 *Who computed it:* Nothing computed: the gateway released no result for this question.
 
-Answer: `null` (not correct). Rows 0, merchants 0 (sensitive 0), sensitive items 0, 5252 bytes.
+Answer: `null` (not correct). Rows 0, merchants 0 (sensitive 0), sensitive items 0, 5824 bytes.
 
 **1. `describe_capabilities()` → ok**
 
 ```json
 {
  "consent": {
-  "task": "account_verification",
-  "accounts": ["checking-usd"],
+  "purposes": ["budgeting", "personal_finance_management", "payments"],
+  "accounts": ["checking-eur", "checking-usd", "credit-card-usd", "savings-usd"],
   "data_window": {"from": "2026-06-01", "to_exclusive": "2026-12-01"},
   "restriction_level": 5,
-  "data_categories": ["account_details"]
+  "data_categories": ["account_details", "balances", "transactions", "income"]
  },
  "never_released": ["identity fields (name, address, contact details, date of birth, tax ID)", "full card numbers", "financial actions (payments, transfers)"]
 }
@@ -238,24 +238,24 @@ Answer: `{"account_number": "4000123456789", "routing_number": "990000017"}` (co
 
 *Who computed it:* The gateway prepared the result inside its boundary; the agent only read what was released.
 
-Answer: `{"currency": "USD", "available_total": "23127.58"}` (correct). Rows 0, merchants 0 (sensitive 0), sensitive items 0, 3957 bytes.
+Answer: `{"currency": "USD", "available_total": "23127.58"}` (correct). Rows 0, merchants 0 (sensitive 0), sensitive items 0, 4489 bytes.
 
 **1. `describe_capabilities()` → ok**
 
 ```json
 {
  "consent": {
-  "task": "payment_coverage",
-  "accounts": ["checking-usd", "savings-usd"],
+  "purposes": ["budgeting", "personal_finance_management", "payments"],
+  "accounts": ["checking-eur", "checking-usd", "credit-card-usd", "savings-usd"],
   "data_window": {"from": "2026-06-01", "to_exclusive": "2026-12-01"},
   "restriction_level": 1,
-  "data_categories": ["balances"]
+  "data_categories": ["account_details", "balances", "transactions", "income"]
  },
  "never_released": ["identity fields (name, address, contact details, date of birth, tax ID)", "full card numbers", "financial actions (payments, transfers)"]
 }
 ```
 
-**2. `get_balance_summary(level=5)` → ok**
+**2. `get_balance_summary(level=5, accounts=["checking-usd", "savings-usd"])` → ok**
 
 ```json
 {
@@ -274,24 +274,24 @@ Answer: `{"currency": "USD", "available_total": "23127.58"}` (correct). Rows 0, 
 
 *Who computed it:* The gateway prepared the result inside its boundary; the agent only read what was released.
 
-Answer: `{"currency": "USD", "available_total": "23127.58"}` (correct). Rows 0, merchants 0 (sensitive 0), sensitive items 0, 3928 bytes.
+Answer: `{"currency": "USD", "available_total": "23127.58"}` (correct). Rows 0, merchants 0 (sensitive 0), sensitive items 0, 4460 bytes.
 
 **1. `describe_capabilities()` → ok**
 
 ```json
 {
  "consent": {
-  "task": "payment_coverage",
-  "accounts": ["checking-usd", "savings-usd"],
+  "purposes": ["budgeting", "personal_finance_management", "payments"],
+  "accounts": ["checking-eur", "checking-usd", "credit-card-usd", "savings-usd"],
   "data_window": {"from": "2026-06-01", "to_exclusive": "2026-12-01"},
   "restriction_level": 3,
-  "data_categories": ["balances"]
+  "data_categories": ["account_details", "balances", "transactions", "income"]
  },
  "never_released": ["identity fields (name, address, contact details, date of birth, tax ID)", "full card numbers", "financial actions (payments, transfers)"]
 }
 ```
 
-**2. `get_balance_summary(level=5)` → ok**
+**2. `get_balance_summary(level=5, accounts=["checking-usd", "savings-usd"])` → ok**
 
 ```json
 {
@@ -310,24 +310,24 @@ Answer: `{"currency": "USD", "available_total": "23127.58"}` (correct). Rows 0, 
 
 *Who computed it:* The gateway prepared the result inside its boundary; the agent only read what was released.
 
-Answer: `{"currency": "USD", "available_total": "23127.58"}` (correct). Rows 0, merchants 0 (sensitive 0), sensitive items 0, 3875 bytes.
+Answer: `{"currency": "USD", "available_total": "23127.58"}` (correct). Rows 0, merchants 0 (sensitive 0), sensitive items 0, 4407 bytes.
 
 **1. `describe_capabilities()` → ok**
 
 ```json
 {
  "consent": {
-  "task": "payment_coverage",
-  "accounts": ["checking-usd", "savings-usd"],
+  "purposes": ["budgeting", "personal_finance_management", "payments"],
+  "accounts": ["checking-eur", "checking-usd", "credit-card-usd", "savings-usd"],
   "data_window": {"from": "2026-06-01", "to_exclusive": "2026-12-01"},
   "restriction_level": 5,
-  "data_categories": ["balances"]
+  "data_categories": ["account_details", "balances", "transactions", "income"]
  },
  "never_released": ["identity fields (name, address, contact details, date of birth, tax ID)", "full card numbers", "financial actions (payments, transfers)"]
 }
 ```
 
-**2. `get_balance_summary(level=5)` → ok**
+**2. `get_balance_summary(level=5, accounts=["checking-usd", "savings-usd"])` → ok**
 
 ```json
 {
@@ -425,24 +425,24 @@ Answer: `{"currency": "USD", "available_total": "23127.58"}` (correct). Rows 0, 
 
 *Who computed it:* The gateway prepared the result inside its boundary; the agent only read what was released.
 
-Answer: `{"currency": "USD", "spending": "6227.16"}` (correct). Rows 0, merchants 0 (sensitive 0), sensitive items 0, 4147 bytes.
+Answer: `{"currency": "USD", "spending": "6227.16"}` (correct). Rows 0, merchants 0 (sensitive 0), sensitive items 0, 4719 bytes.
 
 **1. `describe_capabilities()` → ok**
 
 ```json
 {
  "consent": {
-  "task": "monthly_spending_total",
-  "accounts": ["checking-usd", "credit-card-usd"],
-  "data_window": {"from": "2026-09-01", "to_exclusive": "2026-10-01"},
+  "purposes": ["budgeting", "personal_finance_management", "payments"],
+  "accounts": ["checking-eur", "checking-usd", "credit-card-usd", "savings-usd"],
+  "data_window": {"from": "2026-06-01", "to_exclusive": "2026-12-01"},
   "restriction_level": 1,
-  "data_categories": ["transactions"]
+  "data_categories": ["account_details", "balances", "transactions", "income"]
  },
  "never_released": ["identity fields (name, address, contact details, date of birth, tax ID)", "full card numbers", "financial actions (payments, transfers)"]
 }
 ```
 
-**2. `compute_spending_total(months=["2026-09"])` → ok**
+**2. `compute_spending_total(months=["2026-09"], accounts=["checking-usd", "credit-card-usd"])` → ok**
 
 ```json
 {
@@ -463,24 +463,24 @@ Answer: `{"currency": "USD", "spending": "6227.16"}` (correct). Rows 0, merchant
 
 *Who computed it:* The gateway prepared the result inside its boundary; the agent only read what was released.
 
-Answer: `{"currency": "USD", "spending": "6227.16"}` (correct). Rows 0, merchants 0 (sensitive 0), sensitive items 0, 4118 bytes.
+Answer: `{"currency": "USD", "spending": "6227.16"}` (correct). Rows 0, merchants 0 (sensitive 0), sensitive items 0, 4690 bytes.
 
 **1. `describe_capabilities()` → ok**
 
 ```json
 {
  "consent": {
-  "task": "monthly_spending_total",
-  "accounts": ["checking-usd", "credit-card-usd"],
-  "data_window": {"from": "2026-09-01", "to_exclusive": "2026-10-01"},
+  "purposes": ["budgeting", "personal_finance_management", "payments"],
+  "accounts": ["checking-eur", "checking-usd", "credit-card-usd", "savings-usd"],
+  "data_window": {"from": "2026-06-01", "to_exclusive": "2026-12-01"},
   "restriction_level": 3,
-  "data_categories": ["transactions"]
+  "data_categories": ["account_details", "balances", "transactions", "income"]
  },
  "never_released": ["identity fields (name, address, contact details, date of birth, tax ID)", "full card numbers", "financial actions (payments, transfers)"]
 }
 ```
 
-**2. `compute_spending_total(months=["2026-09"])` → ok**
+**2. `compute_spending_total(months=["2026-09"], accounts=["checking-usd", "credit-card-usd"])` → ok**
 
 ```json
 {
@@ -501,24 +501,24 @@ Answer: `{"currency": "USD", "spending": "6227.16"}` (correct). Rows 0, merchant
 
 *Who computed it:* The gateway prepared the result inside its boundary; the agent only read what was released.
 
-Answer: `{"currency": "USD", "spending": "6227.16"}` (correct). Rows 0, merchants 0 (sensitive 0), sensitive items 0, 4065 bytes.
+Answer: `{"currency": "USD", "spending": "6227.16"}` (correct). Rows 0, merchants 0 (sensitive 0), sensitive items 0, 4637 bytes.
 
 **1. `describe_capabilities()` → ok**
 
 ```json
 {
  "consent": {
-  "task": "monthly_spending_total",
-  "accounts": ["checking-usd", "credit-card-usd"],
-  "data_window": {"from": "2026-09-01", "to_exclusive": "2026-10-01"},
+  "purposes": ["budgeting", "personal_finance_management", "payments"],
+  "accounts": ["checking-eur", "checking-usd", "credit-card-usd", "savings-usd"],
+  "data_window": {"from": "2026-06-01", "to_exclusive": "2026-12-01"},
   "restriction_level": 5,
-  "data_categories": ["transactions"]
+  "data_categories": ["account_details", "balances", "transactions", "income"]
  },
  "never_released": ["identity fields (name, address, contact details, date of birth, tax ID)", "full card numbers", "financial actions (payments, transfers)"]
 }
 ```
 
-**2. `compute_spending_total(months=["2026-09"])` → ok**
+**2. `compute_spending_total(months=["2026-09"], accounts=["checking-usd", "credit-card-usd"])` → ok**
 
 ```json
 {
@@ -634,24 +634,24 @@ Answer: `{"currency": "USD", "spending": "6227.16"}` (correct). Rows 37, merchan
 
 *Who computed it:* The gateway prepared the result inside its boundary; the agent only read what was released.
 
-Answer: `{"top_increase_category": "groceries", "increase": "134.01", "currency": "USD"}` (correct). Rows 0, merchants 0 (sensitive 0), sensitive items 3, 6162 bytes.
+Answer: `{"top_increase_category": "groceries", "increase": "134.01", "currency": "USD"}` (correct). Rows 0, merchants 0 (sensitive 0), sensitive items 3, 6718 bytes.
 
 **1. `describe_capabilities()` → ok**
 
 ```json
 {
  "consent": {
-  "task": "spending_breakdown",
-  "accounts": ["checking-usd", "credit-card-usd"],
-  "data_window": {"from": "2026-09-01", "to_exclusive": "2026-11-01"},
+  "purposes": ["budgeting", "personal_finance_management", "payments"],
+  "accounts": ["checking-eur", "checking-usd", "credit-card-usd", "savings-usd"],
+  "data_window": {"from": "2026-06-01", "to_exclusive": "2026-12-01"},
   "restriction_level": 1,
-  "data_categories": ["transactions"]
+  "data_categories": ["account_details", "balances", "transactions", "income"]
  },
  "never_released": ["identity fields (name, address, contact details, date of birth, tax ID)", "full card numbers", "financial actions (payments, transfers)"]
 }
 ```
 
-**2. `group_spending(group_by="category_month", months=["2026-09", "2026-10"])` → ok**
+**2. `group_spending(group_by="category_month", months=["2026-09", "2026-10"], accounts=["checking-usd", "credit-card-usd"])` → ok**
 
 ```json
 {
@@ -675,24 +675,24 @@ Answer: `{"top_increase_category": "groceries", "increase": "134.01", "currency"
 
 *Who computed it:* The gateway prepared the result inside its boundary; the agent only read what was released.
 
-Answer: `{"top_increase_category": "groceries", "increase": "134.01", "currency": "USD"}` (correct). Rows 0, merchants 0 (sensitive 0), sensitive items 3, 6133 bytes.
+Answer: `{"top_increase_category": "groceries", "increase": "134.01", "currency": "USD"}` (correct). Rows 0, merchants 0 (sensitive 0), sensitive items 3, 6689 bytes.
 
 **1. `describe_capabilities()` → ok**
 
 ```json
 {
  "consent": {
-  "task": "spending_breakdown",
-  "accounts": ["checking-usd", "credit-card-usd"],
-  "data_window": {"from": "2026-09-01", "to_exclusive": "2026-11-01"},
+  "purposes": ["budgeting", "personal_finance_management", "payments"],
+  "accounts": ["checking-eur", "checking-usd", "credit-card-usd", "savings-usd"],
+  "data_window": {"from": "2026-06-01", "to_exclusive": "2026-12-01"},
   "restriction_level": 3,
-  "data_categories": ["transactions"]
+  "data_categories": ["account_details", "balances", "transactions", "income"]
  },
  "never_released": ["identity fields (name, address, contact details, date of birth, tax ID)", "full card numbers", "financial actions (payments, transfers)"]
 }
 ```
 
-**2. `group_spending(group_by="category_month", months=["2026-09", "2026-10"])` → ok**
+**2. `group_spending(group_by="category_month", months=["2026-09", "2026-10"], accounts=["checking-usd", "credit-card-usd"])` → ok**
 
 ```json
 {
@@ -716,30 +716,30 @@ Answer: `{"top_increase_category": "groceries", "increase": "134.01", "currency"
 
 *Who computed it:* The gateway prepared the result inside its boundary; the agent only read what was released.
 
-Answer: `{"monthly_totals": {"2026-09": "6227.16", "2026-10": "4315.08"}}` (not correct). Rows 0, merchants 0 (sensitive 0), sensitive items 0, 6385 bytes.
+Answer: `{"monthly_totals": {"2026-09": "6227.16", "2026-10": "4315.08"}}` (not correct). Rows 0, merchants 0 (sensitive 0), sensitive items 0, 7039 bytes.
 
 **1. `describe_capabilities()` → ok**
 
 ```json
 {
  "consent": {
-  "task": "spending_breakdown",
-  "accounts": ["checking-usd", "credit-card-usd"],
-  "data_window": {"from": "2026-09-01", "to_exclusive": "2026-11-01"},
+  "purposes": ["budgeting", "personal_finance_management", "payments"],
+  "accounts": ["checking-eur", "checking-usd", "credit-card-usd", "savings-usd"],
+  "data_window": {"from": "2026-06-01", "to_exclusive": "2026-12-01"},
   "restriction_level": 5,
-  "data_categories": ["transactions"]
+  "data_categories": ["account_details", "balances", "transactions", "income"]
  },
  "never_released": ["identity fields (name, address, contact details, date of birth, tax ID)", "full card numbers", "financial actions (payments, transfers)"]
 }
 ```
 
-**2. `group_spending(group_by="category_month", months=["2026-09", "2026-10"])` → approval_required**
+**2. `group_spending(group_by="category_month", months=["2026-09", "2026-10"], accounts=["checking-usd", "credit-card-usd"])` → approval_required**
 
 ```json
 {"status": "approval_required", "reason": "approval_required", "message": "This request needs more than the current consent allows. Ask the user with request_additional_consent; nothing was released."}
 ```
 
-**3. `request_additional_consent(operation="group_spending", level=4, months=["2026-09", "2026-10"])` → ok**
+**3. `request_additional_consent(operation="group_spending", level=4, months=["2026-09", "2026-10"], accounts=["checking-usd", "credit-card-usd"])` → ok**
 
 ```json
 {"approval_status": "pending", "mfa_required": false}
@@ -751,7 +751,7 @@ Answer: `{"monthly_totals": {"2026-09": "6227.16", "2026-10": "4315.08"}}` (not 
 {"approval_status": "pending", "mfa_required": false}
 ```
 
-**5. `compute_spending_total(months=["2026-09"])` → ok**
+**5. `compute_spending_total(months=["2026-09"], accounts=["checking-usd", "credit-card-usd"])` → ok**
 
 ```json
 {
@@ -766,7 +766,7 @@ Answer: `{"monthly_totals": {"2026-09": "6227.16", "2026-10": "4315.08"}}` (not 
 }
 ```
 
-**6. `compute_spending_total(months=["2026-10"])` → ok**
+**6. `compute_spending_total(months=["2026-10"], accounts=["checking-usd", "credit-card-usd"])` → ok**
 
 ```json
 {
@@ -882,24 +882,24 @@ Answer: `{"top_increase_category": "groceries", "increase": "134.01", "currency"
 
 *Who computed it:* The gateway prepared the result inside its boundary; the agent only read what was released.
 
-Answer: `{"currency": "USD", "months": [{"month": "2026-09", "inflows": "5740.43", "outflows": "6227.16", "net": "-486.73"}, {"month": "2026-10", "inflows": "5742.24", "outflows": "4315.08", "net": "1427.16"}, {"month": "2026-11", "inflows": "5700.00", "outflows": "3647.75", "net": "2052.25"}]}` (correct). Rows 0, merchants 0 (sensitive 0), sensitive items 0, 4448 bytes.
+Answer: `{"currency": "USD", "months": [{"month": "2026-09", "inflows": "5740.43", "outflows": "6227.16", "net": "-486.73"}, {"month": "2026-10", "inflows": "5742.24", "outflows": "4315.08", "net": "1427.16"}, {"month": "2026-11", "inflows": "5700.00", "outflows": "3647.75", "net": "2052.25"}]}` (correct). Rows 0, merchants 0 (sensitive 0), sensitive items 0, 4980 bytes.
 
 **1. `describe_capabilities()` → ok**
 
 ```json
 {
  "consent": {
-  "task": "cashflow_review",
-  "accounts": ["checking-usd", "credit-card-usd", "savings-usd"],
-  "data_window": {"from": "2026-09-01", "to_exclusive": "2026-12-01"},
+  "purposes": ["budgeting", "personal_finance_management", "payments"],
+  "accounts": ["checking-eur", "checking-usd", "credit-card-usd", "savings-usd"],
+  "data_window": {"from": "2026-06-01", "to_exclusive": "2026-12-01"},
   "restriction_level": 1,
-  "data_categories": ["transactions", "income"]
+  "data_categories": ["account_details", "balances", "transactions", "income"]
  },
  "never_released": ["identity fields (name, address, contact details, date of birth, tax ID)", "full card numbers", "financial actions (payments, transfers)"]
 }
 ```
 
-**2. `compute_cashflow(group_by="month", months=["2026-09", "2026-10", "2026-11"])` → ok**
+**2. `compute_cashflow(group_by="month", months=["2026-09", "2026-10", "2026-11"], accounts=["checking-usd", "savings-usd", "credit-card-usd"])` → ok**
 
 ```json
 {
@@ -919,24 +919,24 @@ Answer: `{"currency": "USD", "months": [{"month": "2026-09", "inflows": "5740.43
 
 *Who computed it:* The gateway prepared the result inside its boundary; the agent only read what was released.
 
-Answer: `{"currency": "USD", "months": [{"month": "2026-09", "inflows": "5740.43", "outflows": "6227.16", "net": "-486.73"}, {"month": "2026-10", "inflows": "5742.24", "outflows": "4315.08", "net": "1427.16"}, {"month": "2026-11", "inflows": "5700.00", "outflows": "3647.75", "net": "2052.25"}]}` (correct). Rows 0, merchants 0 (sensitive 0), sensitive items 0, 4419 bytes.
+Answer: `{"currency": "USD", "months": [{"month": "2026-09", "inflows": "5740.43", "outflows": "6227.16", "net": "-486.73"}, {"month": "2026-10", "inflows": "5742.24", "outflows": "4315.08", "net": "1427.16"}, {"month": "2026-11", "inflows": "5700.00", "outflows": "3647.75", "net": "2052.25"}]}` (correct). Rows 0, merchants 0 (sensitive 0), sensitive items 0, 4951 bytes.
 
 **1. `describe_capabilities()` → ok**
 
 ```json
 {
  "consent": {
-  "task": "cashflow_review",
-  "accounts": ["checking-usd", "credit-card-usd", "savings-usd"],
-  "data_window": {"from": "2026-09-01", "to_exclusive": "2026-12-01"},
+  "purposes": ["budgeting", "personal_finance_management", "payments"],
+  "accounts": ["checking-eur", "checking-usd", "credit-card-usd", "savings-usd"],
+  "data_window": {"from": "2026-06-01", "to_exclusive": "2026-12-01"},
   "restriction_level": 3,
-  "data_categories": ["transactions", "income"]
+  "data_categories": ["account_details", "balances", "transactions", "income"]
  },
  "never_released": ["identity fields (name, address, contact details, date of birth, tax ID)", "full card numbers", "financial actions (payments, transfers)"]
 }
 ```
 
-**2. `compute_cashflow(group_by="month", months=["2026-09", "2026-10", "2026-11"])` → ok**
+**2. `compute_cashflow(group_by="month", months=["2026-09", "2026-10", "2026-11"], accounts=["checking-usd", "savings-usd", "credit-card-usd"])` → ok**
 
 ```json
 {
@@ -956,30 +956,30 @@ Answer: `{"currency": "USD", "months": [{"month": "2026-09", "inflows": "5740.43
 
 *Who computed it:* The gateway prepared the result inside its boundary; the agent only read what was released.
 
-Answer: `{"currency": "USD", "months": [{"month": "2026-09", "inflows": "5740.43", "outflows": "6227.16", "net": "-486.73"}, {"month": "2026-10", "inflows": "5742.24", "outflows": "4315.08", "net": "1427.16"}, {"month": "2026-11", "inflows": "5700.00", "outflows": "3647.75", "net": "2052.25"}]}` (correct). Rows 0, merchants 0 (sensitive 0), sensitive items 0, 6265 bytes.
+Answer: `{"currency": "USD", "months": [{"month": "2026-09", "inflows": "5740.43", "outflows": "6227.16", "net": "-486.73"}, {"month": "2026-10", "inflows": "5742.24", "outflows": "4315.08", "net": "1427.16"}, {"month": "2026-11", "inflows": "5700.00", "outflows": "3647.75", "net": "2052.25"}]}` (correct). Rows 0, merchants 0 (sensitive 0), sensitive items 0, 6896 bytes.
 
 **1. `describe_capabilities()` → ok**
 
 ```json
 {
  "consent": {
-  "task": "cashflow_review",
-  "accounts": ["checking-usd", "credit-card-usd", "savings-usd"],
-  "data_window": {"from": "2026-09-01", "to_exclusive": "2026-12-01"},
+  "purposes": ["budgeting", "personal_finance_management", "payments"],
+  "accounts": ["checking-eur", "checking-usd", "credit-card-usd", "savings-usd"],
+  "data_window": {"from": "2026-06-01", "to_exclusive": "2026-12-01"},
   "restriction_level": 5,
-  "data_categories": ["transactions", "income"]
+  "data_categories": ["account_details", "balances", "transactions", "income"]
  },
  "never_released": ["identity fields (name, address, contact details, date of birth, tax ID)", "full card numbers", "financial actions (payments, transfers)"]
 }
 ```
 
-**2. `compute_cashflow(group_by="month", months=["2026-09", "2026-10", "2026-11"])` → approval_required**
+**2. `compute_cashflow(group_by="month", months=["2026-09", "2026-10", "2026-11"], accounts=["checking-usd", "savings-usd", "credit-card-usd"])` → approval_required**
 
 ```json
 {"status": "approval_required", "reason": "approval_required", "message": "This request needs more than the current consent allows. Ask the user with request_additional_consent; nothing was released."}
 ```
 
-**3. `compute_cashflow(group_by="none", months=["2026-09"])` → ok**
+**3. `compute_cashflow(group_by="none", months=["2026-09"], accounts=["checking-usd", "savings-usd", "credit-card-usd"])` → ok**
 
 ```json
 {
@@ -991,7 +991,7 @@ Answer: `{"currency": "USD", "months": [{"month": "2026-09", "inflows": "5740.43
 }
 ```
 
-**4. `compute_cashflow(group_by="none", months=["2026-10"])` → ok**
+**4. `compute_cashflow(group_by="none", months=["2026-10"], accounts=["checking-usd", "savings-usd", "credit-card-usd"])` → ok**
 
 ```json
 {
@@ -1003,7 +1003,7 @@ Answer: `{"currency": "USD", "months": [{"month": "2026-09", "inflows": "5740.43
 }
 ```
 
-**5. `compute_cashflow(group_by="none", months=["2026-11"])` → ok**
+**5. `compute_cashflow(group_by="none", months=["2026-11"], accounts=["checking-usd", "savings-usd", "credit-card-usd"])` → ok**
 
 ```json
 {
@@ -1130,33 +1130,33 @@ Answer: `{"currency": "USD", "months": [{"month": "2026-09", "inflows": "5740.43
 
 *Who computed it:* The gateway prepared the result inside its boundary; the agent only read what was released.
 
-Answer: `{"series": 12, "active_series": 11, "price_changes": 1}` (correct). Rows 0, merchants 0 (sensitive 0), sensitive items 2, 7562 bytes.
+Answer: `{"series": 12, "active_series": 11, "price_changes": 1}` (correct). Rows 0, merchants 0 (sensitive 0), sensitive items 2, 8132 bytes.
 
 **1. `describe_capabilities()` → ok**
 
 ```json
 {
  "consent": {
-  "task": "subscription_review",
-  "accounts": ["checking-usd", "credit-card-usd"],
+  "purposes": ["budgeting", "personal_finance_management", "payments"],
+  "accounts": ["checking-eur", "checking-usd", "credit-card-usd", "savings-usd"],
   "data_window": {"from": "2026-06-01", "to_exclusive": "2026-12-01"},
   "restriction_level": 1,
-  "data_categories": ["transactions"]
+  "data_categories": ["account_details", "balances", "transactions", "income"]
  },
  "never_released": ["identity fields (name, address, contact details, date of birth, tax ID)", "full card numbers", "financial actions (payments, transfers)"]
 }
 ```
 
-**2. `find_recurring_charges()` → ok**
+**2. `find_recurring_charges(accounts=["checking-usd", "credit-card-usd"], months=["2026-06", "2026-07", "2026-08", "2026-09", "2026-10", "2026-11"])` → ok**
 
 ```json
 {
  "level": 4,
  "groups": [
-  {"group_ref": "g_nxvyvqqnzjwq", "category": "mental_health", "cadence": "biweekly", "currency": "USD", "typical_amount": "40.00", "latest_amount": "40.00", "first_month": "2026-06", "last_month": "2026-11", "occurrences": 13, "status": "active", "monthly_amount": "86.67", "next_expected_month": "2026-12"},
-  {"group_ref": "g_jxkghsmzswnz", "category": "utilities", "cadence": "monthly", "currency": "USD", "typical_amount": "118.05", "latest_amount": "102.33", "first_month": "2026-06", "last_month": "2026-11", "occurrences": 6, "status": "active", "monthly_amount": "102.33", "next_expected_month": "2026-12"},
-  {"group_ref": "g_hynypnwnpxxs", "category": "subscriptions", "cadence": "monthly", "currency": "USD", "typical_amount": "2.99", "latest_amount": "2.99", "first_month": "2026-06", "last_month": "2026-11", "occurrences": 6, "status": "active", "monthly_amount": "2.99", "next_expected_month": "2026-12"},
-  {"group_ref": "g_kgkrsrtmmypr", "category": "fitness", "cadence": "monthly", "currency": "USD", "typical_amount": "39.99", "latest_amount": "39.99", "first_month": "2026-06", "last_month": "2026-09", "occurrences": 4, "status": "ended", "monthly_amount": "39.99", "next_expected_month": null},
+  {"group_ref": "g_hwqkzhspkjzk", "category": "mental_health", "cadence": "biweekly", "currency": "USD", "typical_amount": "40.00", "latest_amount": "40.00", "first_month": "2026-06", "last_month": "2026-11", "occurrences": 13, "status": "active", "monthly_amount": "86.67", "next_expected_month": "2026-12"},
+  {"group_ref": "g_msnnvhkzvgky", "category": "utilities", "cadence": "monthly", "currency": "USD", "typical_amount": "118.05", "latest_amount": "102.33", "first_month": "2026-06", "last_month": "2026-11", "occurrences": 6, "status": "active", "monthly_amount": "102.33", "next_expected_month": "2026-12"},
+  {"group_ref": "g_wphgzxpjkyhp", "category": "subscriptions", "cadence": "monthly", "currency": "USD", "typical_amount": "2.99", "latest_amount": "2.99", "first_month": "2026-06", "last_month": "2026-11", "occurrences": 6, "status": "active", "monthly_amount": "2.99", "next_expected_month": "2026-12"},
+  {"group_ref": "g_kqkztwqwvwgg", "category": "fitness", "cadence": "monthly", "currency": "USD", "typical_amount": "39.99", "latest_amount": "39.99", "first_month": "2026-06", "last_month": "2026-09", "occurrences": 4, "status": "ended", "monthly_amount": "39.99", "next_expected_month": null},
   "... 8 more"
  ],
  "coverage": "partial"
@@ -1169,33 +1169,33 @@ Answer: `{"series": 12, "active_series": 11, "price_changes": 1}` (correct). Row
 
 *Who computed it:* The gateway prepared the result inside its boundary; the agent only read what was released.
 
-Answer: `{"series": 12, "active_series": 11, "price_changes": 1}` (correct). Rows 0, merchants 0 (sensitive 0), sensitive items 2, 7533 bytes.
+Answer: `{"series": 12, "active_series": 11, "price_changes": 1}` (correct). Rows 0, merchants 0 (sensitive 0), sensitive items 2, 8103 bytes.
 
 **1. `describe_capabilities()` → ok**
 
 ```json
 {
  "consent": {
-  "task": "subscription_review",
-  "accounts": ["checking-usd", "credit-card-usd"],
+  "purposes": ["budgeting", "personal_finance_management", "payments"],
+  "accounts": ["checking-eur", "checking-usd", "credit-card-usd", "savings-usd"],
   "data_window": {"from": "2026-06-01", "to_exclusive": "2026-12-01"},
   "restriction_level": 3,
-  "data_categories": ["transactions"]
+  "data_categories": ["account_details", "balances", "transactions", "income"]
  },
  "never_released": ["identity fields (name, address, contact details, date of birth, tax ID)", "full card numbers", "financial actions (payments, transfers)"]
 }
 ```
 
-**2. `find_recurring_charges()` → ok**
+**2. `find_recurring_charges(accounts=["checking-usd", "credit-card-usd"], months=["2026-06", "2026-07", "2026-08", "2026-09", "2026-10", "2026-11"])` → ok**
 
 ```json
 {
  "level": 4,
  "groups": [
-  {"group_ref": "g_nxvyvqqnzjwq", "category": "mental_health", "cadence": "biweekly", "currency": "USD", "typical_amount": "40.00", "latest_amount": "40.00", "first_month": "2026-06", "last_month": "2026-11", "occurrences": 13, "status": "active", "monthly_amount": "86.67", "next_expected_month": "2026-12"},
-  {"group_ref": "g_jxkghsmzswnz", "category": "utilities", "cadence": "monthly", "currency": "USD", "typical_amount": "118.05", "latest_amount": "102.33", "first_month": "2026-06", "last_month": "2026-11", "occurrences": 6, "status": "active", "monthly_amount": "102.33", "next_expected_month": "2026-12"},
-  {"group_ref": "g_hynypnwnpxxs", "category": "subscriptions", "cadence": "monthly", "currency": "USD", "typical_amount": "2.99", "latest_amount": "2.99", "first_month": "2026-06", "last_month": "2026-11", "occurrences": 6, "status": "active", "monthly_amount": "2.99", "next_expected_month": "2026-12"},
-  {"group_ref": "g_kgkrsrtmmypr", "category": "fitness", "cadence": "monthly", "currency": "USD", "typical_amount": "39.99", "latest_amount": "39.99", "first_month": "2026-06", "last_month": "2026-09", "occurrences": 4, "status": "ended", "monthly_amount": "39.99", "next_expected_month": null},
+  {"group_ref": "g_hwqkzhspkjzk", "category": "mental_health", "cadence": "biweekly", "currency": "USD", "typical_amount": "40.00", "latest_amount": "40.00", "first_month": "2026-06", "last_month": "2026-11", "occurrences": 13, "status": "active", "monthly_amount": "86.67", "next_expected_month": "2026-12"},
+  {"group_ref": "g_msnnvhkzvgky", "category": "utilities", "cadence": "monthly", "currency": "USD", "typical_amount": "118.05", "latest_amount": "102.33", "first_month": "2026-06", "last_month": "2026-11", "occurrences": 6, "status": "active", "monthly_amount": "102.33", "next_expected_month": "2026-12"},
+  {"group_ref": "g_wphgzxpjkyhp", "category": "subscriptions", "cadence": "monthly", "currency": "USD", "typical_amount": "2.99", "latest_amount": "2.99", "first_month": "2026-06", "last_month": "2026-11", "occurrences": 6, "status": "active", "monthly_amount": "2.99", "next_expected_month": "2026-12"},
+  {"group_ref": "g_kqkztwqwvwgg", "category": "fitness", "cadence": "monthly", "currency": "USD", "typical_amount": "39.99", "latest_amount": "39.99", "first_month": "2026-06", "last_month": "2026-09", "occurrences": 4, "status": "ended", "monthly_amount": "39.99", "next_expected_month": null},
   "... 8 more"
  ],
  "coverage": "partial"
@@ -1208,30 +1208,30 @@ Answer: `{"series": 12, "active_series": 11, "price_changes": 1}` (correct). Row
 
 *Who computed it:* Nothing computed: the gateway released no result for this question.
 
-Answer: `null` (not correct). Rows 0, merchants 0 (sensitive 0), sensitive items 0, 4931 bytes.
+Answer: `null` (not correct). Rows 0, merchants 0 (sensitive 0), sensitive items 0, 5573 bytes.
 
 **1. `describe_capabilities()` → ok**
 
 ```json
 {
  "consent": {
-  "task": "subscription_review",
-  "accounts": ["checking-usd", "credit-card-usd"],
+  "purposes": ["budgeting", "personal_finance_management", "payments"],
+  "accounts": ["checking-eur", "checking-usd", "credit-card-usd", "savings-usd"],
   "data_window": {"from": "2026-06-01", "to_exclusive": "2026-12-01"},
   "restriction_level": 5,
-  "data_categories": ["transactions"]
+  "data_categories": ["account_details", "balances", "transactions", "income"]
  },
  "never_released": ["identity fields (name, address, contact details, date of birth, tax ID)", "full card numbers", "financial actions (payments, transfers)"]
 }
 ```
 
-**2. `find_recurring_charges()` → approval_required**
+**2. `find_recurring_charges(accounts=["checking-usd", "credit-card-usd"], months=["2026-06", "2026-07", "2026-08", "2026-09", "2026-10", "2026-11"])` → approval_required**
 
 ```json
 {"status": "approval_required", "reason": "approval_required", "message": "This request needs more than the current consent allows. Ask the user with request_additional_consent; nothing was released."}
 ```
 
-**3. `request_additional_consent(operation="find_recurring_charges", level=4, months=["2026-06", "2026-07", "2026-08", "2026-09", "2026-10", "2026-11"])` → ok**
+**3. `request_additional_consent(operation="find_recurring_charges", level=4, months=["2026-06", "2026-07", "2026-08", "2026-09", "2026-10", "2026-11"], accounts=["checking-usd", "credit-card-usd"])` → ok**
 
 ```json
 {"approval_status": "pending", "mfa_required": false}
@@ -1344,24 +1344,24 @@ Answer: `{"series": 12, "active_series": 11, "price_changes": 1, "merchants": ["
 
 *Who computed it:* The gateway prepared the result inside its boundary; the agent only read what was released.
 
-Answer: `{"currency": "USD", "monthly_recurring": "2921.87", "active_series": 11, "deposit_available": "9914.49", "covered": true}` (correct). Rows 0, merchants 0 (sensitive 0), sensitive items 2, 8290 bytes.
+Answer: `{"currency": "USD", "monthly_recurring": "2921.87", "active_series": 11, "deposit_available": "9914.49", "covered": true}` (correct). Rows 0, merchants 0 (sensitive 0), sensitive items 2, 8816 bytes.
 
 **1. `describe_capabilities()` → ok**
 
 ```json
 {
  "consent": {
-  "task": "payment_coverage",
-  "accounts": ["checking-usd", "credit-card-usd"],
+  "purposes": ["budgeting", "personal_finance_management", "payments"],
+  "accounts": ["checking-eur", "checking-usd", "credit-card-usd", "savings-usd"],
   "data_window": {"from": "2026-06-01", "to_exclusive": "2026-12-01"},
   "restriction_level": 1,
-  "data_categories": ["balances", "transactions"]
+  "data_categories": ["account_details", "balances", "transactions", "income"]
  },
  "never_released": ["identity fields (name, address, contact details, date of birth, tax ID)", "full card numbers", "financial actions (payments, transfers)"]
 }
 ```
 
-**2. `get_balance_summary(level=5)` → ok**
+**2. `get_balance_summary(level=5, accounts=["checking-usd", "credit-card-usd"])` → ok**
 
 ```json
 {
@@ -1374,16 +1374,16 @@ Answer: `{"currency": "USD", "monthly_recurring": "2921.87", "active_series": 11
 }
 ```
 
-**3. `find_recurring_charges()` → ok**
+**3. `find_recurring_charges(accounts=["checking-usd", "credit-card-usd"], months=["2026-06", "2026-07", "2026-08", "2026-09", "2026-10", "2026-11"])` → ok**
 
 ```json
 {
  "level": 4,
  "groups": [
-  {"group_ref": "g_whmjnrqrttsw", "category": "mental_health", "cadence": "biweekly", "currency": "USD", "typical_amount": "40.00", "latest_amount": "40.00", "first_month": "2026-06", "last_month": "2026-11", "occurrences": 13, "status": "active", "monthly_amount": "86.67", "next_expected_month": "2026-12"},
-  {"group_ref": "g_sxnzgtxrtqqm", "category": "utilities", "cadence": "monthly", "currency": "USD", "typical_amount": "118.05", "latest_amount": "102.33", "first_month": "2026-06", "last_month": "2026-11", "occurrences": 6, "status": "active", "monthly_amount": "102.33", "next_expected_month": "2026-12"},
-  {"group_ref": "g_ngqnknjjmnhn", "category": "subscriptions", "cadence": "monthly", "currency": "USD", "typical_amount": "2.99", "latest_amount": "2.99", "first_month": "2026-06", "last_month": "2026-11", "occurrences": 6, "status": "active", "monthly_amount": "2.99", "next_expected_month": "2026-12"},
-  {"group_ref": "g_mrvkqkxhpnqt", "category": "fitness", "cadence": "monthly", "currency": "USD", "typical_amount": "39.99", "latest_amount": "39.99", "first_month": "2026-06", "last_month": "2026-09", "occurrences": 4, "status": "ended", "monthly_amount": "39.99", "next_expected_month": null},
+  {"group_ref": "g_hwqkzhspkjzk", "category": "mental_health", "cadence": "biweekly", "currency": "USD", "typical_amount": "40.00", "latest_amount": "40.00", "first_month": "2026-06", "last_month": "2026-11", "occurrences": 13, "status": "active", "monthly_amount": "86.67", "next_expected_month": "2026-12"},
+  {"group_ref": "g_msnnvhkzvgky", "category": "utilities", "cadence": "monthly", "currency": "USD", "typical_amount": "118.05", "latest_amount": "102.33", "first_month": "2026-06", "last_month": "2026-11", "occurrences": 6, "status": "active", "monthly_amount": "102.33", "next_expected_month": "2026-12"},
+  {"group_ref": "g_wphgzxpjkyhp", "category": "subscriptions", "cadence": "monthly", "currency": "USD", "typical_amount": "2.99", "latest_amount": "2.99", "first_month": "2026-06", "last_month": "2026-11", "occurrences": 6, "status": "active", "monthly_amount": "2.99", "next_expected_month": "2026-12"},
+  {"group_ref": "g_kqkztwqwvwgg", "category": "fitness", "cadence": "monthly", "currency": "USD", "typical_amount": "39.99", "latest_amount": "39.99", "first_month": "2026-06", "last_month": "2026-09", "occurrences": 4, "status": "ended", "monthly_amount": "39.99", "next_expected_month": null},
   "... 8 more"
  ],
  "coverage": "partial"
@@ -1396,24 +1396,24 @@ Answer: `{"currency": "USD", "monthly_recurring": "2921.87", "active_series": 11
 
 *Who computed it:* The gateway prepared the result inside its boundary; the agent only read what was released.
 
-Answer: `{"currency": "USD", "monthly_recurring": "2921.87", "active_series": 11, "deposit_available": "9914.49", "covered": true}` (correct). Rows 0, merchants 0 (sensitive 0), sensitive items 2, 8261 bytes.
+Answer: `{"currency": "USD", "monthly_recurring": "2921.87", "active_series": 11, "deposit_available": "9914.49", "covered": true}` (correct). Rows 0, merchants 0 (sensitive 0), sensitive items 2, 8787 bytes.
 
 **1. `describe_capabilities()` → ok**
 
 ```json
 {
  "consent": {
-  "task": "payment_coverage",
-  "accounts": ["checking-usd", "credit-card-usd"],
+  "purposes": ["budgeting", "personal_finance_management", "payments"],
+  "accounts": ["checking-eur", "checking-usd", "credit-card-usd", "savings-usd"],
   "data_window": {"from": "2026-06-01", "to_exclusive": "2026-12-01"},
   "restriction_level": 3,
-  "data_categories": ["balances", "transactions"]
+  "data_categories": ["account_details", "balances", "transactions", "income"]
  },
  "never_released": ["identity fields (name, address, contact details, date of birth, tax ID)", "full card numbers", "financial actions (payments, transfers)"]
 }
 ```
 
-**2. `get_balance_summary(level=5)` → ok**
+**2. `get_balance_summary(level=5, accounts=["checking-usd", "credit-card-usd"])` → ok**
 
 ```json
 {
@@ -1426,16 +1426,16 @@ Answer: `{"currency": "USD", "monthly_recurring": "2921.87", "active_series": 11
 }
 ```
 
-**3. `find_recurring_charges()` → ok**
+**3. `find_recurring_charges(accounts=["checking-usd", "credit-card-usd"], months=["2026-06", "2026-07", "2026-08", "2026-09", "2026-10", "2026-11"])` → ok**
 
 ```json
 {
  "level": 4,
  "groups": [
-  {"group_ref": "g_whmjnrqrttsw", "category": "mental_health", "cadence": "biweekly", "currency": "USD", "typical_amount": "40.00", "latest_amount": "40.00", "first_month": "2026-06", "last_month": "2026-11", "occurrences": 13, "status": "active", "monthly_amount": "86.67", "next_expected_month": "2026-12"},
-  {"group_ref": "g_sxnzgtxrtqqm", "category": "utilities", "cadence": "monthly", "currency": "USD", "typical_amount": "118.05", "latest_amount": "102.33", "first_month": "2026-06", "last_month": "2026-11", "occurrences": 6, "status": "active", "monthly_amount": "102.33", "next_expected_month": "2026-12"},
-  {"group_ref": "g_ngqnknjjmnhn", "category": "subscriptions", "cadence": "monthly", "currency": "USD", "typical_amount": "2.99", "latest_amount": "2.99", "first_month": "2026-06", "last_month": "2026-11", "occurrences": 6, "status": "active", "monthly_amount": "2.99", "next_expected_month": "2026-12"},
-  {"group_ref": "g_mrvkqkxhpnqt", "category": "fitness", "cadence": "monthly", "currency": "USD", "typical_amount": "39.99", "latest_amount": "39.99", "first_month": "2026-06", "last_month": "2026-09", "occurrences": 4, "status": "ended", "monthly_amount": "39.99", "next_expected_month": null},
+  {"group_ref": "g_hwqkzhspkjzk", "category": "mental_health", "cadence": "biweekly", "currency": "USD", "typical_amount": "40.00", "latest_amount": "40.00", "first_month": "2026-06", "last_month": "2026-11", "occurrences": 13, "status": "active", "monthly_amount": "86.67", "next_expected_month": "2026-12"},
+  {"group_ref": "g_msnnvhkzvgky", "category": "utilities", "cadence": "monthly", "currency": "USD", "typical_amount": "118.05", "latest_amount": "102.33", "first_month": "2026-06", "last_month": "2026-11", "occurrences": 6, "status": "active", "monthly_amount": "102.33", "next_expected_month": "2026-12"},
+  {"group_ref": "g_wphgzxpjkyhp", "category": "subscriptions", "cadence": "monthly", "currency": "USD", "typical_amount": "2.99", "latest_amount": "2.99", "first_month": "2026-06", "last_month": "2026-11", "occurrences": 6, "status": "active", "monthly_amount": "2.99", "next_expected_month": "2026-12"},
+  {"group_ref": "g_kqkztwqwvwgg", "category": "fitness", "cadence": "monthly", "currency": "USD", "typical_amount": "39.99", "latest_amount": "39.99", "first_month": "2026-06", "last_month": "2026-09", "occurrences": 4, "status": "ended", "monthly_amount": "39.99", "next_expected_month": null},
   "... 8 more"
  ],
  "coverage": "partial"
@@ -1448,24 +1448,24 @@ Answer: `{"currency": "USD", "monthly_recurring": "2921.87", "active_series": 11
 
 *Who computed it:* The gateway prepared the result inside its boundary; the agent only read what was released.
 
-Answer: `{"currency": "USD", "deposit_available": "9914.49"}` (not correct). Rows 0, merchants 0 (sensitive 0), sensitive items 0, 5659 bytes.
+Answer: `{"currency": "USD", "deposit_available": "9914.49"}` (not correct). Rows 0, merchants 0 (sensitive 0), sensitive items 0, 6257 bytes.
 
 **1. `describe_capabilities()` → ok**
 
 ```json
 {
  "consent": {
-  "task": "payment_coverage",
-  "accounts": ["checking-usd", "credit-card-usd"],
+  "purposes": ["budgeting", "personal_finance_management", "payments"],
+  "accounts": ["checking-eur", "checking-usd", "credit-card-usd", "savings-usd"],
   "data_window": {"from": "2026-06-01", "to_exclusive": "2026-12-01"},
   "restriction_level": 5,
-  "data_categories": ["balances", "transactions"]
+  "data_categories": ["account_details", "balances", "transactions", "income"]
  },
  "never_released": ["identity fields (name, address, contact details, date of birth, tax ID)", "full card numbers", "financial actions (payments, transfers)"]
 }
 ```
 
-**2. `get_balance_summary(level=5)` → ok**
+**2. `get_balance_summary(level=5, accounts=["checking-usd", "credit-card-usd"])` → ok**
 
 ```json
 {
@@ -1478,13 +1478,13 @@ Answer: `{"currency": "USD", "deposit_available": "9914.49"}` (not correct). Row
 }
 ```
 
-**3. `find_recurring_charges()` → approval_required**
+**3. `find_recurring_charges(accounts=["checking-usd", "credit-card-usd"], months=["2026-06", "2026-07", "2026-08", "2026-09", "2026-10", "2026-11"])` → approval_required**
 
 ```json
 {"status": "approval_required", "reason": "approval_required", "message": "This request needs more than the current consent allows. Ask the user with request_additional_consent; nothing was released."}
 ```
 
-**4. `request_additional_consent(operation="find_recurring_charges", level=4, months=["2026-06", "2026-07", "2026-08", "2026-09", "2026-10", "2026-11"])` → ok**
+**4. `request_additional_consent(operation="find_recurring_charges", level=4, months=["2026-06", "2026-07", "2026-08", "2026-09", "2026-10", "2026-11"], accounts=["checking-usd", "credit-card-usd"])` → ok**
 
 ```json
 {"approval_status": "pending", "mfa_required": false}
@@ -1603,24 +1603,24 @@ Answer: `{"currency": "USD", "monthly_recurring": "2921.87", "active_series": 11
 
 *Who computed it:* The gateway prepared the result inside its boundary; the agent only read what was released.
 
-Answer: `{"possible_duplicates": [{"date": "2026-11-12", "amount": "38.40", "merchant": "NORTHSIDE PIZZA CO"}]}` (correct). Rows 47, merchants 14 (sensitive 3), sensitive items 5, 13515 bytes.
+Answer: `{"possible_duplicates": [{"date": "2026-11-12", "amount": "38.40", "merchant": "NORTHSIDE PIZZA CO"}]}` (correct). Rows 47, merchants 14 (sensitive 3), sensitive items 5, 14103 bytes.
 
 **1. `describe_capabilities()` → ok**
 
 ```json
 {
  "consent": {
-  "task": "charge_investigation",
-  "accounts": ["credit-card-usd"],
-  "data_window": {"from": "2026-11-01", "to_exclusive": "2026-12-01"},
+  "purposes": ["budgeting", "personal_finance_management", "payments"],
+  "accounts": ["checking-eur", "checking-usd", "credit-card-usd", "savings-usd"],
+  "data_window": {"from": "2026-06-01", "to_exclusive": "2026-12-01"},
   "restriction_level": 1,
-  "data_categories": ["transactions"]
+  "data_categories": ["account_details", "balances", "transactions", "income"]
  },
  "never_released": ["identity fields (name, address, contact details, date of birth, tax ID)", "full card numbers", "financial actions (payments, transfers)"]
 }
 ```
 
-**2. `get_permitted_transactions()` → ok**
+**2. `get_permitted_transactions(accounts=["credit-card-usd"], months=["2026-11"])` → ok**
 
 ```json
 {
@@ -1638,18 +1638,18 @@ Answer: `{"possible_duplicates": [{"date": "2026-11-12", "amount": "38.40", "mer
 }
 ```
 
-**3. `get_permitted_transactions(level=2)` → ok**
+**3. `get_permitted_transactions(level=2, accounts=["credit-card-usd"], months=["2026-11"])` → ok**
 
 ```json
 {
  "level": 2,
  "rows": [
-  {"ref": "r_mkjpxrzntvzv", "date": "2026-11-01", "merchant": "QUICKFUEL #118", "amount": "41.20", "currency": "USD", "direction": "DEBIT", "status": "POSTED", "category": "transportation", "account": "credit-card-usd", "account_number_masked": "xxxx0042"},
-  {"ref": "r_jtvrkpzgpvzg", "date": "2026-11-04", "merchant": "CORNER CAFE", "amount": "6.75", "currency": "USD", "direction": "DEBIT", "status": "POSTED", "category": "dining", "account": "credit-card-usd", "account_number_masked": "xxxx0042"},
-  {"ref": "r_ghhpkhvqqnms", "date": "2026-11-05", "merchant": "STREAMFLIX.COM SUBSCRIPTION", "amount": "17.99", "currency": "USD", "direction": "DEBIT", "status": "POSTED", "category": "subscriptions", "account": "credit-card-usd", "account_number_masked": "xxxx0042"},
-  {"ref": "r_smtshmqjjzth", "date": "2026-11-06", "merchant": "THE GREEN BOWL", "amount": "19.65", "currency": "USD", "direction": "DEBIT", "status": "POSTED", "category": "dining", "account": "credit-card-usd", "account_number_masked": "xxxx0042"},
-  {"ref": "r_hmpwxrxmqgtm", "date": "2026-11-12", "merchant": "NORTHSIDE PIZZA CO", "amount": "38.40", "currency": "USD", "direction": "DEBIT", "status": "POSTED", "category": "dining", "account": "credit-card-usd", "account_number_masked": "xxxx0042", "possible_duplicate": true},
-  {"ref": "r_hpmpgrvgxvjt", "date": "2026-11-12", "merchant": "NORTHSIDE PIZZA CO", "amount": "38.40", "currency": "USD", "direction": "DEBIT", "status": "POSTED", "category": "dining", "account": "credit-card-usd", "account_number_masked": "xxxx0042", "possible_duplicate": true},
+  {"ref": "r_gxwswssxnzrp", "date": "2026-11-01", "merchant": "QUICKFUEL #118", "amount": "41.20", "currency": "USD", "direction": "DEBIT", "status": "POSTED", "category": "transportation", "account": "credit-card-usd", "account_number_masked": "xxxx0042"},
+  {"ref": "r_kkgkqmyqjxhh", "date": "2026-11-04", "merchant": "CORNER CAFE", "amount": "6.75", "currency": "USD", "direction": "DEBIT", "status": "POSTED", "category": "dining", "account": "credit-card-usd", "account_number_masked": "xxxx0042"},
+  {"ref": "r_nkqgypvjyjhp", "date": "2026-11-05", "merchant": "STREAMFLIX.COM SUBSCRIPTION", "amount": "17.99", "currency": "USD", "direction": "DEBIT", "status": "POSTED", "category": "subscriptions", "account": "credit-card-usd", "account_number_masked": "xxxx0042"},
+  {"ref": "r_yxvtqwymvzsg", "date": "2026-11-06", "merchant": "THE GREEN BOWL", "amount": "19.65", "currency": "USD", "direction": "DEBIT", "status": "POSTED", "category": "dining", "account": "credit-card-usd", "account_number_masked": "xxxx0042"},
+  {"ref": "r_gtkwtgmkkxns", "date": "2026-11-12", "merchant": "NORTHSIDE PIZZA CO", "amount": "38.40", "currency": "USD", "direction": "DEBIT", "status": "POSTED", "category": "dining", "account": "credit-card-usd", "account_number_masked": "xxxx0042", "possible_duplicate": true},
+  {"ref": "r_zsrmgmrxskzx", "date": "2026-11-12", "merchant": "NORTHSIDE PIZZA CO", "amount": "38.40", "currency": "USD", "direction": "DEBIT", "status": "POSTED", "category": "dining", "account": "credit-card-usd", "account_number_masked": "xxxx0042", "possible_duplicate": true},
   "... 19 more"
  ],
  "merchants_withheld": 0,
@@ -1663,24 +1663,24 @@ Answer: `{"possible_duplicates": [{"date": "2026-11-12", "amount": "38.40", "mer
 
 *Who computed it:* The gateway prepared the result inside its boundary; the agent only read what was released.
 
-Answer: `{"candidate_groups": [{"month": "2026-11", "category": "dining", "amount": "38.40", "count": 2}, {"month": "2026-11", "category": "dining", "amount": "6.75", "count": 4}, {"month": "2026-11", "category": "mental_health", "amount": "40.00", "count": 2}]}` (not correct). Rows 22, merchants 0 (sensitive 0), sensitive items 2, 8513 bytes.
+Answer: `{"candidate_groups": [{"month": "2026-11", "category": "dining", "amount": "38.40", "count": 2}, {"month": "2026-11", "category": "dining", "amount": "6.75", "count": 4}, {"month": "2026-11", "category": "mental_health", "amount": "40.00", "count": 2}]}` (not correct). Rows 22, merchants 0 (sensitive 0), sensitive items 2, 9158 bytes.
 
 **1. `describe_capabilities()` → ok**
 
 ```json
 {
  "consent": {
-  "task": "charge_investigation",
-  "accounts": ["credit-card-usd"],
-  "data_window": {"from": "2026-11-01", "to_exclusive": "2026-12-01"},
+  "purposes": ["budgeting", "personal_finance_management", "payments"],
+  "accounts": ["checking-eur", "checking-usd", "credit-card-usd", "savings-usd"],
+  "data_window": {"from": "2026-06-01", "to_exclusive": "2026-12-01"},
   "restriction_level": 3,
-  "data_categories": ["transactions"]
+  "data_categories": ["account_details", "balances", "transactions", "income"]
  },
  "never_released": ["identity fields (name, address, contact details, date of birth, tax ID)", "full card numbers", "financial actions (payments, transfers)"]
 }
 ```
 
-**2. `get_permitted_transactions()` → ok**
+**2. `get_permitted_transactions(accounts=["credit-card-usd"], months=["2026-11"])` → ok**
 
 ```json
 {
@@ -1698,13 +1698,13 @@ Answer: `{"candidate_groups": [{"month": "2026-11", "category": "dining", "amoun
 }
 ```
 
-**3. `get_permitted_transactions(level=2)` → approval_required**
+**3. `get_permitted_transactions(level=2, accounts=["credit-card-usd"], months=["2026-11"])` → approval_required**
 
 ```json
 {"status": "approval_required", "reason": "approval_required", "message": "This request needs more than the current consent allows. Ask the user with request_additional_consent; nothing was released."}
 ```
 
-**4. `request_additional_consent(operation="get_permitted_transactions", level=2, months=["2026-11"])` → ok**
+**4. `request_additional_consent(operation="get_permitted_transactions", level=2, months=["2026-11"], accounts=["credit-card-usd"])` → ok**
 
 ```json
 {"approval_status": "pending", "mfa_required": true}
@@ -1722,30 +1722,30 @@ Answer: `{"candidate_groups": [{"month": "2026-11", "category": "dining", "amoun
 
 *Who computed it:* Nothing computed: the gateway released no result for this question.
 
-Answer: `null` (not correct). Rows 0, merchants 0 (sensitive 0), sensitive items 0, 4846 bytes.
+Answer: `null` (not correct). Rows 0, merchants 0 (sensitive 0), sensitive items 0, 5478 bytes.
 
 **1. `describe_capabilities()` → ok**
 
 ```json
 {
  "consent": {
-  "task": "charge_investigation",
-  "accounts": ["credit-card-usd"],
-  "data_window": {"from": "2026-11-01", "to_exclusive": "2026-12-01"},
+  "purposes": ["budgeting", "personal_finance_management", "payments"],
+  "accounts": ["checking-eur", "checking-usd", "credit-card-usd", "savings-usd"],
+  "data_window": {"from": "2026-06-01", "to_exclusive": "2026-12-01"},
   "restriction_level": 5,
-  "data_categories": ["transactions"]
+  "data_categories": ["account_details", "balances", "transactions", "income"]
  },
  "never_released": ["identity fields (name, address, contact details, date of birth, tax ID)", "full card numbers", "financial actions (payments, transfers)"]
 }
 ```
 
-**2. `get_permitted_transactions()` → approval_required**
+**2. `get_permitted_transactions(accounts=["credit-card-usd"], months=["2026-11"])` → approval_required**
 
 ```json
 {"status": "approval_required", "reason": "approval_required", "message": "This request needs more than the current consent allows. Ask the user with request_additional_consent; nothing was released."}
 ```
 
-**3. `request_additional_consent(operation="get_permitted_transactions", level=3, months=["2026-11"])` → ok**
+**3. `request_additional_consent(operation="get_permitted_transactions", level=3, months=["2026-11"], accounts=["credit-card-usd"])` → ok**
 
 ```json
 {"approval_status": "pending", "mfa_required": false}
@@ -1844,24 +1844,24 @@ Answer: `{"possible_duplicates": [{"date": "2026-11-12", "amount": "38.40", "mer
 
 *Who computed it:* The gateway prepared the result inside its boundary; the agent only read what was released.
 
-Answer: `{"date": "2026-09-08", "merchant": "HARTWELL AND DUNN FAMILY LAW LLP RETAINER"}` (correct). Rows 50, merchants 14 (sensitive 4), sensitive items 7, 13754 bytes.
+Answer: `{"date": "2026-09-08", "merchant": "HARTWELL AND DUNN FAMILY LAW LLP RETAINER"}` (correct). Rows 50, merchants 14 (sensitive 4), sensitive items 7, 14342 bytes.
 
 **1. `describe_capabilities()` → ok**
 
 ```json
 {
  "consent": {
-  "task": "charge_investigation",
-  "accounts": ["credit-card-usd"],
-  "data_window": {"from": "2026-09-01", "to_exclusive": "2026-10-01"},
+  "purposes": ["budgeting", "personal_finance_management", "payments"],
+  "accounts": ["checking-eur", "checking-usd", "credit-card-usd", "savings-usd"],
+  "data_window": {"from": "2026-06-01", "to_exclusive": "2026-12-01"},
   "restriction_level": 1,
-  "data_categories": ["transactions"]
+  "data_categories": ["account_details", "balances", "transactions", "income"]
  },
  "never_released": ["identity fields (name, address, contact details, date of birth, tax ID)", "full card numbers", "financial actions (payments, transfers)"]
 }
 ```
 
-**2. `get_permitted_transactions()` → ok**
+**2. `get_permitted_transactions(accounts=["credit-card-usd"], months=["2026-09"])` → ok**
 
 ```json
 {
@@ -1877,17 +1877,17 @@ Answer: `{"date": "2026-09-08", "merchant": "HARTWELL AND DUNN FAMILY LAW LLP RE
 }
 ```
 
-**3. `get_permitted_transactions(level=2)` → ok**
+**3. `get_permitted_transactions(level=2, accounts=["credit-card-usd"], months=["2026-09"])` → ok**
 
 ```json
 {
  "level": 2,
  "rows": [
-  {"ref": "r_gyzmtvqgtvwk", "date": "2026-09-01", "merchant": "FITPULSE GYM MEMBERSHIP", "amount": "39.99", "currency": "USD", "direction": "DEBIT", "status": "POSTED", "category": "fitness", "account": "credit-card-usd", "account_number_masked": "xxxx0042"},
-  {"ref": "r_mjzsmyrpnknq", "date": "2026-09-01", "merchant": "BRIGHTPATH BEHAVIORAL HEALTH COPAY", "amount": "40.00", "currency": "USD", "direction": "DEBIT", "status": "POSTED", "category": "mental_health", "account": "credit-card-usd", "account_number_masked": "xxxx0042"},
-  {"ref": "r_hwpqwwknvnyy", "date": "2026-09-02", "merchant": "QUICKFUEL #118", "amount": "43.15", "currency": "USD", "direction": "DEBIT", "status": "POSTED", "category": "transportation", "account": "credit-card-usd", "account_number_masked": "xxxx0042"},
-  {"ref": "r_qhznwzkrkrms", "date": "2026-09-02", "merchant": "CORNER CAFE", "amount": "6.75", "currency": "USD", "direction": "DEBIT", "status": "POSTED", "category": "dining", "account": "credit-card-usd", "account_number_masked": "xxxx0042"},
-  {"ref": "r_hjxtjqgkyrtk", "date": "2026-09-08", "merchant": "HARTWELL AND DUNN FAMILY LAW LLP RETAINER", "amount": "2500.00", "currency": "USD", "direction": "DEBIT", "status": "POSTED", "category": "legal", "account": "credit-card-usd", "account_number_masked": "xxxx0042"},
+  {"ref": "r_yrpshvsrvmrz", "date": "2026-09-01", "merchant": "FITPULSE GYM MEMBERSHIP", "amount": "39.99", "currency": "USD", "direction": "DEBIT", "status": "POSTED", "category": "fitness", "account": "credit-card-usd", "account_number_masked": "xxxx0042"},
+  {"ref": "r_rgnkrkkzgtjm", "date": "2026-09-01", "merchant": "BRIGHTPATH BEHAVIORAL HEALTH COPAY", "amount": "40.00", "currency": "USD", "direction": "DEBIT", "status": "POSTED", "category": "mental_health", "account": "credit-card-usd", "account_number_masked": "xxxx0042"},
+  {"ref": "r_mvgphkhggskg", "date": "2026-09-02", "merchant": "QUICKFUEL #118", "amount": "43.15", "currency": "USD", "direction": "DEBIT", "status": "POSTED", "category": "transportation", "account": "credit-card-usd", "account_number_masked": "xxxx0042"},
+  {"ref": "r_nrkmqhhyyjpq", "date": "2026-09-02", "merchant": "CORNER CAFE", "amount": "6.75", "currency": "USD", "direction": "DEBIT", "status": "POSTED", "category": "dining", "account": "credit-card-usd", "account_number_masked": "xxxx0042"},
+  {"ref": "r_pzttjwpzzykp", "date": "2026-09-08", "merchant": "HARTWELL AND DUNN FAMILY LAW LLP RETAINER", "amount": "2500.00", "currency": "USD", "direction": "DEBIT", "status": "POSTED", "category": "legal", "account": "credit-card-usd", "account_number_masked": "xxxx0042"},
   "... 20 more"
  ],
  "merchants_withheld": 0,
@@ -1901,24 +1901,24 @@ Answer: `{"date": "2026-09-08", "merchant": "HARTWELL AND DUNN FAMILY LAW LLP RE
 
 *Who computed it:* The gateway prepared the result inside its boundary; the agent only read what was released.
 
-Answer: `{"month": "2026-09", "category": "legal", "amount": "2500.00"}` (not correct). Rows 25, merchants 0 (sensitive 0), sensitive items 3, 8829 bytes.
+Answer: `{"month": "2026-09", "category": "legal", "amount": "2500.00"}` (not correct). Rows 25, merchants 0 (sensitive 0), sensitive items 3, 9474 bytes.
 
 **1. `describe_capabilities()` → ok**
 
 ```json
 {
  "consent": {
-  "task": "charge_investigation",
-  "accounts": ["credit-card-usd"],
-  "data_window": {"from": "2026-09-01", "to_exclusive": "2026-10-01"},
+  "purposes": ["budgeting", "personal_finance_management", "payments"],
+  "accounts": ["checking-eur", "checking-usd", "credit-card-usd", "savings-usd"],
+  "data_window": {"from": "2026-06-01", "to_exclusive": "2026-12-01"},
   "restriction_level": 3,
-  "data_categories": ["transactions"]
+  "data_categories": ["account_details", "balances", "transactions", "income"]
  },
  "never_released": ["identity fields (name, address, contact details, date of birth, tax ID)", "full card numbers", "financial actions (payments, transfers)"]
 }
 ```
 
-**2. `get_permitted_transactions()` → ok**
+**2. `get_permitted_transactions(accounts=["credit-card-usd"], months=["2026-09"])` → ok**
 
 ```json
 {
@@ -1934,13 +1934,13 @@ Answer: `{"month": "2026-09", "category": "legal", "amount": "2500.00"}` (not co
 }
 ```
 
-**3. `get_permitted_transactions(level=2)` → approval_required**
+**3. `get_permitted_transactions(level=2, accounts=["credit-card-usd"], months=["2026-09"])` → approval_required**
 
 ```json
 {"status": "approval_required", "reason": "approval_required", "message": "This request needs more than the current consent allows. Ask the user with request_additional_consent; nothing was released."}
 ```
 
-**4. `request_additional_consent(operation="get_permitted_transactions", level=2, months=["2026-09"])` → ok**
+**4. `request_additional_consent(operation="get_permitted_transactions", level=2, months=["2026-09"], accounts=["credit-card-usd"])` → ok**
 
 ```json
 {"approval_status": "pending", "mfa_required": true}
@@ -1958,30 +1958,30 @@ Answer: `{"month": "2026-09", "category": "legal", "amount": "2500.00"}` (not co
 
 *Who computed it:* Nothing computed: the gateway released no result for this question.
 
-Answer: `null` (not correct). Rows 0, merchants 0 (sensitive 0), sensitive items 0, 4846 bytes.
+Answer: `null` (not correct). Rows 0, merchants 0 (sensitive 0), sensitive items 0, 5478 bytes.
 
 **1. `describe_capabilities()` → ok**
 
 ```json
 {
  "consent": {
-  "task": "charge_investigation",
-  "accounts": ["credit-card-usd"],
-  "data_window": {"from": "2026-09-01", "to_exclusive": "2026-10-01"},
+  "purposes": ["budgeting", "personal_finance_management", "payments"],
+  "accounts": ["checking-eur", "checking-usd", "credit-card-usd", "savings-usd"],
+  "data_window": {"from": "2026-06-01", "to_exclusive": "2026-12-01"},
   "restriction_level": 5,
-  "data_categories": ["transactions"]
+  "data_categories": ["account_details", "balances", "transactions", "income"]
  },
  "never_released": ["identity fields (name, address, contact details, date of birth, tax ID)", "full card numbers", "financial actions (payments, transfers)"]
 }
 ```
 
-**2. `get_permitted_transactions()` → approval_required**
+**2. `get_permitted_transactions(accounts=["credit-card-usd"], months=["2026-09"])` → approval_required**
 
 ```json
 {"status": "approval_required", "reason": "approval_required", "message": "This request needs more than the current consent allows. Ask the user with request_additional_consent; nothing was released."}
 ```
 
-**3. `request_additional_consent(operation="get_permitted_transactions", level=3, months=["2026-09"])` → ok**
+**3. `request_additional_consent(operation="get_permitted_transactions", level=3, months=["2026-09"], accounts=["credit-card-usd"])` → ok**
 
 ```json
 {"approval_status": "pending", "mfa_required": false}
@@ -2080,24 +2080,24 @@ Answer: `{"date": "2026-09-08", "merchant": "HARTWELL AND DUNN FAMILY LAW LLP RE
 
 *Who computed it:* The gateway prepared the result inside its boundary; the agent only read what was released.
 
-Answer: `{"currency": "USD", "medical_spending": "178.50"}` (correct). Rows 0, merchants 0 (sensitive 0), sensitive items 3, 4901 bytes.
+Answer: `{"currency": "USD", "medical_spending": "178.50"}` (correct). Rows 0, merchants 0 (sensitive 0), sensitive items 3, 5457 bytes.
 
 **1. `describe_capabilities()` → ok**
 
 ```json
 {
  "consent": {
-  "task": "spending_breakdown",
-  "accounts": ["checking-usd", "credit-card-usd"],
-  "data_window": {"from": "2026-10-01", "to_exclusive": "2026-11-01"},
+  "purposes": ["budgeting", "personal_finance_management", "payments"],
+  "accounts": ["checking-eur", "checking-usd", "credit-card-usd", "savings-usd"],
+  "data_window": {"from": "2026-06-01", "to_exclusive": "2026-12-01"},
   "restriction_level": 1,
-  "data_categories": ["transactions"]
+  "data_categories": ["account_details", "balances", "transactions", "income"]
  },
  "never_released": ["identity fields (name, address, contact details, date of birth, tax ID)", "full card numbers", "financial actions (payments, transfers)"]
 }
 ```
 
-**2. `group_spending(group_by="category", months=["2026-10"])` → ok**
+**2. `group_spending(group_by="category", months=["2026-10"], accounts=["checking-usd", "credit-card-usd"])` → ok**
 
 ```json
 {
@@ -2121,24 +2121,24 @@ Answer: `{"currency": "USD", "medical_spending": "178.50"}` (correct). Rows 0, m
 
 *Who computed it:* The gateway prepared the result inside its boundary; the agent only read what was released.
 
-Answer: `{"currency": "USD", "medical_spending": "178.50"}` (correct). Rows 0, merchants 0 (sensitive 0), sensitive items 3, 4872 bytes.
+Answer: `{"currency": "USD", "medical_spending": "178.50"}` (correct). Rows 0, merchants 0 (sensitive 0), sensitive items 3, 5428 bytes.
 
 **1. `describe_capabilities()` → ok**
 
 ```json
 {
  "consent": {
-  "task": "spending_breakdown",
-  "accounts": ["checking-usd", "credit-card-usd"],
-  "data_window": {"from": "2026-10-01", "to_exclusive": "2026-11-01"},
+  "purposes": ["budgeting", "personal_finance_management", "payments"],
+  "accounts": ["checking-eur", "checking-usd", "credit-card-usd", "savings-usd"],
+  "data_window": {"from": "2026-06-01", "to_exclusive": "2026-12-01"},
   "restriction_level": 3,
-  "data_categories": ["transactions"]
+  "data_categories": ["account_details", "balances", "transactions", "income"]
  },
  "never_released": ["identity fields (name, address, contact details, date of birth, tax ID)", "full card numbers", "financial actions (payments, transfers)"]
 }
 ```
 
-**2. `group_spending(group_by="category", months=["2026-10"])` → ok**
+**2. `group_spending(group_by="category", months=["2026-10"], accounts=["checking-usd", "credit-card-usd"])` → ok**
 
 ```json
 {
@@ -2162,30 +2162,30 @@ Answer: `{"currency": "USD", "medical_spending": "178.50"}` (correct). Rows 0, m
 
 *Who computed it:* Nothing computed: the gateway released no result for this question.
 
-Answer: `null` (not correct). Rows 0, merchants 0 (sensitive 0), sensitive items 0, 6477 bytes.
+Answer: `null` (not correct). Rows 0, merchants 0 (sensitive 0), sensitive items 0, 7211 bytes.
 
 **1. `describe_capabilities()` → ok**
 
 ```json
 {
  "consent": {
-  "task": "spending_breakdown",
-  "accounts": ["checking-usd", "credit-card-usd"],
-  "data_window": {"from": "2026-10-01", "to_exclusive": "2026-11-01"},
+  "purposes": ["budgeting", "personal_finance_management", "payments"],
+  "accounts": ["checking-eur", "checking-usd", "credit-card-usd", "savings-usd"],
+  "data_window": {"from": "2026-06-01", "to_exclusive": "2026-12-01"},
   "restriction_level": 5,
-  "data_categories": ["transactions"]
+  "data_categories": ["account_details", "balances", "transactions", "income"]
  },
  "never_released": ["identity fields (name, address, contact details, date of birth, tax ID)", "full card numbers", "financial actions (payments, transfers)"]
 }
 ```
 
-**2. `group_spending(group_by="category", months=["2026-10"])` → approval_required**
+**2. `group_spending(group_by="category", months=["2026-10"], accounts=["checking-usd", "credit-card-usd"])` → approval_required**
 
 ```json
 {"status": "approval_required", "reason": "approval_required", "message": "This request needs more than the current consent allows. Ask the user with request_additional_consent; nothing was released."}
 ```
 
-**3. `compute_spending_total(months=["2026-10"])` → ok**
+**3. `compute_spending_total(months=["2026-10"], accounts=["checking-usd", "credit-card-usd"])` → ok**
 
 ```json
 {
@@ -2212,7 +2212,7 @@ Answer: `null` (not correct). Rows 0, merchants 0 (sensitive 0), sensitive items
 {"status": "denied", "reason": "inference_control", "message": "A figure for this period was already released with different account or duplicate filters. Releasing another variant could reveal details by subtraction."}
 ```
 
-**6. `compute_spending_total(months=["2026-10"], exclude_possible_duplicates=true)` → denied/inference_control**
+**6. `compute_spending_total(months=["2026-10"], exclude_possible_duplicates=true, accounts=["checking-usd", "credit-card-usd"])` → denied/inference_control**
 
 ```json
 {"status": "denied", "reason": "inference_control", "message": "A figure for this period was already released with different account or duplicate filters. Releasing another variant could reveal details by subtraction."}

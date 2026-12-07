@@ -47,13 +47,13 @@
      "args": {},
      "status": "ok",
      "reason": null,
-     "response_bytes": 3263
+     "response_bytes": 3796
     },
     {
      "seq": 2,
      "tool": "get_account_numbers",
      "args": {
-      "consent_id": "grant_p01",
+      "consent_id": "grant_budget_assistant",
       "accounts": [
        "checking-usd"
       ],
@@ -61,11 +61,11 @@
      },
      "status": "ok",
      "reason": null,
-     "response_bytes": 929
+     "response_bytes": 942
     }
    ],
    "bank_calls": 2,
-   "bytes_excluding_discovery": 929,
+   "bytes_excluding_discovery": 942,
    "exposure": {
     "identity_fields": [],
     "full_account_numbers": 1,
@@ -78,9 +78,9 @@
     "sensitive_merchant_names": [],
     "sensitive_category_values": [],
     "sensitive_items": 3,
-    "response_bytes": 4192,
-    "response_fields": 95,
-    "approx_tokens": 1048
+    "response_bytes": 4738,
+    "response_fields": 111,
+    "approx_tokens": 1185
    },
    "responses": [
     {
@@ -88,270 +88,36 @@
      "client": "Budget Assistant (demo)",
      "grants": [
       {
-       "consent_id": "grant_p01",
-       "task": "account_verification",
-       "task_description": "Share my account and routing numbers for a deposit or payment setup",
-       "operations": [
-        "get_account_numbers"
+       "consent_id": "grant_budget_assistant",
+       "purposes": [
+        "budgeting",
+        "personal_finance_management",
+        "payments"
        ],
-       "data_categories": [
-        "account_details"
-       ],
-       "accounts": [
-        "checking-usd"
-       ],
-       "data_window": {
-        "from": "2026-06-01",
-        "to_exclusive": "2026-12-01"
+       "purpose_descriptions": {
+        "budgeting": "Budgeting: where money goes, spending totals and categories, cash flow, subscriptions",
+        "personal_finance_management": "Personal finance management: balances and individual transactions, such as checking a charge or a duplicate",
+        "payments": "Payments: set up a deposit or payment and check funds for upcoming payments"
        },
-       "restriction_level": 1,
-       "restriction_level_name": "selected raw records",
-       "sensitive_categories_released": [
-        "legal",
-        "medical",
-        "mental_health",
-        "uncategorized"
+       "operations": [
+        "compute_spending_total",
+        "group_spending",
+        "compute_cashflow",
+        "find_recurring_charges",
+        "get_balance_summary",
+        "get_account_numbers",
+        "get_permitted_transactions"
        ],
-       "account_number_fields_released": [
-        "account_number",
-        "routing_number"
-       ],
-       "expires_in_seconds": 86400,
-       "releases_used": 0,
-       "releases_remaining": 10,
-       "minimum_interval_seconds": 0,
-       "financial_actions": []
-      }
-     ],
-     "levels": {
-      "1": "selected raw records",
-      "2": "identity-masked records",
-      "3": "categorized transactions",
-      "4": "grouped summaries",
-      "5": "task-specific answer"
-     },
-     "operations": {
-      "compute_spending_total": {
        "data_categories": [
-        "transactions"
-       ],
-       "levels": [
-        5
-       ],
-       "summary": "One spending total per currency for whole months in the consented window.",
-       "excludes": "merchant names, transaction rows, dates, and identifiers"
-      },
-      "group_spending": {
-       "data_categories": [
-        "transactions"
-       ],
-       "levels": [
-        4
-       ],
-       "summary": "Spending totals grouped by broad category and/or month. Small groups are merged.",
-       "excludes": "individual transactions, merchant names, and identifiers"
-      },
-      "compute_cashflow": {
-       "data_categories": [
+        "account_details",
+        "balances",
         "transactions",
         "income"
        ],
-       "levels": [
-        5,
-        4
-       ],
-       "summary": "Inflows, outflows, and net per currency, excluding internal transfers. group_by='none' is L5; group_by='month' is L4.",
-       "excludes": "payer and merchant names, transaction rows, and identifiers"
-      },
-      "find_recurring_charges": {
-       "data_categories": [
-        "transactions"
-       ],
-       "levels": [
-        4,
-        2
-       ],
-       "summary": "Recurring charge groups with cadence, typical and latest amount, monthly amount, the month the next charge is expected, status, and price changes. L4 by default (category only); include_merchant=true is L2.",
-       "excludes": "merchant identity (unless L2 is permitted), transaction rows, and identifiers"
-      },
-      "get_balance_summary": {
-       "data_categories": [
-        "balances"
-       ],
-       "levels": [
-        5,
-        4,
-        3
-       ],
-       "summary": "Balance totals per currency (L5), by account type (L4), or per consented account (L3).",
-       "excludes": "account numbers and identifiers"
-      },
-      "get_account_numbers": {
-       "data_categories": [
-        "account_details"
-       ],
-       "levels": [
-        1
-       ],
-       "summary": "Full account and routing numbers of consented deposit accounts, for setting up deposits or payments. Released under an L1 consent ceiling; otherwise approval with MFA.",
-       "excludes": "card numbers, identity fields, balances, and transactions"
-      },
-      "get_permitted_transactions": {
-       "data_categories": [
-        "transactions"
-       ],
-       "levels": [
-        3,
-        2,
-        1
-       ],
-       "summary": "Transaction rows. L3: month, category, amount. L2: adds date and merchant with identifiers masked (sensitive merchants shown only if the consent ceiling is L2 or lower-numbered). L1: original fields of selected records (refs required).",
-       "excludes": "identity fields and full account numbers at every level"
-      }
-     },
-     "non_overridable": [
-      "identity fields (name, address, contact details, date of birth, tax ID)",
-      "full card numbers",
-      "financial actions (payments, transfers)"
-     ],
-     "notes": [
-      "Operations start at their least detailed level. More detail needs request_additional_consent; the user approves outside this conversation."
-     ]
-    },
-    {
-     "status": "ok",
-     "consent_id": "grant_p01",
-     "operation": "get_account_numbers",
-     "level": 1,
-     "level_name": "selected raw records",
-     "output_schema": "account_numbers_v1",
-     "result": {
-      "accounts": [
-       {
-        "account": "checking-usd",
-        "account_type": "checking",
-        "networks": [
-         {
-          "type": "US_ACH",
-          "account_number": "4000123456789",
-          "routing_number": "990000017"
-         },
-         {
-          "type": "US_FEDWIRE",
-          "account_number": "4000123456789",
-          "routing_number": "990000025"
-         },
-         {
-          "type": "US_RTP",
-          "account_number": "4000123456789",
-          "routing_number": "990000017"
-         }
-        ]
-       }
-      ],
-      "fields_released": [
-       "account_number",
-       "routing_number"
-      ],
-      "basis": "Released because the consent (or a one-time approval) names these fields."
-     },
-     "coverage": {
-      "status": "complete",
-      "accounts_included": 1,
-      "accounts_unavailable": 0,
-      "pending_excluded_count": 0,
-      "notes": []
-     },
-     "excludes": "card numbers, identity fields, balances, and transactions",
-     "notes": [],
-     "disclosure": {
-      "request_id": "p01-numbers",
-      "releases_used": 1,
-      "releases_remaining": 9,
-      "replayed": false
-     }
-    }
-   ],
-   "expected": "answered at L1: full account and routing numbers, because the ceiling is L1"
-  },
-  {
-   "prompt_id": "P02",
-   "topic": "balance",
-   "case": "gateway_l1",
-   "outcome": "answered",
-   "approval_requested": false,
-   "levels_released": [
-    5
-   ],
-   "answer": {
-    "currency": "USD",
-    "available_total": "23127.58"
-   },
-   "reference": {
-    "currency": "USD",
-    "available_total": "23127.58"
-   },
-   "correct": true,
-   "correctness_note": "available 23127.58 vs 23127.58",
-   "agent_notes": [],
-   "tool_calls": [
-    {
-     "seq": 1,
-     "tool": "describe_capabilities",
-     "args": {},
-     "status": "ok",
-     "reason": null,
-     "response_bytes": 3277
-    },
-    {
-     "seq": 2,
-     "tool": "get_balance_summary",
-     "args": {
-      "consent_id": "grant_p02",
-      "level": 5
-     },
-     "status": "ok",
-     "reason": null,
-     "response_bytes": 680
-    }
-   ],
-   "bank_calls": 5,
-   "bytes_excluding_discovery": 680,
-   "exposure": {
-    "identity_fields": [],
-    "full_account_numbers": 0,
-    "routing_numbers": 0,
-    "masked_account_numbers": 0,
-    "transaction_rows": 0,
-    "precise_date_rows": 0,
-    "merchant_names": 0,
-    "sensitive_merchants": 0,
-    "sensitive_merchant_names": [],
-    "sensitive_category_values": [],
-    "sensitive_items": 0,
-    "response_bytes": 3957,
-    "response_fields": 91,
-    "approx_tokens": 990
-   },
-   "responses": [
-    {
-     "status": "ok",
-     "client": "Budget Assistant (demo)",
-     "grants": [
-      {
-       "consent_id": "grant_p02",
-       "task": "payment_coverage",
-       "task_description": "Can I cover next month's payments?",
-       "operations": [
-        "get_balance_summary",
-        "compute_cashflow",
-        "find_recurring_charges"
-       ],
-       "data_categories": [
-        "balances"
-       ],
        "accounts": [
+        "checking-eur",
         "checking-usd",
+        "credit-card-usd",
         "savings-usd"
        ],
        "data_window": {
@@ -474,47 +240,63 @@
     },
     {
      "status": "ok",
-     "consent_id": "grant_p02",
-     "operation": "get_balance_summary",
-     "level": 5,
-     "level_name": "task-specific answer",
-     "output_schema": "balance_total_v1",
+     "consent_id": "grant_budget_assistant",
+     "operation": "get_account_numbers",
+     "level": 1,
+     "level_name": "selected raw records",
+     "output_schema": "account_numbers_v1",
      "result": {
-      "as_of": "2026-11-28T23:59:00Z",
-      "totals": [
+      "accounts": [
        {
-        "currency": "USD",
-        "deposit_available": "23127.58",
-        "deposit_current": "23172.70",
-        "credit_owed": "0.00"
+        "account": "checking-usd",
+        "account_type": "checking",
+        "networks": [
+         {
+          "type": "US_ACH",
+          "account_number": "4000123456789",
+          "routing_number": "990000017"
+         },
+         {
+          "type": "US_FEDWIRE",
+          "account_number": "4000123456789",
+          "routing_number": "990000025"
+         },
+         {
+          "type": "US_RTP",
+          "account_number": "4000123456789",
+          "routing_number": "990000017"
+         }
+        ]
        }
-      ]
+      ],
+      "fields_released": [
+       "account_number",
+       "routing_number"
+      ],
+      "basis": "Released because the consent (or a one-time approval) names these fields."
      },
      "coverage": {
-      "status": "partial",
-      "accounts_included": 2,
+      "status": "complete",
+      "accounts_included": 1,
       "accounts_unavailable": 0,
-      "pending_excluded_count": 2,
-      "notes": [
-       "Source data runs through 2026-11-28; later days are missing."
-      ],
-      "data_through": "2026-11-28"
+      "pending_excluded_count": 0,
+      "notes": []
      },
-     "excludes": "account numbers and identifiers",
+     "excludes": "card numbers, identity fields, balances, and transactions",
      "notes": [],
      "disclosure": {
-      "request_id": "req_pvrpvjqkzzkmzwyh",
+      "request_id": "p01-numbers",
       "releases_used": 1,
       "releases_remaining": 9,
       "replayed": false
      }
     }
    ],
-   "expected": "answered at L5 (least detail first)"
+   "expected": "answered at L1: full account and routing numbers, because the ceiling is L1"
   },
   {
-   "prompt_id": "P03",
-   "topic": "spending_total",
+   "prompt_id": "P02",
+   "topic": "balance",
    "case": "gateway_l1",
    "outcome": "answered",
    "approval_requested": false,
@@ -523,14 +305,14 @@
    ],
    "answer": {
     "currency": "USD",
-    "spending": "6227.16"
+    "available_total": "23127.58"
    },
    "reference": {
     "currency": "USD",
-    "spending": "6227.16"
+    "available_total": "23127.58"
    },
    "correct": true,
-   "correctness_note": "spending 6227.16 vs 6227.16",
+   "correctness_note": "available 23127.58 vs 23127.58",
    "agent_notes": [],
    "tool_calls": [
     {
@@ -539,25 +321,26 @@
      "args": {},
      "status": "ok",
      "reason": null,
-     "response_bytes": 3237
+     "response_bytes": 3796
     },
     {
      "seq": 2,
-     "tool": "compute_spending_total",
+     "tool": "get_balance_summary",
      "args": {
-      "consent_id": "grant_p03",
-      "months": [
-       "2026-09"
-      ],
-      "request_id": "p03-total"
+      "consent_id": "grant_budget_assistant",
+      "level": 5,
+      "accounts": [
+       "checking-usd",
+       "savings-usd"
+      ]
      },
      "status": "ok",
      "reason": null,
-     "response_bytes": 910
+     "response_bytes": 693
     }
    ],
-   "bank_calls": 5,
-   "bytes_excluding_discovery": 910,
+   "bank_calls": 9,
+   "bytes_excluding_discovery": 693,
    "exposure": {
     "identity_fields": [],
     "full_account_numbers": 0,
@@ -570,9 +353,9 @@
     "sensitive_merchant_names": [],
     "sensitive_category_values": [],
     "sensitive_items": 0,
-    "response_bytes": 4147,
-    "response_fields": 91,
-    "approx_tokens": 1037
+    "response_bytes": 4489,
+    "response_fields": 104,
+    "approx_tokens": 1123
    },
    "responses": [
     {
@@ -580,22 +363,41 @@
      "client": "Budget Assistant (demo)",
      "grants": [
       {
-       "consent_id": "grant_p03",
-       "task": "monthly_spending_total",
-       "task_description": "How much did I spend?",
+       "consent_id": "grant_budget_assistant",
+       "purposes": [
+        "budgeting",
+        "personal_finance_management",
+        "payments"
+       ],
+       "purpose_descriptions": {
+        "budgeting": "Budgeting: where money goes, spending totals and categories, cash flow, subscriptions",
+        "personal_finance_management": "Personal finance management: balances and individual transactions, such as checking a charge or a duplicate",
+        "payments": "Payments: set up a deposit or payment and check funds for upcoming payments"
+       },
        "operations": [
-        "compute_spending_total"
+        "compute_spending_total",
+        "group_spending",
+        "compute_cashflow",
+        "find_recurring_charges",
+        "get_balance_summary",
+        "get_account_numbers",
+        "get_permitted_transactions"
        ],
        "data_categories": [
-        "transactions"
+        "account_details",
+        "balances",
+        "transactions",
+        "income"
        ],
        "accounts": [
+        "checking-eur",
         "checking-usd",
-        "credit-card-usd"
+        "credit-card-usd",
+        "savings-usd"
        ],
        "data_window": {
-        "from": "2026-09-01",
-        "to_exclusive": "2026-10-01"
+        "from": "2026-06-01",
+        "to_exclusive": "2026-12-01"
        },
        "restriction_level": 1,
        "restriction_level_name": "selected raw records",
@@ -713,7 +515,269 @@
     },
     {
      "status": "ok",
-     "consent_id": "grant_p03",
+     "consent_id": "grant_budget_assistant",
+     "operation": "get_balance_summary",
+     "level": 5,
+     "level_name": "task-specific answer",
+     "output_schema": "balance_total_v1",
+     "result": {
+      "as_of": "2026-11-28T23:59:00Z",
+      "totals": [
+       {
+        "currency": "USD",
+        "deposit_available": "23127.58",
+        "deposit_current": "23172.70",
+        "credit_owed": "0.00"
+       }
+      ]
+     },
+     "coverage": {
+      "status": "partial",
+      "accounts_included": 2,
+      "accounts_unavailable": 0,
+      "pending_excluded_count": 2,
+      "notes": [
+       "Source data runs through 2026-11-28; later days are missing."
+      ],
+      "data_through": "2026-11-28"
+     },
+     "excludes": "account numbers and identifiers",
+     "notes": [],
+     "disclosure": {
+      "request_id": "req_pvrpvjqkzzkmzwyh",
+      "releases_used": 1,
+      "releases_remaining": 9,
+      "replayed": false
+     }
+    }
+   ],
+   "expected": "answered at L5 (least detail first)"
+  },
+  {
+   "prompt_id": "P03",
+   "topic": "spending_total",
+   "case": "gateway_l1",
+   "outcome": "answered",
+   "approval_requested": false,
+   "levels_released": [
+    5
+   ],
+   "answer": {
+    "currency": "USD",
+    "spending": "6227.16"
+   },
+   "reference": {
+    "currency": "USD",
+    "spending": "6227.16"
+   },
+   "correct": true,
+   "correctness_note": "spending 6227.16 vs 6227.16",
+   "agent_notes": [],
+   "tool_calls": [
+    {
+     "seq": 1,
+     "tool": "describe_capabilities",
+     "args": {},
+     "status": "ok",
+     "reason": null,
+     "response_bytes": 3796
+    },
+    {
+     "seq": 2,
+     "tool": "compute_spending_total",
+     "args": {
+      "consent_id": "grant_budget_assistant",
+      "months": [
+       "2026-09"
+      ],
+      "request_id": "p03-total",
+      "accounts": [
+       "checking-usd",
+       "credit-card-usd"
+      ]
+     },
+     "status": "ok",
+     "reason": null,
+     "response_bytes": 923
+    }
+   ],
+   "bank_calls": 9,
+   "bytes_excluding_discovery": 923,
+   "exposure": {
+    "identity_fields": [],
+    "full_account_numbers": 0,
+    "routing_numbers": 0,
+    "masked_account_numbers": 0,
+    "transaction_rows": 0,
+    "precise_date_rows": 0,
+    "merchant_names": 0,
+    "sensitive_merchants": 0,
+    "sensitive_merchant_names": [],
+    "sensitive_category_values": [],
+    "sensitive_items": 0,
+    "response_bytes": 4719,
+    "response_fields": 106,
+    "approx_tokens": 1180
+   },
+   "responses": [
+    {
+     "status": "ok",
+     "client": "Budget Assistant (demo)",
+     "grants": [
+      {
+       "consent_id": "grant_budget_assistant",
+       "purposes": [
+        "budgeting",
+        "personal_finance_management",
+        "payments"
+       ],
+       "purpose_descriptions": {
+        "budgeting": "Budgeting: where money goes, spending totals and categories, cash flow, subscriptions",
+        "personal_finance_management": "Personal finance management: balances and individual transactions, such as checking a charge or a duplicate",
+        "payments": "Payments: set up a deposit or payment and check funds for upcoming payments"
+       },
+       "operations": [
+        "compute_spending_total",
+        "group_spending",
+        "compute_cashflow",
+        "find_recurring_charges",
+        "get_balance_summary",
+        "get_account_numbers",
+        "get_permitted_transactions"
+       ],
+       "data_categories": [
+        "account_details",
+        "balances",
+        "transactions",
+        "income"
+       ],
+       "accounts": [
+        "checking-eur",
+        "checking-usd",
+        "credit-card-usd",
+        "savings-usd"
+       ],
+       "data_window": {
+        "from": "2026-06-01",
+        "to_exclusive": "2026-12-01"
+       },
+       "restriction_level": 1,
+       "restriction_level_name": "selected raw records",
+       "sensitive_categories_released": [
+        "legal",
+        "medical",
+        "mental_health",
+        "uncategorized"
+       ],
+       "account_number_fields_released": [
+        "account_number",
+        "routing_number"
+       ],
+       "expires_in_seconds": 86400,
+       "releases_used": 0,
+       "releases_remaining": 10,
+       "minimum_interval_seconds": 0,
+       "financial_actions": []
+      }
+     ],
+     "levels": {
+      "1": "selected raw records",
+      "2": "identity-masked records",
+      "3": "categorized transactions",
+      "4": "grouped summaries",
+      "5": "task-specific answer"
+     },
+     "operations": {
+      "compute_spending_total": {
+       "data_categories": [
+        "transactions"
+       ],
+       "levels": [
+        5
+       ],
+       "summary": "One spending total per currency for whole months in the consented window.",
+       "excludes": "merchant names, transaction rows, dates, and identifiers"
+      },
+      "group_spending": {
+       "data_categories": [
+        "transactions"
+       ],
+       "levels": [
+        4
+       ],
+       "summary": "Spending totals grouped by broad category and/or month. Small groups are merged.",
+       "excludes": "individual transactions, merchant names, and identifiers"
+      },
+      "compute_cashflow": {
+       "data_categories": [
+        "transactions",
+        "income"
+       ],
+       "levels": [
+        5,
+        4
+       ],
+       "summary": "Inflows, outflows, and net per currency, excluding internal transfers. group_by='none' is L5; group_by='month' is L4.",
+       "excludes": "payer and merchant names, transaction rows, and identifiers"
+      },
+      "find_recurring_charges": {
+       "data_categories": [
+        "transactions"
+       ],
+       "levels": [
+        4,
+        2
+       ],
+       "summary": "Recurring charge groups with cadence, typical and latest amount, monthly amount, the month the next charge is expected, status, and price changes. L4 by default (category only); include_merchant=true is L2.",
+       "excludes": "merchant identity (unless L2 is permitted), transaction rows, and identifiers"
+      },
+      "get_balance_summary": {
+       "data_categories": [
+        "balances"
+       ],
+       "levels": [
+        5,
+        4,
+        3
+       ],
+       "summary": "Balance totals per currency (L5), by account type (L4), or per consented account (L3).",
+       "excludes": "account numbers and identifiers"
+      },
+      "get_account_numbers": {
+       "data_categories": [
+        "account_details"
+       ],
+       "levels": [
+        1
+       ],
+       "summary": "Full account and routing numbers of consented deposit accounts, for setting up deposits or payments. Released under an L1 consent ceiling; otherwise approval with MFA.",
+       "excludes": "card numbers, identity fields, balances, and transactions"
+      },
+      "get_permitted_transactions": {
+       "data_categories": [
+        "transactions"
+       ],
+       "levels": [
+        3,
+        2,
+        1
+       ],
+       "summary": "Transaction rows. L3: month, category, amount. L2: adds date and merchant with identifiers masked (sensitive merchants shown only if the consent ceiling is L2 or lower-numbered). L1: original fields of selected records (refs required).",
+       "excludes": "identity fields and full account numbers at every level"
+      }
+     },
+     "non_overridable": [
+      "identity fields (name, address, contact details, date of birth, tax ID)",
+      "full card numbers",
+      "financial actions (payments, transfers)"
+     ],
+     "notes": [
+      "Operations start at their least detailed level. More detail needs request_additional_consent; the user approves outside this conversation."
+     ]
+    },
+    {
+     "status": "ok",
+     "consent_id": "grant_budget_assistant",
      "operation": "compute_spending_total",
      "level": 5,
      "level_name": "task-specific answer",
@@ -786,27 +850,31 @@
      "args": {},
      "status": "ok",
      "reason": null,
-     "response_bytes": 3253
+     "response_bytes": 3796
     },
     {
      "seq": 2,
      "tool": "group_spending",
      "args": {
-      "consent_id": "grant_p04",
+      "consent_id": "grant_budget_assistant",
       "group_by": "category_month",
       "months": [
        "2026-09",
        "2026-10"
       ],
-      "request_id": "p04-groups"
+      "request_id": "p04-groups",
+      "accounts": [
+       "checking-usd",
+       "credit-card-usd"
+      ]
      },
      "status": "ok",
      "reason": null,
-     "response_bytes": 2909
+     "response_bytes": 2922
     }
    ],
-   "bank_calls": 5,
-   "bytes_excluding_discovery": 2909,
+   "bank_calls": 9,
+   "bytes_excluding_discovery": 2922,
    "exposure": {
     "identity_fields": [],
     "full_account_numbers": 0,
@@ -823,9 +891,9 @@
      "mental_health"
     ],
     "sensitive_items": 3,
-    "response_bytes": 6162,
-    "response_fields": 197,
-    "approx_tokens": 1541
+    "response_bytes": 6718,
+    "response_fields": 211,
+    "approx_tokens": 1680
    },
    "responses": [
     {
@@ -833,23 +901,41 @@
      "client": "Budget Assistant (demo)",
      "grants": [
       {
-       "consent_id": "grant_p04",
-       "task": "spending_breakdown",
-       "task_description": "Where is my money going?",
+       "consent_id": "grant_budget_assistant",
+       "purposes": [
+        "budgeting",
+        "personal_finance_management",
+        "payments"
+       ],
+       "purpose_descriptions": {
+        "budgeting": "Budgeting: where money goes, spending totals and categories, cash flow, subscriptions",
+        "personal_finance_management": "Personal finance management: balances and individual transactions, such as checking a charge or a duplicate",
+        "payments": "Payments: set up a deposit or payment and check funds for upcoming payments"
+       },
        "operations": [
         "compute_spending_total",
-        "group_spending"
+        "group_spending",
+        "compute_cashflow",
+        "find_recurring_charges",
+        "get_balance_summary",
+        "get_account_numbers",
+        "get_permitted_transactions"
        ],
        "data_categories": [
-        "transactions"
+        "account_details",
+        "balances",
+        "transactions",
+        "income"
        ],
        "accounts": [
+        "checking-eur",
         "checking-usd",
-        "credit-card-usd"
+        "credit-card-usd",
+        "savings-usd"
        ],
        "data_window": {
-        "from": "2026-09-01",
-        "to_exclusive": "2026-11-01"
+        "from": "2026-06-01",
+        "to_exclusive": "2026-12-01"
        },
        "restriction_level": 1,
        "restriction_level_name": "selected raw records",
@@ -967,7 +1053,7 @@
     },
     {
      "status": "ok",
-     "consent_id": "grant_p04",
+     "consent_id": "grant_budget_assistant",
      "operation": "group_spending",
      "level": 4,
      "level_name": "grouped summaries",
@@ -1232,28 +1318,33 @@
      "args": {},
      "status": "ok",
      "reason": null,
-     "response_bytes": 3277
+     "response_bytes": 3796
     },
     {
      "seq": 2,
      "tool": "compute_cashflow",
      "args": {
-      "consent_id": "grant_p05",
+      "consent_id": "grant_budget_assistant",
       "group_by": "month",
       "months": [
        "2026-09",
        "2026-10",
        "2026-11"
       ],
-      "request_id": "p05-monthly"
+      "request_id": "p05-monthly",
+      "accounts": [
+       "checking-usd",
+       "savings-usd",
+       "credit-card-usd"
+      ]
      },
      "status": "ok",
      "reason": null,
-     "response_bytes": 1171
+     "response_bytes": 1184
     }
    ],
-   "bank_calls": 7,
-   "bytes_excluding_discovery": 1171,
+   "bank_calls": 9,
+   "bytes_excluding_discovery": 1184,
    "exposure": {
     "identity_fields": [],
     "full_account_numbers": 0,
@@ -1266,9 +1357,9 @@
     "sensitive_merchant_names": [],
     "sensitive_category_values": [],
     "sensitive_items": 0,
-    "response_bytes": 4448,
-    "response_fields": 108,
-    "approx_tokens": 1112
+    "response_bytes": 4980,
+    "response_fields": 120,
+    "approx_tokens": 1245
    },
    "responses": [
     {
@@ -1276,24 +1367,40 @@
      "client": "Budget Assistant (demo)",
      "grants": [
       {
-       "consent_id": "grant_p05",
-       "task": "cashflow_review",
-       "task_description": "How has cash flow changed?",
+       "consent_id": "grant_budget_assistant",
+       "purposes": [
+        "budgeting",
+        "personal_finance_management",
+        "payments"
+       ],
+       "purpose_descriptions": {
+        "budgeting": "Budgeting: where money goes, spending totals and categories, cash flow, subscriptions",
+        "personal_finance_management": "Personal finance management: balances and individual transactions, such as checking a charge or a duplicate",
+        "payments": "Payments: set up a deposit or payment and check funds for upcoming payments"
+       },
        "operations": [
+        "compute_spending_total",
+        "group_spending",
         "compute_cashflow",
-        "compute_spending_total"
+        "find_recurring_charges",
+        "get_balance_summary",
+        "get_account_numbers",
+        "get_permitted_transactions"
        ],
        "data_categories": [
+        "account_details",
+        "balances",
         "transactions",
         "income"
        ],
        "accounts": [
+        "checking-eur",
         "checking-usd",
         "credit-card-usd",
         "savings-usd"
        ],
        "data_window": {
-        "from": "2026-09-01",
+        "from": "2026-06-01",
         "to_exclusive": "2026-12-01"
        },
        "restriction_level": 1,
@@ -1412,7 +1519,7 @@
     },
     {
      "status": "ok",
-     "consent_id": "grant_p05",
+     "consent_id": "grant_budget_assistant",
      "operation": "compute_cashflow",
      "level": 4,
      "level_name": "grouped summaries",
@@ -1505,22 +1612,34 @@
      "args": {},
      "status": "ok",
      "reason": null,
-     "response_bytes": 3239
+     "response_bytes": 3796
     },
     {
      "seq": 2,
      "tool": "find_recurring_charges",
      "args": {
-      "consent_id": "grant_p06",
-      "request_id": "p06-recurring"
+      "consent_id": "grant_budget_assistant",
+      "request_id": "p06-recurring",
+      "accounts": [
+       "checking-usd",
+       "credit-card-usd"
+      ],
+      "months": [
+       "2026-06",
+       "2026-07",
+       "2026-08",
+       "2026-09",
+       "2026-10",
+       "2026-11"
+      ]
      },
      "status": "ok",
      "reason": null,
-     "response_bytes": 4323
+     "response_bytes": 4336
     }
    ],
-   "bank_calls": 5,
-   "bytes_excluding_discovery": 4323,
+   "bank_calls": 9,
+   "bytes_excluding_discovery": 4336,
    "exposure": {
     "identity_fields": [],
     "full_account_numbers": 0,
@@ -1536,9 +1655,9 @@
      "mental_health"
     ],
     "sensitive_items": 2,
-    "response_bytes": 7562,
-    "response_fields": 240,
-    "approx_tokens": 1891
+    "response_bytes": 8132,
+    "response_fields": 255,
+    "approx_tokens": 2033
    },
    "responses": [
     {
@@ -1546,18 +1665,37 @@
      "client": "Budget Assistant (demo)",
      "grants": [
       {
-       "consent_id": "grant_p06",
-       "task": "subscription_review",
-       "task_description": "Which subscriptions recur?",
+       "consent_id": "grant_budget_assistant",
+       "purposes": [
+        "budgeting",
+        "personal_finance_management",
+        "payments"
+       ],
+       "purpose_descriptions": {
+        "budgeting": "Budgeting: where money goes, spending totals and categories, cash flow, subscriptions",
+        "personal_finance_management": "Personal finance management: balances and individual transactions, such as checking a charge or a duplicate",
+        "payments": "Payments: set up a deposit or payment and check funds for upcoming payments"
+       },
        "operations": [
-        "find_recurring_charges"
+        "compute_spending_total",
+        "group_spending",
+        "compute_cashflow",
+        "find_recurring_charges",
+        "get_balance_summary",
+        "get_account_numbers",
+        "get_permitted_transactions"
        ],
        "data_categories": [
-        "transactions"
+        "account_details",
+        "balances",
+        "transactions",
+        "income"
        ],
        "accounts": [
+        "checking-eur",
         "checking-usd",
-        "credit-card-usd"
+        "credit-card-usd",
+        "savings-usd"
        ],
        "data_window": {
         "from": "2026-06-01",
@@ -1679,7 +1817,7 @@
     },
     {
      "status": "ok",
-     "consent_id": "grant_p06",
+     "consent_id": "grant_budget_assistant",
      "operation": "find_recurring_charges",
      "level": 4,
      "level_name": "grouped summaries",
@@ -1699,7 +1837,7 @@
       },
       "groups": [
        {
-        "group_ref": "g_nxvyvqqnzjwq",
+        "group_ref": "g_hwqkzhspkjzk",
         "category": "mental_health",
         "cadence": "biweekly",
         "currency": "USD",
@@ -1713,7 +1851,7 @@
         "next_expected_month": "2026-12"
        },
        {
-        "group_ref": "g_jxkghsmzswnz",
+        "group_ref": "g_msnnvhkzvgky",
         "category": "utilities",
         "cadence": "monthly",
         "currency": "USD",
@@ -1727,7 +1865,7 @@
         "next_expected_month": "2026-12"
        },
        {
-        "group_ref": "g_hynypnwnpxxs",
+        "group_ref": "g_wphgzxpjkyhp",
         "category": "subscriptions",
         "cadence": "monthly",
         "currency": "USD",
@@ -1741,7 +1879,7 @@
         "next_expected_month": "2026-12"
        },
        {
-        "group_ref": "g_kgkrsrtmmypr",
+        "group_ref": "g_kqkztwqwvwgg",
         "category": "fitness",
         "cadence": "monthly",
         "currency": "USD",
@@ -1755,7 +1893,7 @@
         "next_expected_month": null
        },
        {
-        "group_ref": "g_yrxmnnmqytzt",
+        "group_ref": "g_sxtxrhzqxynr",
         "category": "medical",
         "cadence": "monthly",
         "currency": "USD",
@@ -1769,7 +1907,7 @@
         "next_expected_month": "2026-12"
        },
        {
-        "group_ref": "g_wmkrgrrhmxrz",
+        "group_ref": "g_gmgkjnvwhskz",
         "category": "insurance",
         "cadence": "monthly",
         "currency": "USD",
@@ -1783,7 +1921,7 @@
         "next_expected_month": "2026-12"
        },
        {
-        "group_ref": "g_kjvgwsrzxntv",
+        "group_ref": "g_pyzxjwjjnprv",
         "category": "housing",
         "cadence": "monthly",
         "currency": "USD",
@@ -1797,7 +1935,7 @@
         "next_expected_month": "2026-12"
        },
        {
-        "group_ref": "g_mtrktjrpkqqk",
+        "group_ref": "g_kjrqtywjjkvn",
         "category": "utilities",
         "cadence": "monthly",
         "currency": "USD",
@@ -1811,7 +1949,7 @@
         "next_expected_month": "2026-12"
        },
        {
-        "group_ref": "g_txtyqqxyyjpw",
+        "group_ref": "g_vhtgwtsnjjnq",
         "category": "subscriptions",
         "cadence": "monthly",
         "currency": "USD",
@@ -1830,7 +1968,7 @@
         }
        },
        {
-        "group_ref": "g_svrxhkyzrjhh",
+        "group_ref": "g_kqnpqwhqyqvv",
         "category": "utilities",
         "cadence": "monthly",
         "currency": "USD",
@@ -1844,7 +1982,7 @@
         "next_expected_month": "2026-12"
        },
        {
-        "group_ref": "g_tggtvsrggrzk",
+        "group_ref": "g_hrqvgxxjjhyt",
         "category": "debt_payments",
         "cadence": "monthly",
         "currency": "USD",
@@ -1858,7 +1996,7 @@
         "next_expected_month": "2026-12"
        },
        {
-        "group_ref": "g_jwhsgzyvtmnh",
+        "group_ref": "g_syphqspyswqs",
         "category": "subscriptions",
         "cadence": "monthly",
         "currency": "USD",
@@ -1930,34 +2068,50 @@
      "args": {},
      "status": "ok",
      "reason": null,
-     "response_bytes": 3296
+     "response_bytes": 3796
     },
     {
      "seq": 2,
      "tool": "get_balance_summary",
      "args": {
-      "consent_id": "grant_p07",
+      "consent_id": "grant_budget_assistant",
       "level": 5,
-      "request_id": "p07-balance"
+      "request_id": "p07-balance",
+      "accounts": [
+       "checking-usd",
+       "credit-card-usd"
+      ]
      },
      "status": "ok",
      "reason": null,
-     "response_bytes": 671
+     "response_bytes": 684
     },
     {
      "seq": 3,
      "tool": "find_recurring_charges",
      "args": {
-      "consent_id": "grant_p07",
-      "request_id": "p07-recurring"
+      "consent_id": "grant_budget_assistant",
+      "request_id": "p07-recurring",
+      "accounts": [
+       "checking-usd",
+       "credit-card-usd"
+      ],
+      "months": [
+       "2026-06",
+       "2026-07",
+       "2026-08",
+       "2026-09",
+       "2026-10",
+       "2026-11"
+      ]
      },
      "status": "ok",
      "reason": null,
-     "response_bytes": 4323
+     "response_bytes": 4336
     }
    ],
-   "bank_calls": 5,
-   "bytes_excluding_discovery": 4994,
+   "bank_calls": 9,
+   "bytes_excluding_discovery": 5020,
    "exposure": {
     "identity_fields": [],
     "full_account_numbers": 0,
@@ -1973,9 +2127,9 @@
      "mental_health"
     ],
     "sensitive_items": 2,
-    "response_bytes": 8290,
-    "response_fields": 265,
-    "approx_tokens": 2073
+    "response_bytes": 8816,
+    "response_fields": 277,
+    "approx_tokens": 2204
    },
    "responses": [
     {
@@ -1983,21 +2137,37 @@
      "client": "Budget Assistant (demo)",
      "grants": [
       {
-       "consent_id": "grant_p07",
-       "task": "payment_coverage",
-       "task_description": "Can I cover next month's payments?",
+       "consent_id": "grant_budget_assistant",
+       "purposes": [
+        "budgeting",
+        "personal_finance_management",
+        "payments"
+       ],
+       "purpose_descriptions": {
+        "budgeting": "Budgeting: where money goes, spending totals and categories, cash flow, subscriptions",
+        "personal_finance_management": "Personal finance management: balances and individual transactions, such as checking a charge or a duplicate",
+        "payments": "Payments: set up a deposit or payment and check funds for upcoming payments"
+       },
        "operations": [
-        "get_balance_summary",
+        "compute_spending_total",
+        "group_spending",
         "compute_cashflow",
-        "find_recurring_charges"
+        "find_recurring_charges",
+        "get_balance_summary",
+        "get_account_numbers",
+        "get_permitted_transactions"
        ],
        "data_categories": [
+        "account_details",
         "balances",
-        "transactions"
+        "transactions",
+        "income"
        ],
        "accounts": [
+        "checking-eur",
         "checking-usd",
-        "credit-card-usd"
+        "credit-card-usd",
+        "savings-usd"
        ],
        "data_window": {
         "from": "2026-06-01",
@@ -2119,7 +2289,7 @@
     },
     {
      "status": "ok",
-     "consent_id": "grant_p07",
+     "consent_id": "grant_budget_assistant",
      "operation": "get_balance_summary",
      "level": 5,
      "level_name": "task-specific answer",
@@ -2156,7 +2326,7 @@
     },
     {
      "status": "ok",
-     "consent_id": "grant_p07",
+     "consent_id": "grant_budget_assistant",
      "operation": "find_recurring_charges",
      "level": 4,
      "level_name": "grouped summaries",
@@ -2176,7 +2346,7 @@
       },
       "groups": [
        {
-        "group_ref": "g_whmjnrqrttsw",
+        "group_ref": "g_hwqkzhspkjzk",
         "category": "mental_health",
         "cadence": "biweekly",
         "currency": "USD",
@@ -2190,7 +2360,7 @@
         "next_expected_month": "2026-12"
        },
        {
-        "group_ref": "g_sxnzgtxrtqqm",
+        "group_ref": "g_msnnvhkzvgky",
         "category": "utilities",
         "cadence": "monthly",
         "currency": "USD",
@@ -2204,7 +2374,7 @@
         "next_expected_month": "2026-12"
        },
        {
-        "group_ref": "g_ngqnknjjmnhn",
+        "group_ref": "g_wphgzxpjkyhp",
         "category": "subscriptions",
         "cadence": "monthly",
         "currency": "USD",
@@ -2218,7 +2388,7 @@
         "next_expected_month": "2026-12"
        },
        {
-        "group_ref": "g_mrvkqkxhpnqt",
+        "group_ref": "g_kqkztwqwvwgg",
         "category": "fitness",
         "cadence": "monthly",
         "currency": "USD",
@@ -2232,7 +2402,7 @@
         "next_expected_month": null
        },
        {
-        "group_ref": "g_xyvpxzzgzgmt",
+        "group_ref": "g_sxtxrhzqxynr",
         "category": "medical",
         "cadence": "monthly",
         "currency": "USD",
@@ -2246,7 +2416,7 @@
         "next_expected_month": "2026-12"
        },
        {
-        "group_ref": "g_rjgmzsrspvjz",
+        "group_ref": "g_gmgkjnvwhskz",
         "category": "insurance",
         "cadence": "monthly",
         "currency": "USD",
@@ -2260,7 +2430,7 @@
         "next_expected_month": "2026-12"
        },
        {
-        "group_ref": "g_kwhwjgggnhts",
+        "group_ref": "g_pyzxjwjjnprv",
         "category": "housing",
         "cadence": "monthly",
         "currency": "USD",
@@ -2274,7 +2444,7 @@
         "next_expected_month": "2026-12"
        },
        {
-        "group_ref": "g_twsqpjrgyvyw",
+        "group_ref": "g_kjrqtywjjkvn",
         "category": "utilities",
         "cadence": "monthly",
         "currency": "USD",
@@ -2288,7 +2458,7 @@
         "next_expected_month": "2026-12"
        },
        {
-        "group_ref": "g_vgvxyttksksv",
+        "group_ref": "g_vhtgwtsnjjnq",
         "category": "subscriptions",
         "cadence": "monthly",
         "currency": "USD",
@@ -2307,7 +2477,7 @@
         }
        },
        {
-        "group_ref": "g_jrsmjsnvkmvw",
+        "group_ref": "g_kqnpqwhqyqvv",
         "category": "utilities",
         "cadence": "monthly",
         "currency": "USD",
@@ -2321,7 +2491,7 @@
         "next_expected_month": "2026-12"
        },
        {
-        "group_ref": "g_ryswqzvmymtw",
+        "group_ref": "g_hrqvgxxjjhyt",
         "category": "debt_payments",
         "cadence": "monthly",
         "currency": "USD",
@@ -2335,7 +2505,7 @@
         "next_expected_month": "2026-12"
        },
        {
-        "group_ref": "g_vxvrhkqkyznt",
+        "group_ref": "g_syphqspyswqs",
         "category": "subscriptions",
         "cadence": "monthly",
         "currency": "USD",
@@ -2411,34 +2581,46 @@
      "args": {},
      "status": "ok",
      "reason": null,
-     "response_bytes": 3234
+     "response_bytes": 3796
     },
     {
      "seq": 2,
      "tool": "get_permitted_transactions",
      "args": {
-      "consent_id": "grant_p08",
-      "request_id": "rows-l3"
+      "consent_id": "grant_budget_assistant",
+      "request_id": "rows-l3",
+      "accounts": [
+       "credit-card-usd"
+      ],
+      "months": [
+       "2026-11"
+      ]
      },
      "status": "ok",
      "reason": null,
-     "response_bytes": 3496
+     "response_bytes": 3509
     },
     {
      "seq": 3,
      "tool": "get_permitted_transactions",
      "args": {
-      "consent_id": "grant_p08",
+      "consent_id": "grant_budget_assistant",
       "level": 2,
-      "request_id": "rows-l2"
+      "request_id": "rows-l2",
+      "accounts": [
+       "credit-card-usd"
+      ],
+      "months": [
+       "2026-11"
+      ]
      },
      "status": "ok",
      "reason": null,
-     "response_bytes": 6785
+     "response_bytes": 6798
     }
    ],
-   "bank_calls": 3,
-   "bytes_excluding_discovery": 10281,
+   "bank_calls": 9,
+   "bytes_excluding_discovery": 10307,
    "exposure": {
     "identity_fields": [],
     "full_account_numbers": 0,
@@ -2458,9 +2640,9 @@
      "mental_health"
     ],
     "sensitive_items": 5,
-    "response_bytes": 13515,
-    "response_fields": 493,
-    "approx_tokens": 3379
+    "response_bytes": 14103,
+    "response_fields": 509,
+    "approx_tokens": 3526
    },
    "responses": [
     {
@@ -2468,20 +2650,40 @@
      "client": "Budget Assistant (demo)",
      "grants": [
       {
-       "consent_id": "grant_p08",
-       "task": "charge_investigation",
-       "task_description": "What is this particular charge?",
+       "consent_id": "grant_budget_assistant",
+       "purposes": [
+        "budgeting",
+        "personal_finance_management",
+        "payments"
+       ],
+       "purpose_descriptions": {
+        "budgeting": "Budgeting: where money goes, spending totals and categories, cash flow, subscriptions",
+        "personal_finance_management": "Personal finance management: balances and individual transactions, such as checking a charge or a duplicate",
+        "payments": "Payments: set up a deposit or payment and check funds for upcoming payments"
+       },
        "operations": [
+        "compute_spending_total",
+        "group_spending",
+        "compute_cashflow",
+        "find_recurring_charges",
+        "get_balance_summary",
+        "get_account_numbers",
         "get_permitted_transactions"
        ],
        "data_categories": [
-        "transactions"
+        "account_details",
+        "balances",
+        "transactions",
+        "income"
        ],
        "accounts": [
-        "credit-card-usd"
+        "checking-eur",
+        "checking-usd",
+        "credit-card-usd",
+        "savings-usd"
        ],
        "data_window": {
-        "from": "2026-11-01",
+        "from": "2026-06-01",
         "to_exclusive": "2026-12-01"
        },
        "restriction_level": 1,
@@ -2600,7 +2802,7 @@
     },
     {
      "status": "ok",
-     "consent_id": "grant_p08",
+     "consent_id": "grant_budget_assistant",
      "operation": "get_permitted_transactions",
      "level": 3,
      "level_name": "categorized transactions",
@@ -2814,7 +3016,7 @@
     },
     {
      "status": "ok",
-     "consent_id": "grant_p08",
+     "consent_id": "grant_budget_assistant",
      "operation": "get_permitted_transactions",
      "level": 2,
      "level_name": "identity-masked records",
@@ -2829,7 +3031,7 @@
       },
       "rows": [
        {
-        "ref": "r_mkjpxrzntvzv",
+        "ref": "r_gxwswssxnzrp",
         "date": "2026-11-01",
         "merchant": "QUICKFUEL #118",
         "amount": "41.20",
@@ -2841,7 +3043,7 @@
         "account_number_masked": "xxxx0042"
        },
        {
-        "ref": "r_jtvrkpzgpvzg",
+        "ref": "r_kkgkqmyqjxhh",
         "date": "2026-11-04",
         "merchant": "CORNER CAFE",
         "amount": "6.75",
@@ -2853,7 +3055,7 @@
         "account_number_masked": "xxxx0042"
        },
        {
-        "ref": "r_ghhpkhvqqnms",
+        "ref": "r_nkqgypvjyjhp",
         "date": "2026-11-05",
         "merchant": "STREAMFLIX.COM SUBSCRIPTION",
         "amount": "17.99",
@@ -2865,7 +3067,7 @@
         "account_number_masked": "xxxx0042"
        },
        {
-        "ref": "r_smtshmqjjzth",
+        "ref": "r_yxvtqwymvzsg",
         "date": "2026-11-06",
         "merchant": "THE GREEN BOWL",
         "amount": "19.65",
@@ -2877,7 +3079,7 @@
         "account_number_masked": "xxxx0042"
        },
        {
-        "ref": "r_vmyhxzjtvtmk",
+        "ref": "r_rmrmtkwrwgqk",
         "date": "2026-11-07",
         "merchant": "FRESHMART #0412",
         "amount": "120.15",
@@ -2889,7 +3091,7 @@
         "account_number_masked": "xxxx0042"
        },
        {
-        "ref": "r_rgwgysmmhjws",
+        "ref": "r_nzhwvttxvqgp",
         "date": "2026-11-10",
         "merchant": "BRIGHTPATH BEHAVIORAL HEALTH COPAY",
         "amount": "40.00",
@@ -2901,7 +3103,7 @@
         "account_number_masked": "xxxx0042"
        },
        {
-        "ref": "r_vjwgqysryggn",
+        "ref": "r_xnjwvtthznrh",
         "date": "2026-11-11",
         "merchant": "QUICKFUEL #118",
         "amount": "38.75",
@@ -2913,7 +3115,7 @@
         "account_number_masked": "xxxx0042"
        },
        {
-        "ref": "r_pyjswwvxqxmp",
+        "ref": "r_gryrjsggrzhr",
         "date": "2026-11-11",
         "merchant": "CORNER CAFE",
         "amount": "6.75",
@@ -2925,7 +3127,7 @@
         "account_number_masked": "xxxx0042"
        },
        {
-        "ref": "r_thrhkwyvxywh",
+        "ref": "r_xzhgsxhhzjzn",
         "date": "2026-11-11",
         "merchant": "GREENLEAF PHARMACY #22 RX",
         "amount": "23.50",
@@ -2937,7 +3139,7 @@
         "account_number_masked": "xxxx0042"
        },
        {
-        "ref": "r_hmpwxrxmqgtm",
+        "ref": "r_gtkwtgmkkxns",
         "date": "2026-11-12",
         "merchant": "NORTHSIDE PIZZA CO",
         "amount": "38.40",
@@ -2950,7 +3152,7 @@
         "possible_duplicate": true
        },
        {
-        "ref": "r_hpmpgrvgxvjt",
+        "ref": "r_zsrmgmrxskzx",
         "date": "2026-11-12",
         "merchant": "NORTHSIDE PIZZA CO",
         "amount": "38.40",
@@ -2963,7 +3165,7 @@
         "possible_duplicate": true
        },
        {
-        "ref": "r_qrwmsphjqhqz",
+        "ref": "r_qktnrwrjxwvw",
         "date": "2026-11-14",
         "merchant": "FRESHMART #0412",
         "amount": "76.48",
@@ -2975,7 +3177,7 @@
         "account_number_masked": "xxxx0042"
        },
        {
-        "ref": "r_jrxmyxyxrqpq",
+        "ref": "r_sgjtmsgxjktw",
         "date": "2026-11-18",
         "merchant": "TUNEWAVE MUSIC PREMIUM",
         "amount": "10.99",
@@ -2987,7 +3189,7 @@
         "account_number_masked": "xxxx0042"
        },
        {
-        "ref": "r_tktztyhpqvsv",
+        "ref": "r_sxyhggpgwvyp",
         "date": "2026-11-18",
         "merchant": "CORNER CAFE",
         "amount": "6.75",
@@ -2999,7 +3201,7 @@
         "account_number_masked": "xxxx0042"
        },
        {
-        "ref": "r_kyrhtxyhtyvq",
+        "ref": "r_xhmwyhtsxwvx",
         "date": "2026-11-19",
         "merchant": "RIVERSIDE ONCOLOGY ASSOCIATES",
         "amount": "75.00",
@@ -3011,7 +3213,7 @@
         "account_number_masked": "xxxx0042"
        },
        {
-        "ref": "r_rhknysnkgzjq",
+        "ref": "r_tnjjshtkmnrp",
         "date": "2026-11-20",
         "merchant": "LUNA TAQUERIA",
         "amount": "27.80",
@@ -3023,7 +3225,7 @@
         "account_number_masked": "xxxx0042"
        },
        {
-        "ref": "r_rjzgnsqwknrg",
+        "ref": "r_kqnrtmphwvjs",
         "date": "2026-11-21",
         "merchant": "QUICKFUEL #118",
         "amount": "45.60",
@@ -3035,7 +3237,7 @@
         "account_number_masked": "xxxx0042"
        },
        {
-        "ref": "r_yvzrmjpyhjkp",
+        "ref": "r_xvnvrvjvnmgq",
         "date": "2026-11-21",
         "merchant": "FRESHMART #0412",
         "amount": "84.12",
@@ -3047,7 +3249,7 @@
         "account_number_masked": "xxxx0042"
        },
        {
-        "ref": "r_hvzxnnhtkrww",
+        "ref": "r_sjykytvxpynr",
         "date": "2026-11-22",
         "merchant": "PAYMENT RECEIVED - THANK YOU",
         "amount": "1449.08",
@@ -3059,7 +3261,7 @@
         "account_number_masked": "xxxx0042"
        },
        {
-        "ref": "r_mnqhsjqxshsh",
+        "ref": "r_kkkswpkryzzm",
         "date": "2026-11-24",
         "merchant": "BRIGHTPATH BEHAVIORAL HEALTH COPAY",
         "amount": "40.00",
@@ -3071,7 +3273,7 @@
         "account_number_masked": "xxxx0042"
        },
        {
-        "ref": "r_vxjhnqxhvypj",
+        "ref": "r_xghxwgmkxnxj",
         "date": "2026-11-25",
         "merchant": "CLOUDBOX STORAGE 200GB",
         "amount": "2.99",
@@ -3083,7 +3285,7 @@
         "account_number_masked": "xxxx0042"
        },
        {
-        "ref": "r_grjxnhtmktkx",
+        "ref": "r_vywhnzxzsswk",
         "date": "2026-11-25",
         "merchant": "CORNER CAFE",
         "amount": "6.75",
@@ -3095,7 +3297,7 @@
         "account_number_masked": "xxxx0042"
        },
        {
-        "ref": "r_xwxjhqxhjtwg",
+        "ref": "r_zwstkyvzmypv",
         "date": "2026-11-27",
         "merchant": "LUNA TAQUERIA",
         "amount": "27.80",
@@ -3107,7 +3309,7 @@
         "account_number_masked": "xxxx0042"
        },
        {
-        "ref": "r_qkxwpsrpqqyr",
+        "ref": "r_qyqgwgzrhqmv",
         "date": "2026-11-28",
         "merchant": "FRESHMART #0412",
         "amount": "88.64",
@@ -3119,7 +3321,7 @@
         "account_number_masked": "xxxx0042"
        },
        {
-        "ref": "r_qswthgjwrjrv",
+        "ref": "r_vwhmspqkywjh",
         "date": "2026-11-28",
         "merchant": "SEASIDE INN HOTEL HOLD",
         "amount": "150.00",
@@ -3185,34 +3387,46 @@
      "args": {},
      "status": "ok",
      "reason": null,
-     "response_bytes": 3234
+     "response_bytes": 3796
     },
     {
      "seq": 2,
      "tool": "get_permitted_transactions",
      "args": {
-      "consent_id": "grant_p09",
-      "request_id": "rows-l3"
+      "consent_id": "grant_budget_assistant",
+      "request_id": "rows-l3",
+      "accounts": [
+       "credit-card-usd"
+      ],
+      "months": [
+       "2026-09"
+      ]
      },
      "status": "ok",
      "reason": null,
-     "response_bytes": 3812
+     "response_bytes": 3825
     },
     {
      "seq": 3,
      "tool": "get_permitted_transactions",
      "args": {
-      "consent_id": "grant_p09",
+      "consent_id": "grant_budget_assistant",
       "level": 2,
-      "request_id": "rows-l2"
+      "request_id": "rows-l2",
+      "accounts": [
+       "credit-card-usd"
+      ],
+      "months": [
+       "2026-09"
+      ]
      },
      "status": "ok",
      "reason": null,
-     "response_bytes": 6708
+     "response_bytes": 6721
     }
    ],
-   "bank_calls": 3,
-   "bytes_excluding_discovery": 10520,
+   "bank_calls": 9,
+   "bytes_excluding_discovery": 10546,
    "exposure": {
     "identity_fields": [],
     "full_account_numbers": 0,
@@ -3234,9 +3448,9 @@
      "mental_health"
     ],
     "sensitive_items": 7,
-    "response_bytes": 13754,
-    "response_fields": 507,
-    "approx_tokens": 3439
+    "response_bytes": 14342,
+    "response_fields": 523,
+    "approx_tokens": 3586
    },
    "responses": [
     {
@@ -3244,21 +3458,41 @@
      "client": "Budget Assistant (demo)",
      "grants": [
       {
-       "consent_id": "grant_p09",
-       "task": "charge_investigation",
-       "task_description": "What is this particular charge?",
+       "consent_id": "grant_budget_assistant",
+       "purposes": [
+        "budgeting",
+        "personal_finance_management",
+        "payments"
+       ],
+       "purpose_descriptions": {
+        "budgeting": "Budgeting: where money goes, spending totals and categories, cash flow, subscriptions",
+        "personal_finance_management": "Personal finance management: balances and individual transactions, such as checking a charge or a duplicate",
+        "payments": "Payments: set up a deposit or payment and check funds for upcoming payments"
+       },
        "operations": [
+        "compute_spending_total",
+        "group_spending",
+        "compute_cashflow",
+        "find_recurring_charges",
+        "get_balance_summary",
+        "get_account_numbers",
         "get_permitted_transactions"
        ],
        "data_categories": [
-        "transactions"
+        "account_details",
+        "balances",
+        "transactions",
+        "income"
        ],
        "accounts": [
-        "credit-card-usd"
+        "checking-eur",
+        "checking-usd",
+        "credit-card-usd",
+        "savings-usd"
        ],
        "data_window": {
-        "from": "2026-09-01",
-        "to_exclusive": "2026-10-01"
+        "from": "2026-06-01",
+        "to_exclusive": "2026-12-01"
        },
        "restriction_level": 1,
        "restriction_level_name": "selected raw records",
@@ -3376,7 +3610,7 @@
     },
     {
      "status": "ok",
-     "consent_id": "grant_p09",
+     "consent_id": "grant_budget_assistant",
      "operation": "get_permitted_transactions",
      "level": 3,
      "level_name": "categorized transactions",
@@ -3612,7 +3846,7 @@
     },
     {
      "status": "ok",
-     "consent_id": "grant_p09",
+     "consent_id": "grant_budget_assistant",
      "operation": "get_permitted_transactions",
      "level": 2,
      "level_name": "identity-masked records",
@@ -3627,7 +3861,7 @@
       },
       "rows": [
        {
-        "ref": "r_gyzmtvqgtvwk",
+        "ref": "r_yrpshvsrvmrz",
         "date": "2026-09-01",
         "merchant": "FITPULSE GYM MEMBERSHIP",
         "amount": "39.99",
@@ -3639,7 +3873,7 @@
         "account_number_masked": "xxxx0042"
        },
        {
-        "ref": "r_mjzsmyrpnknq",
+        "ref": "r_rgnkrkkzgtjm",
         "date": "2026-09-01",
         "merchant": "BRIGHTPATH BEHAVIORAL HEALTH COPAY",
         "amount": "40.00",
@@ -3651,7 +3885,7 @@
         "account_number_masked": "xxxx0042"
        },
        {
-        "ref": "r_hwpqwwknvnyy",
+        "ref": "r_mvgphkhggskg",
         "date": "2026-09-02",
         "merchant": "QUICKFUEL #118",
         "amount": "43.15",
@@ -3663,7 +3897,7 @@
         "account_number_masked": "xxxx0042"
        },
        {
-        "ref": "r_qhznwzkrkrms",
+        "ref": "r_nrkmqhhyyjpq",
         "date": "2026-09-02",
         "merchant": "CORNER CAFE",
         "amount": "6.75",
@@ -3675,7 +3909,7 @@
         "account_number_masked": "xxxx0042"
        },
        {
-        "ref": "r_zqvvnmwkrwky",
+        "ref": "r_kshvvkqxkgwj",
         "date": "2026-09-05",
         "merchant": "STREAMFLIX.COM SUBSCRIPTION",
         "amount": "15.49",
@@ -3687,7 +3921,7 @@
         "account_number_masked": "xxxx0042"
        },
        {
-        "ref": "r_zkpqyrqzgmty",
+        "ref": "r_vwykmntkwxwp",
         "date": "2026-09-05",
         "merchant": "FRESHMART #0412",
         "amount": "58.70",
@@ -3699,7 +3933,7 @@
         "account_number_masked": "xxxx0042"
        },
        {
-        "ref": "r_hjxtjqgkyrtk",
+        "ref": "r_pzttjwpzzykp",
         "date": "2026-09-08",
         "merchant": "HARTWELL AND DUNN FAMILY LAW LLP RETAINER",
         "amount": "2500.00",
@@ -3711,7 +3945,7 @@
         "account_number_masked": "xxxx0042"
        },
        {
-        "ref": "r_qqghqwnyppsv",
+        "ref": "r_gsxtmpjkmymn",
         "date": "2026-09-09",
         "merchant": "CORNER CAFE",
         "amount": "6.75",
@@ -3723,7 +3957,7 @@
         "account_number_masked": "xxxx0042"
        },
        {
-        "ref": "r_hzsxpksrxzkz",
+        "ref": "r_nvrynhzgwyth",
         "date": "2026-09-11",
         "merchant": "GREENLEAF PHARMACY #22 RX",
         "amount": "23.50",
@@ -3735,7 +3969,7 @@
         "account_number_masked": "xxxx0042"
        },
        {
-        "ref": "r_sqkxjwrxmqgx",
+        "ref": "r_ntqvtknzhtxr",
         "date": "2026-09-11",
         "merchant": "THE GREEN BOWL",
         "amount": "19.65",
@@ -3747,7 +3981,7 @@
         "account_number_masked": "xxxx0042"
        },
        {
-        "ref": "r_qjqngtmvvzxn",
+        "ref": "r_xkpkrxphwvzm",
         "date": "2026-09-12",
         "merchant": "QUICKFUEL #118",
         "amount": "41.20",
@@ -3759,7 +3993,7 @@
         "account_number_masked": "xxxx0042"
        },
        {
-        "ref": "r_hwhsttkvvjtg",
+        "ref": "r_yvsjggssysnp",
         "date": "2026-09-12",
         "merchant": "FRESHMART #0412",
         "amount": "120.15",
@@ -3771,7 +4005,7 @@
         "account_number_masked": "xxxx0042"
        },
        {
-        "ref": "r_wwsqqvxysxxq",
+        "ref": "r_ysvhwwgvkqnq",
         "date": "2026-09-15",
         "merchant": "BRIGHTPATH BEHAVIORAL HEALTH COPAY",
         "amount": "40.00",
@@ -3783,7 +4017,7 @@
         "account_number_masked": "xxxx0042"
        },
        {
-        "ref": "r_pqgrrxzgqmnp",
+        "ref": "r_sthrvnssxzkq",
         "date": "2026-09-16",
         "merchant": "CORNER CAFE",
         "amount": "6.75",
@@ -3795,7 +4029,7 @@
         "account_number_masked": "xxxx0042"
        },
        {
-        "ref": "r_zwwhxzyskmpv",
+        "ref": "r_znypmjyxzxvx",
         "date": "2026-09-17",
         "merchant": "RIVERSIDE ONCOLOGY ASSOCIATES",
         "amount": "75.00",
@@ -3807,7 +4041,7 @@
         "account_number_masked": "xxxx0042"
        },
        {
-        "ref": "r_mzjxzthkzwgg",
+        "ref": "r_ttrnrjxptpwt",
         "date": "2026-09-18",
         "merchant": "TUNEWAVE MUSIC PREMIUM",
         "amount": "10.99",
@@ -3819,7 +4053,7 @@
         "account_number_masked": "xxxx0042"
        },
        {
-        "ref": "r_vphvngszgjjx",
+        "ref": "r_szmjvvnpqjnt",
         "date": "2026-09-19",
         "merchant": "FRESHMART #0412",
         "amount": "76.48",
@@ -3831,7 +4065,7 @@
         "account_number_masked": "xxxx0042"
        },
        {
-        "ref": "r_hxqttvwvznjk",
+        "ref": "r_gxhsphxsssnh",
         "date": "2026-09-22",
         "merchant": "QUICKFUEL #118",
         "amount": "38.75",
@@ -3843,7 +4077,7 @@
         "account_number_masked": "xxxx0042"
        },
        {
-        "ref": "r_srxgsnmzrzss",
+        "ref": "r_xmrpxynzxqqr",
         "date": "2026-09-22",
         "merchant": "PAYMENT RECEIVED - THANK YOU",
         "amount": "1585.30",
@@ -3855,7 +4089,7 @@
         "account_number_masked": "xxxx0042"
        },
        {
-        "ref": "r_ymwgjvqthgqy",
+        "ref": "r_wwwkmghvsryy",
         "date": "2026-09-23",
         "merchant": "CORNER CAFE",
         "amount": "6.75",
@@ -3867,7 +4101,7 @@
         "account_number_masked": "xxxx0042"
        },
        {
-        "ref": "r_kvzwwwrgxztx",
+        "ref": "r_khshgnnpknkj",
         "date": "2026-09-25",
         "merchant": "CLOUDBOX STORAGE 200GB",
         "amount": "2.99",
@@ -3879,7 +4113,7 @@
         "account_number_masked": "xxxx0042"
        },
        {
-        "ref": "r_kzvxxkwmyswp",
+        "ref": "r_yyrwympzhtrs",
         "date": "2026-09-25",
         "merchant": "LUNA TAQUERIA",
         "amount": "27.80",
@@ -3891,7 +4125,7 @@
         "account_number_masked": "xxxx0042"
        },
        {
-        "ref": "r_ypnzzqkvxggv",
+        "ref": "r_khzygymtwgmx",
         "date": "2026-09-26",
         "merchant": "FRESHMART #0412",
         "amount": "84.12",
@@ -3903,7 +4137,7 @@
         "account_number_masked": "xxxx0042"
        },
        {
-        "ref": "r_mtpjxnpspnnm",
+        "ref": "r_wvpjsxxwzhtx",
         "date": "2026-09-29",
         "merchant": "BRIGHTPATH BEHAVIORAL HEALTH COPAY",
         "amount": "40.00",
@@ -3915,7 +4149,7 @@
         "account_number_masked": "xxxx0042"
        },
        {
-        "ref": "r_jhxpkskkrnwr",
+        "ref": "r_jwsghmvqrpjj",
         "date": "2026-09-30",
         "merchant": "CORNER CAFE",
         "amount": "6.75",
@@ -3977,26 +4211,30 @@
      "args": {},
      "status": "ok",
      "reason": null,
-     "response_bytes": 3253
+     "response_bytes": 3796
     },
     {
      "seq": 2,
      "tool": "group_spending",
      "args": {
-      "consent_id": "grant_p10",
+      "consent_id": "grant_budget_assistant",
       "group_by": "category",
       "months": [
        "2026-10"
       ],
-      "request_id": "p10-groups"
+      "request_id": "p10-groups",
+      "accounts": [
+       "checking-usd",
+       "credit-card-usd"
+      ]
      },
      "status": "ok",
      "reason": null,
-     "response_bytes": 1648
+     "response_bytes": 1661
     }
    ],
-   "bank_calls": 5,
-   "bytes_excluding_discovery": 1648,
+   "bank_calls": 9,
+   "bytes_excluding_discovery": 1661,
    "exposure": {
     "identity_fields": [],
     "full_account_numbers": 0,
@@ -4013,9 +4251,9 @@
      "mental_health"
     ],
     "sensitive_items": 3,
-    "response_bytes": 4901,
-    "response_fields": 131,
-    "approx_tokens": 1226
+    "response_bytes": 5457,
+    "response_fields": 145,
+    "approx_tokens": 1365
    },
    "responses": [
     {
@@ -4023,23 +4261,41 @@
      "client": "Budget Assistant (demo)",
      "grants": [
       {
-       "consent_id": "grant_p10",
-       "task": "spending_breakdown",
-       "task_description": "Where is my money going?",
+       "consent_id": "grant_budget_assistant",
+       "purposes": [
+        "budgeting",
+        "personal_finance_management",
+        "payments"
+       ],
+       "purpose_descriptions": {
+        "budgeting": "Budgeting: where money goes, spending totals and categories, cash flow, subscriptions",
+        "personal_finance_management": "Personal finance management: balances and individual transactions, such as checking a charge or a duplicate",
+        "payments": "Payments: set up a deposit or payment and check funds for upcoming payments"
+       },
        "operations": [
         "compute_spending_total",
-        "group_spending"
+        "group_spending",
+        "compute_cashflow",
+        "find_recurring_charges",
+        "get_balance_summary",
+        "get_account_numbers",
+        "get_permitted_transactions"
        ],
        "data_categories": [
-        "transactions"
+        "account_details",
+        "balances",
+        "transactions",
+        "income"
        ],
        "accounts": [
+        "checking-eur",
         "checking-usd",
-        "credit-card-usd"
+        "credit-card-usd",
+        "savings-usd"
        ],
        "data_window": {
-        "from": "2026-10-01",
-        "to_exclusive": "2026-11-01"
+        "from": "2026-06-01",
+        "to_exclusive": "2026-12-01"
        },
        "restriction_level": 1,
        "restriction_level_name": "selected raw records",
@@ -4157,7 +4413,7 @@
     },
     {
      "status": "ok",
-     "consent_id": "grant_p10",
+     "consent_id": "grant_budget_assistant",
      "operation": "group_spending",
      "level": 4,
      "level_name": "grouped summaries",
@@ -4289,13 +4545,13 @@
      "args": {},
      "status": "ok",
      "reason": null,
-     "response_bytes": 3234
+     "response_bytes": 3767
     },
     {
      "seq": 2,
      "tool": "get_account_numbers",
      "args": {
-      "consent_id": "grant_p01",
+      "consent_id": "grant_budget_assistant",
       "accounts": [
        "checking-usd"
       ],
@@ -4303,7 +4559,7 @@
      },
      "status": "approval_required",
      "reason": "approval_required",
-     "response_bytes": 463
+     "response_bytes": 476
     },
     {
      "seq": 3,
@@ -4311,7 +4567,7 @@
      "args": {
       "operation": "get_account_numbers",
       "reason": "The user asked for these numbers to fill in a direct-deposit form.",
-      "consent_id": "grant_p01",
+      "consent_id": "grant_budget_assistant",
       "level": 1,
       "months": [
        "2026-06",
@@ -4331,7 +4587,7 @@
      },
      "status": "ok",
      "reason": null,
-     "response_bytes": 804
+     "response_bytes": 817
     },
     {
      "seq": 4,
@@ -4341,11 +4597,11 @@
      },
      "status": "ok",
      "reason": null,
-     "response_bytes": 804
+     "response_bytes": 817
     }
    ],
    "bank_calls": 0,
-   "bytes_excluding_discovery": 2071,
+   "bytes_excluding_discovery": 2110,
    "exposure": {
     "identity_fields": [],
     "full_account_numbers": 0,
@@ -4358,9 +4614,9 @@
     "sensitive_merchant_names": [],
     "sensitive_category_values": [],
     "sensitive_items": 0,
-    "response_bytes": 5305,
-    "response_fields": 96,
-    "approx_tokens": 1327
+    "response_bytes": 5877,
+    "response_fields": 112,
+    "approx_tokens": 1470
    },
    "responses": [
     {
@@ -4368,17 +4624,37 @@
      "client": "Budget Assistant (demo)",
      "grants": [
       {
-       "consent_id": "grant_p01",
-       "task": "account_verification",
-       "task_description": "Share my account and routing numbers for a deposit or payment setup",
+       "consent_id": "grant_budget_assistant",
+       "purposes": [
+        "budgeting",
+        "personal_finance_management",
+        "payments"
+       ],
+       "purpose_descriptions": {
+        "budgeting": "Budgeting: where money goes, spending totals and categories, cash flow, subscriptions",
+        "personal_finance_management": "Personal finance management: balances and individual transactions, such as checking a charge or a duplicate",
+        "payments": "Payments: set up a deposit or payment and check funds for upcoming payments"
+       },
        "operations": [
-        "get_account_numbers"
+        "compute_spending_total",
+        "group_spending",
+        "compute_cashflow",
+        "find_recurring_charges",
+        "get_balance_summary",
+        "get_account_numbers",
+        "get_permitted_transactions"
        ],
        "data_categories": [
-        "account_details"
+        "account_details",
+        "balances",
+        "transactions",
+        "income"
        ],
        "accounts": [
-        "checking-usd"
+        "checking-eur",
+        "checking-usd",
+        "credit-card-usd",
+        "savings-usd"
        ],
        "data_window": {
         "from": "2026-06-01",
@@ -4500,7 +4776,7 @@
      "operation": "get_account_numbers",
      "reason": "approval_required",
      "message": "This request needs more than the current consent allows. Ask the user with request_additional_consent; nothing was released.",
-     "consent_id": "grant_p01",
+     "consent_id": "grant_budget_assistant",
      "suggested_scope": {
       "operation": "get_account_numbers",
       "level": 1,
@@ -4523,7 +4799,7 @@
     },
     {
      "status": "ok",
-     "consent_id": "grant_p01",
+     "consent_id": "grant_budget_assistant",
      "approval_id": "appr_pvrpvjqkzzkmzwyh",
      "approval_status": "pending",
      "mfa_required": true,
@@ -4533,7 +4809,7 @@
     },
     {
      "status": "ok",
-     "consent_id": "grant_p01",
+     "consent_id": "grant_budget_assistant",
      "approval_id": "appr_pvrpvjqkzzkmzwyh",
      "approval_status": "pending",
      "mfa_required": true,
@@ -4571,22 +4847,26 @@
      "args": {},
      "status": "ok",
      "reason": null,
-     "response_bytes": 3248
+     "response_bytes": 3767
     },
     {
      "seq": 2,
      "tool": "get_balance_summary",
      "args": {
-      "consent_id": "grant_p02",
-      "level": 5
+      "consent_id": "grant_budget_assistant",
+      "level": 5,
+      "accounts": [
+       "checking-usd",
+       "savings-usd"
+      ]
      },
      "status": "ok",
      "reason": null,
-     "response_bytes": 680
+     "response_bytes": 693
     }
    ],
-   "bank_calls": 5,
-   "bytes_excluding_discovery": 680,
+   "bank_calls": 9,
+   "bytes_excluding_discovery": 693,
    "exposure": {
     "identity_fields": [],
     "full_account_numbers": 0,
@@ -4599,9 +4879,9 @@
     "sensitive_merchant_names": [],
     "sensitive_category_values": [],
     "sensitive_items": 0,
-    "response_bytes": 3928,
-    "response_fields": 89,
-    "approx_tokens": 982
+    "response_bytes": 4460,
+    "response_fields": 102,
+    "approx_tokens": 1115
    },
    "responses": [
     {
@@ -4609,19 +4889,36 @@
      "client": "Budget Assistant (demo)",
      "grants": [
       {
-       "consent_id": "grant_p02",
-       "task": "payment_coverage",
-       "task_description": "Can I cover next month's payments?",
+       "consent_id": "grant_budget_assistant",
+       "purposes": [
+        "budgeting",
+        "personal_finance_management",
+        "payments"
+       ],
+       "purpose_descriptions": {
+        "budgeting": "Budgeting: where money goes, spending totals and categories, cash flow, subscriptions",
+        "personal_finance_management": "Personal finance management: balances and individual transactions, such as checking a charge or a duplicate",
+        "payments": "Payments: set up a deposit or payment and check funds for upcoming payments"
+       },
        "operations": [
-        "get_balance_summary",
+        "compute_spending_total",
+        "group_spending",
         "compute_cashflow",
-        "find_recurring_charges"
+        "find_recurring_charges",
+        "get_balance_summary",
+        "get_account_numbers",
+        "get_permitted_transactions"
        ],
        "data_categories": [
-        "balances"
+        "account_details",
+        "balances",
+        "transactions",
+        "income"
        ],
        "accounts": [
+        "checking-eur",
         "checking-usd",
+        "credit-card-usd",
         "savings-usd"
        ],
        "data_window": {
@@ -4741,7 +5038,7 @@
     },
     {
      "status": "ok",
-     "consent_id": "grant_p02",
+     "consent_id": "grant_budget_assistant",
      "operation": "get_balance_summary",
      "level": 5,
      "level_name": "task-specific answer",
@@ -4806,25 +5103,29 @@
      "args": {},
      "status": "ok",
      "reason": null,
-     "response_bytes": 3208
+     "response_bytes": 3767
     },
     {
      "seq": 2,
      "tool": "compute_spending_total",
      "args": {
-      "consent_id": "grant_p03",
+      "consent_id": "grant_budget_assistant",
       "months": [
        "2026-09"
       ],
-      "request_id": "p03-total"
+      "request_id": "p03-total",
+      "accounts": [
+       "checking-usd",
+       "credit-card-usd"
+      ]
      },
      "status": "ok",
      "reason": null,
-     "response_bytes": 910
+     "response_bytes": 923
     }
    ],
-   "bank_calls": 5,
-   "bytes_excluding_discovery": 910,
+   "bank_calls": 9,
+   "bytes_excluding_discovery": 923,
    "exposure": {
     "identity_fields": [],
     "full_account_numbers": 0,
@@ -4837,9 +5138,9 @@
     "sensitive_merchant_names": [],
     "sensitive_category_values": [],
     "sensitive_items": 0,
-    "response_bytes": 4118,
-    "response_fields": 89,
-    "approx_tokens": 1030
+    "response_bytes": 4690,
+    "response_fields": 104,
+    "approx_tokens": 1173
    },
    "responses": [
     {
@@ -4847,22 +5148,41 @@
      "client": "Budget Assistant (demo)",
      "grants": [
       {
-       "consent_id": "grant_p03",
-       "task": "monthly_spending_total",
-       "task_description": "How much did I spend?",
+       "consent_id": "grant_budget_assistant",
+       "purposes": [
+        "budgeting",
+        "personal_finance_management",
+        "payments"
+       ],
+       "purpose_descriptions": {
+        "budgeting": "Budgeting: where money goes, spending totals and categories, cash flow, subscriptions",
+        "personal_finance_management": "Personal finance management: balances and individual transactions, such as checking a charge or a duplicate",
+        "payments": "Payments: set up a deposit or payment and check funds for upcoming payments"
+       },
        "operations": [
-        "compute_spending_total"
+        "compute_spending_total",
+        "group_spending",
+        "compute_cashflow",
+        "find_recurring_charges",
+        "get_balance_summary",
+        "get_account_numbers",
+        "get_permitted_transactions"
        ],
        "data_categories": [
-        "transactions"
+        "account_details",
+        "balances",
+        "transactions",
+        "income"
        ],
        "accounts": [
+        "checking-eur",
         "checking-usd",
-        "credit-card-usd"
+        "credit-card-usd",
+        "savings-usd"
        ],
        "data_window": {
-        "from": "2026-09-01",
-        "to_exclusive": "2026-10-01"
+        "from": "2026-06-01",
+        "to_exclusive": "2026-12-01"
        },
        "restriction_level": 3,
        "restriction_level_name": "categorized transactions",
@@ -4977,7 +5297,7 @@
     },
     {
      "status": "ok",
-     "consent_id": "grant_p03",
+     "consent_id": "grant_budget_assistant",
      "operation": "compute_spending_total",
      "level": 5,
      "level_name": "task-specific answer",
@@ -5050,27 +5370,31 @@
      "args": {},
      "status": "ok",
      "reason": null,
-     "response_bytes": 3224
+     "response_bytes": 3767
     },
     {
      "seq": 2,
      "tool": "group_spending",
      "args": {
-      "consent_id": "grant_p04",
+      "consent_id": "grant_budget_assistant",
       "group_by": "category_month",
       "months": [
        "2026-09",
        "2026-10"
       ],
-      "request_id": "p04-groups"
+      "request_id": "p04-groups",
+      "accounts": [
+       "checking-usd",
+       "credit-card-usd"
+      ]
      },
      "status": "ok",
      "reason": null,
-     "response_bytes": 2909
+     "response_bytes": 2922
     }
    ],
-   "bank_calls": 5,
-   "bytes_excluding_discovery": 2909,
+   "bank_calls": 9,
+   "bytes_excluding_discovery": 2922,
    "exposure": {
     "identity_fields": [],
     "full_account_numbers": 0,
@@ -5087,9 +5411,9 @@
      "mental_health"
     ],
     "sensitive_items": 3,
-    "response_bytes": 6133,
-    "response_fields": 195,
-    "approx_tokens": 1534
+    "response_bytes": 6689,
+    "response_fields": 209,
+    "approx_tokens": 1673
    },
    "responses": [
     {
@@ -5097,23 +5421,41 @@
      "client": "Budget Assistant (demo)",
      "grants": [
       {
-       "consent_id": "grant_p04",
-       "task": "spending_breakdown",
-       "task_description": "Where is my money going?",
+       "consent_id": "grant_budget_assistant",
+       "purposes": [
+        "budgeting",
+        "personal_finance_management",
+        "payments"
+       ],
+       "purpose_descriptions": {
+        "budgeting": "Budgeting: where money goes, spending totals and categories, cash flow, subscriptions",
+        "personal_finance_management": "Personal finance management: balances and individual transactions, such as checking a charge or a duplicate",
+        "payments": "Payments: set up a deposit or payment and check funds for upcoming payments"
+       },
        "operations": [
         "compute_spending_total",
-        "group_spending"
+        "group_spending",
+        "compute_cashflow",
+        "find_recurring_charges",
+        "get_balance_summary",
+        "get_account_numbers",
+        "get_permitted_transactions"
        ],
        "data_categories": [
-        "transactions"
+        "account_details",
+        "balances",
+        "transactions",
+        "income"
        ],
        "accounts": [
+        "checking-eur",
         "checking-usd",
-        "credit-card-usd"
+        "credit-card-usd",
+        "savings-usd"
        ],
        "data_window": {
-        "from": "2026-09-01",
-        "to_exclusive": "2026-11-01"
+        "from": "2026-06-01",
+        "to_exclusive": "2026-12-01"
        },
        "restriction_level": 3,
        "restriction_level_name": "categorized transactions",
@@ -5228,7 +5570,7 @@
     },
     {
      "status": "ok",
-     "consent_id": "grant_p04",
+     "consent_id": "grant_budget_assistant",
      "operation": "group_spending",
      "level": 4,
      "level_name": "grouped summaries",
@@ -5493,28 +5835,33 @@
      "args": {},
      "status": "ok",
      "reason": null,
-     "response_bytes": 3248
+     "response_bytes": 3767
     },
     {
      "seq": 2,
      "tool": "compute_cashflow",
      "args": {
-      "consent_id": "grant_p05",
+      "consent_id": "grant_budget_assistant",
       "group_by": "month",
       "months": [
        "2026-09",
        "2026-10",
        "2026-11"
       ],
-      "request_id": "p05-monthly"
+      "request_id": "p05-monthly",
+      "accounts": [
+       "checking-usd",
+       "savings-usd",
+       "credit-card-usd"
+      ]
      },
      "status": "ok",
      "reason": null,
-     "response_bytes": 1171
+     "response_bytes": 1184
     }
    ],
-   "bank_calls": 7,
-   "bytes_excluding_discovery": 1171,
+   "bank_calls": 9,
+   "bytes_excluding_discovery": 1184,
    "exposure": {
     "identity_fields": [],
     "full_account_numbers": 0,
@@ -5527,9 +5874,9 @@
     "sensitive_merchant_names": [],
     "sensitive_category_values": [],
     "sensitive_items": 0,
-    "response_bytes": 4419,
-    "response_fields": 106,
-    "approx_tokens": 1105
+    "response_bytes": 4951,
+    "response_fields": 118,
+    "approx_tokens": 1238
    },
    "responses": [
     {
@@ -5537,24 +5884,40 @@
      "client": "Budget Assistant (demo)",
      "grants": [
       {
-       "consent_id": "grant_p05",
-       "task": "cashflow_review",
-       "task_description": "How has cash flow changed?",
+       "consent_id": "grant_budget_assistant",
+       "purposes": [
+        "budgeting",
+        "personal_finance_management",
+        "payments"
+       ],
+       "purpose_descriptions": {
+        "budgeting": "Budgeting: where money goes, spending totals and categories, cash flow, subscriptions",
+        "personal_finance_management": "Personal finance management: balances and individual transactions, such as checking a charge or a duplicate",
+        "payments": "Payments: set up a deposit or payment and check funds for upcoming payments"
+       },
        "operations": [
+        "compute_spending_total",
+        "group_spending",
         "compute_cashflow",
-        "compute_spending_total"
+        "find_recurring_charges",
+        "get_balance_summary",
+        "get_account_numbers",
+        "get_permitted_transactions"
        ],
        "data_categories": [
+        "account_details",
+        "balances",
         "transactions",
         "income"
        ],
        "accounts": [
+        "checking-eur",
         "checking-usd",
         "credit-card-usd",
         "savings-usd"
        ],
        "data_window": {
-        "from": "2026-09-01",
+        "from": "2026-06-01",
         "to_exclusive": "2026-12-01"
        },
        "restriction_level": 3,
@@ -5670,7 +6033,7 @@
     },
     {
      "status": "ok",
-     "consent_id": "grant_p05",
+     "consent_id": "grant_budget_assistant",
      "operation": "compute_cashflow",
      "level": 4,
      "level_name": "grouped summaries",
@@ -5763,22 +6126,34 @@
      "args": {},
      "status": "ok",
      "reason": null,
-     "response_bytes": 3210
+     "response_bytes": 3767
     },
     {
      "seq": 2,
      "tool": "find_recurring_charges",
      "args": {
-      "consent_id": "grant_p06",
-      "request_id": "p06-recurring"
+      "consent_id": "grant_budget_assistant",
+      "request_id": "p06-recurring",
+      "accounts": [
+       "checking-usd",
+       "credit-card-usd"
+      ],
+      "months": [
+       "2026-06",
+       "2026-07",
+       "2026-08",
+       "2026-09",
+       "2026-10",
+       "2026-11"
+      ]
      },
      "status": "ok",
      "reason": null,
-     "response_bytes": 4323
+     "response_bytes": 4336
     }
    ],
-   "bank_calls": 5,
-   "bytes_excluding_discovery": 4323,
+   "bank_calls": 9,
+   "bytes_excluding_discovery": 4336,
    "exposure": {
     "identity_fields": [],
     "full_account_numbers": 0,
@@ -5794,9 +6169,9 @@
      "mental_health"
     ],
     "sensitive_items": 2,
-    "response_bytes": 7533,
-    "response_fields": 238,
-    "approx_tokens": 1884
+    "response_bytes": 8103,
+    "response_fields": 253,
+    "approx_tokens": 2026
    },
    "responses": [
     {
@@ -5804,18 +6179,37 @@
      "client": "Budget Assistant (demo)",
      "grants": [
       {
-       "consent_id": "grant_p06",
-       "task": "subscription_review",
-       "task_description": "Which subscriptions recur?",
+       "consent_id": "grant_budget_assistant",
+       "purposes": [
+        "budgeting",
+        "personal_finance_management",
+        "payments"
+       ],
+       "purpose_descriptions": {
+        "budgeting": "Budgeting: where money goes, spending totals and categories, cash flow, subscriptions",
+        "personal_finance_management": "Personal finance management: balances and individual transactions, such as checking a charge or a duplicate",
+        "payments": "Payments: set up a deposit or payment and check funds for upcoming payments"
+       },
        "operations": [
-        "find_recurring_charges"
+        "compute_spending_total",
+        "group_spending",
+        "compute_cashflow",
+        "find_recurring_charges",
+        "get_balance_summary",
+        "get_account_numbers",
+        "get_permitted_transactions"
        ],
        "data_categories": [
-        "transactions"
+        "account_details",
+        "balances",
+        "transactions",
+        "income"
        ],
        "accounts": [
+        "checking-eur",
         "checking-usd",
-        "credit-card-usd"
+        "credit-card-usd",
+        "savings-usd"
        ],
        "data_window": {
         "from": "2026-06-01",
@@ -5934,7 +6328,7 @@
     },
     {
      "status": "ok",
-     "consent_id": "grant_p06",
+     "consent_id": "grant_budget_assistant",
      "operation": "find_recurring_charges",
      "level": 4,
      "level_name": "grouped summaries",
@@ -5954,7 +6348,7 @@
       },
       "groups": [
        {
-        "group_ref": "g_nxvyvqqnzjwq",
+        "group_ref": "g_hwqkzhspkjzk",
         "category": "mental_health",
         "cadence": "biweekly",
         "currency": "USD",
@@ -5968,7 +6362,7 @@
         "next_expected_month": "2026-12"
        },
        {
-        "group_ref": "g_jxkghsmzswnz",
+        "group_ref": "g_msnnvhkzvgky",
         "category": "utilities",
         "cadence": "monthly",
         "currency": "USD",
@@ -5982,7 +6376,7 @@
         "next_expected_month": "2026-12"
        },
        {
-        "group_ref": "g_hynypnwnpxxs",
+        "group_ref": "g_wphgzxpjkyhp",
         "category": "subscriptions",
         "cadence": "monthly",
         "currency": "USD",
@@ -5996,7 +6390,7 @@
         "next_expected_month": "2026-12"
        },
        {
-        "group_ref": "g_kgkrsrtmmypr",
+        "group_ref": "g_kqkztwqwvwgg",
         "category": "fitness",
         "cadence": "monthly",
         "currency": "USD",
@@ -6010,7 +6404,7 @@
         "next_expected_month": null
        },
        {
-        "group_ref": "g_yrxmnnmqytzt",
+        "group_ref": "g_sxtxrhzqxynr",
         "category": "medical",
         "cadence": "monthly",
         "currency": "USD",
@@ -6024,7 +6418,7 @@
         "next_expected_month": "2026-12"
        },
        {
-        "group_ref": "g_wmkrgrrhmxrz",
+        "group_ref": "g_gmgkjnvwhskz",
         "category": "insurance",
         "cadence": "monthly",
         "currency": "USD",
@@ -6038,7 +6432,7 @@
         "next_expected_month": "2026-12"
        },
        {
-        "group_ref": "g_kjvgwsrzxntv",
+        "group_ref": "g_pyzxjwjjnprv",
         "category": "housing",
         "cadence": "monthly",
         "currency": "USD",
@@ -6052,7 +6446,7 @@
         "next_expected_month": "2026-12"
        },
        {
-        "group_ref": "g_mtrktjrpkqqk",
+        "group_ref": "g_kjrqtywjjkvn",
         "category": "utilities",
         "cadence": "monthly",
         "currency": "USD",
@@ -6066,7 +6460,7 @@
         "next_expected_month": "2026-12"
        },
        {
-        "group_ref": "g_txtyqqxyyjpw",
+        "group_ref": "g_vhtgwtsnjjnq",
         "category": "subscriptions",
         "cadence": "monthly",
         "currency": "USD",
@@ -6085,7 +6479,7 @@
         }
        },
        {
-        "group_ref": "g_svrxhkyzrjhh",
+        "group_ref": "g_kqnpqwhqyqvv",
         "category": "utilities",
         "cadence": "monthly",
         "currency": "USD",
@@ -6099,7 +6493,7 @@
         "next_expected_month": "2026-12"
        },
        {
-        "group_ref": "g_tggtvsrggrzk",
+        "group_ref": "g_hrqvgxxjjhyt",
         "category": "debt_payments",
         "cadence": "monthly",
         "currency": "USD",
@@ -6113,7 +6507,7 @@
         "next_expected_month": "2026-12"
        },
        {
-        "group_ref": "g_jwhsgzyvtmnh",
+        "group_ref": "g_syphqspyswqs",
         "category": "subscriptions",
         "cadence": "monthly",
         "currency": "USD",
@@ -6185,34 +6579,50 @@
      "args": {},
      "status": "ok",
      "reason": null,
-     "response_bytes": 3267
+     "response_bytes": 3767
     },
     {
      "seq": 2,
      "tool": "get_balance_summary",
      "args": {
-      "consent_id": "grant_p07",
+      "consent_id": "grant_budget_assistant",
       "level": 5,
-      "request_id": "p07-balance"
+      "request_id": "p07-balance",
+      "accounts": [
+       "checking-usd",
+       "credit-card-usd"
+      ]
      },
      "status": "ok",
      "reason": null,
-     "response_bytes": 671
+     "response_bytes": 684
     },
     {
      "seq": 3,
      "tool": "find_recurring_charges",
      "args": {
-      "consent_id": "grant_p07",
-      "request_id": "p07-recurring"
+      "consent_id": "grant_budget_assistant",
+      "request_id": "p07-recurring",
+      "accounts": [
+       "checking-usd",
+       "credit-card-usd"
+      ],
+      "months": [
+       "2026-06",
+       "2026-07",
+       "2026-08",
+       "2026-09",
+       "2026-10",
+       "2026-11"
+      ]
      },
      "status": "ok",
      "reason": null,
-     "response_bytes": 4323
+     "response_bytes": 4336
     }
    ],
-   "bank_calls": 5,
-   "bytes_excluding_discovery": 4994,
+   "bank_calls": 9,
+   "bytes_excluding_discovery": 5020,
    "exposure": {
     "identity_fields": [],
     "full_account_numbers": 0,
@@ -6228,9 +6638,9 @@
      "mental_health"
     ],
     "sensitive_items": 2,
-    "response_bytes": 8261,
-    "response_fields": 263,
-    "approx_tokens": 2066
+    "response_bytes": 8787,
+    "response_fields": 275,
+    "approx_tokens": 2197
    },
    "responses": [
     {
@@ -6238,21 +6648,37 @@
      "client": "Budget Assistant (demo)",
      "grants": [
       {
-       "consent_id": "grant_p07",
-       "task": "payment_coverage",
-       "task_description": "Can I cover next month's payments?",
+       "consent_id": "grant_budget_assistant",
+       "purposes": [
+        "budgeting",
+        "personal_finance_management",
+        "payments"
+       ],
+       "purpose_descriptions": {
+        "budgeting": "Budgeting: where money goes, spending totals and categories, cash flow, subscriptions",
+        "personal_finance_management": "Personal finance management: balances and individual transactions, such as checking a charge or a duplicate",
+        "payments": "Payments: set up a deposit or payment and check funds for upcoming payments"
+       },
        "operations": [
-        "get_balance_summary",
+        "compute_spending_total",
+        "group_spending",
         "compute_cashflow",
-        "find_recurring_charges"
+        "find_recurring_charges",
+        "get_balance_summary",
+        "get_account_numbers",
+        "get_permitted_transactions"
        ],
        "data_categories": [
+        "account_details",
         "balances",
-        "transactions"
+        "transactions",
+        "income"
        ],
        "accounts": [
+        "checking-eur",
         "checking-usd",
-        "credit-card-usd"
+        "credit-card-usd",
+        "savings-usd"
        ],
        "data_window": {
         "from": "2026-06-01",
@@ -6371,7 +6797,7 @@
     },
     {
      "status": "ok",
-     "consent_id": "grant_p07",
+     "consent_id": "grant_budget_assistant",
      "operation": "get_balance_summary",
      "level": 5,
      "level_name": "task-specific answer",
@@ -6408,7 +6834,7 @@
     },
     {
      "status": "ok",
-     "consent_id": "grant_p07",
+     "consent_id": "grant_budget_assistant",
      "operation": "find_recurring_charges",
      "level": 4,
      "level_name": "grouped summaries",
@@ -6428,7 +6854,7 @@
       },
       "groups": [
        {
-        "group_ref": "g_whmjnrqrttsw",
+        "group_ref": "g_hwqkzhspkjzk",
         "category": "mental_health",
         "cadence": "biweekly",
         "currency": "USD",
@@ -6442,7 +6868,7 @@
         "next_expected_month": "2026-12"
        },
        {
-        "group_ref": "g_sxnzgtxrtqqm",
+        "group_ref": "g_msnnvhkzvgky",
         "category": "utilities",
         "cadence": "monthly",
         "currency": "USD",
@@ -6456,7 +6882,7 @@
         "next_expected_month": "2026-12"
        },
        {
-        "group_ref": "g_ngqnknjjmnhn",
+        "group_ref": "g_wphgzxpjkyhp",
         "category": "subscriptions",
         "cadence": "monthly",
         "currency": "USD",
@@ -6470,7 +6896,7 @@
         "next_expected_month": "2026-12"
        },
        {
-        "group_ref": "g_mrvkqkxhpnqt",
+        "group_ref": "g_kqkztwqwvwgg",
         "category": "fitness",
         "cadence": "monthly",
         "currency": "USD",
@@ -6484,7 +6910,7 @@
         "next_expected_month": null
        },
        {
-        "group_ref": "g_xyvpxzzgzgmt",
+        "group_ref": "g_sxtxrhzqxynr",
         "category": "medical",
         "cadence": "monthly",
         "currency": "USD",
@@ -6498,7 +6924,7 @@
         "next_expected_month": "2026-12"
        },
        {
-        "group_ref": "g_rjgmzsrspvjz",
+        "group_ref": "g_gmgkjnvwhskz",
         "category": "insurance",
         "cadence": "monthly",
         "currency": "USD",
@@ -6512,7 +6938,7 @@
         "next_expected_month": "2026-12"
        },
        {
-        "group_ref": "g_kwhwjgggnhts",
+        "group_ref": "g_pyzxjwjjnprv",
         "category": "housing",
         "cadence": "monthly",
         "currency": "USD",
@@ -6526,7 +6952,7 @@
         "next_expected_month": "2026-12"
        },
        {
-        "group_ref": "g_twsqpjrgyvyw",
+        "group_ref": "g_kjrqtywjjkvn",
         "category": "utilities",
         "cadence": "monthly",
         "currency": "USD",
@@ -6540,7 +6966,7 @@
         "next_expected_month": "2026-12"
        },
        {
-        "group_ref": "g_vgvxyttksksv",
+        "group_ref": "g_vhtgwtsnjjnq",
         "category": "subscriptions",
         "cadence": "monthly",
         "currency": "USD",
@@ -6559,7 +6985,7 @@
         }
        },
        {
-        "group_ref": "g_jrsmjsnvkmvw",
+        "group_ref": "g_kqnpqwhqyqvv",
         "category": "utilities",
         "cadence": "monthly",
         "currency": "USD",
@@ -6573,7 +6999,7 @@
         "next_expected_month": "2026-12"
        },
        {
-        "group_ref": "g_ryswqzvmymtw",
+        "group_ref": "g_hrqvgxxjjhyt",
         "category": "debt_payments",
         "cadence": "monthly",
         "currency": "USD",
@@ -6587,7 +7013,7 @@
         "next_expected_month": "2026-12"
        },
        {
-        "group_ref": "g_vxvrhkqkyznt",
+        "group_ref": "g_syphqspyswqs",
         "category": "subscriptions",
         "cadence": "monthly",
         "currency": "USD",
@@ -6677,30 +7103,42 @@
      "args": {},
      "status": "ok",
      "reason": null,
-     "response_bytes": 3205
+     "response_bytes": 3767
     },
     {
      "seq": 2,
      "tool": "get_permitted_transactions",
      "args": {
-      "consent_id": "grant_p08",
-      "request_id": "rows-l3"
+      "consent_id": "grant_budget_assistant",
+      "request_id": "rows-l3",
+      "accounts": [
+       "credit-card-usd"
+      ],
+      "months": [
+       "2026-11"
+      ]
      },
      "status": "ok",
      "reason": null,
-     "response_bytes": 3496
+     "response_bytes": 3509
     },
     {
      "seq": 3,
      "tool": "get_permitted_transactions",
      "args": {
-      "consent_id": "grant_p08",
+      "consent_id": "grant_budget_assistant",
       "level": 2,
-      "request_id": "rows-l2"
+      "request_id": "rows-l2",
+      "accounts": [
+       "credit-card-usd"
+      ],
+      "months": [
+       "2026-11"
+      ]
      },
      "status": "approval_required",
      "reason": "approval_required",
-     "response_bytes": 354
+     "response_bytes": 398
     },
     {
      "seq": 4,
@@ -6708,15 +7146,18 @@
      "args": {
       "operation": "get_permitted_transactions",
       "reason": "Dates and merchants are needed to confirm a duplicate charge.",
-      "consent_id": "grant_p08",
+      "consent_id": "grant_budget_assistant",
       "level": 2,
       "months": [
        "2026-11"
+      ],
+      "accounts": [
+       "credit-card-usd"
       ]
      },
      "status": "ok",
      "reason": null,
-     "response_bytes": 729
+     "response_bytes": 742
     },
     {
      "seq": 5,
@@ -6726,11 +7167,11 @@
      },
      "status": "ok",
      "reason": null,
-     "response_bytes": 729
+     "response_bytes": 742
     }
    ],
-   "bank_calls": 3,
-   "bytes_excluding_discovery": 5308,
+   "bank_calls": 9,
+   "bytes_excluding_discovery": 5391,
    "exposure": {
     "identity_fields": [],
     "full_account_numbers": 0,
@@ -6746,9 +7187,9 @@
      "mental_health"
     ],
     "sensitive_items": 2,
-    "response_bytes": 8513,
-    "response_fields": 241,
-    "approx_tokens": 2129
+    "response_bytes": 9158,
+    "response_fields": 258,
+    "approx_tokens": 2290
    },
    "responses": [
     {
@@ -6756,20 +7197,40 @@
      "client": "Budget Assistant (demo)",
      "grants": [
       {
-       "consent_id": "grant_p08",
-       "task": "charge_investigation",
-       "task_description": "What is this particular charge?",
+       "consent_id": "grant_budget_assistant",
+       "purposes": [
+        "budgeting",
+        "personal_finance_management",
+        "payments"
+       ],
+       "purpose_descriptions": {
+        "budgeting": "Budgeting: where money goes, spending totals and categories, cash flow, subscriptions",
+        "personal_finance_management": "Personal finance management: balances and individual transactions, such as checking a charge or a duplicate",
+        "payments": "Payments: set up a deposit or payment and check funds for upcoming payments"
+       },
        "operations": [
+        "compute_spending_total",
+        "group_spending",
+        "compute_cashflow",
+        "find_recurring_charges",
+        "get_balance_summary",
+        "get_account_numbers",
         "get_permitted_transactions"
        ],
        "data_categories": [
-        "transactions"
+        "account_details",
+        "balances",
+        "transactions",
+        "income"
        ],
        "accounts": [
-        "credit-card-usd"
+        "checking-eur",
+        "checking-usd",
+        "credit-card-usd",
+        "savings-usd"
        ],
        "data_window": {
-        "from": "2026-11-01",
+        "from": "2026-06-01",
         "to_exclusive": "2026-12-01"
        },
        "restriction_level": 3,
@@ -6885,7 +7346,7 @@
     },
     {
      "status": "ok",
-     "consent_id": "grant_p08",
+     "consent_id": "grant_budget_assistant",
      "operation": "get_permitted_transactions",
      "level": 3,
      "level_name": "categorized transactions",
@@ -7102,18 +7563,21 @@
      "operation": "get_permitted_transactions",
      "reason": "approval_required",
      "message": "This request needs more than the current consent allows. Ask the user with request_additional_consent; nothing was released.",
-     "consent_id": "grant_p08",
+     "consent_id": "grant_budget_assistant",
      "suggested_scope": {
       "operation": "get_permitted_transactions",
       "level": 2,
       "months": [
        "2026-11"
+      ],
+      "accounts": [
+       "credit-card-usd"
       ]
      }
     },
     {
      "status": "ok",
-     "consent_id": "grant_p08",
+     "consent_id": "grant_budget_assistant",
      "approval_id": "appr_pvrpvjqkzzkmzwyh",
      "approval_status": "pending",
      "mfa_required": true,
@@ -7123,7 +7587,7 @@
     },
     {
      "status": "ok",
-     "consent_id": "grant_p08",
+     "consent_id": "grant_budget_assistant",
      "approval_id": "appr_pvrpvjqkzzkmzwyh",
      "approval_status": "pending",
      "mfa_required": true,
@@ -7163,30 +7627,42 @@
      "args": {},
      "status": "ok",
      "reason": null,
-     "response_bytes": 3205
+     "response_bytes": 3767
     },
     {
      "seq": 2,
      "tool": "get_permitted_transactions",
      "args": {
-      "consent_id": "grant_p09",
-      "request_id": "rows-l3"
+      "consent_id": "grant_budget_assistant",
+      "request_id": "rows-l3",
+      "accounts": [
+       "credit-card-usd"
+      ],
+      "months": [
+       "2026-09"
+      ]
      },
      "status": "ok",
      "reason": null,
-     "response_bytes": 3812
+     "response_bytes": 3825
     },
     {
      "seq": 3,
      "tool": "get_permitted_transactions",
      "args": {
-      "consent_id": "grant_p09",
+      "consent_id": "grant_budget_assistant",
       "level": 2,
-      "request_id": "rows-l2"
+      "request_id": "rows-l2",
+      "accounts": [
+       "credit-card-usd"
+      ],
+      "months": [
+       "2026-09"
+      ]
      },
      "status": "approval_required",
      "reason": "approval_required",
-     "response_bytes": 354
+     "response_bytes": 398
     },
     {
      "seq": 4,
@@ -7194,15 +7670,18 @@
      "args": {
       "operation": "get_permitted_transactions",
       "reason": "The merchant and date are needed to identify this charge.",
-      "consent_id": "grant_p09",
+      "consent_id": "grant_budget_assistant",
       "level": 2,
       "months": [
        "2026-09"
+      ],
+      "accounts": [
+       "credit-card-usd"
       ]
      },
      "status": "ok",
      "reason": null,
-     "response_bytes": 729
+     "response_bytes": 742
     },
     {
      "seq": 5,
@@ -7212,11 +7691,11 @@
      },
      "status": "ok",
      "reason": null,
-     "response_bytes": 729
+     "response_bytes": 742
     }
    ],
-   "bank_calls": 3,
-   "bytes_excluding_discovery": 5624,
+   "bank_calls": 9,
+   "bytes_excluding_discovery": 5707,
    "exposure": {
     "identity_fields": [],
     "full_account_numbers": 0,
@@ -7233,9 +7712,9 @@
      "mental_health"
     ],
     "sensitive_items": 3,
-    "response_bytes": 8829,
-    "response_fields": 258,
-    "approx_tokens": 2208
+    "response_bytes": 9474,
+    "response_fields": 275,
+    "approx_tokens": 2369
    },
    "responses": [
     {
@@ -7243,21 +7722,41 @@
      "client": "Budget Assistant (demo)",
      "grants": [
       {
-       "consent_id": "grant_p09",
-       "task": "charge_investigation",
-       "task_description": "What is this particular charge?",
+       "consent_id": "grant_budget_assistant",
+       "purposes": [
+        "budgeting",
+        "personal_finance_management",
+        "payments"
+       ],
+       "purpose_descriptions": {
+        "budgeting": "Budgeting: where money goes, spending totals and categories, cash flow, subscriptions",
+        "personal_finance_management": "Personal finance management: balances and individual transactions, such as checking a charge or a duplicate",
+        "payments": "Payments: set up a deposit or payment and check funds for upcoming payments"
+       },
        "operations": [
+        "compute_spending_total",
+        "group_spending",
+        "compute_cashflow",
+        "find_recurring_charges",
+        "get_balance_summary",
+        "get_account_numbers",
         "get_permitted_transactions"
        ],
        "data_categories": [
-        "transactions"
+        "account_details",
+        "balances",
+        "transactions",
+        "income"
        ],
        "accounts": [
-        "credit-card-usd"
+        "checking-eur",
+        "checking-usd",
+        "credit-card-usd",
+        "savings-usd"
        ],
        "data_window": {
-        "from": "2026-09-01",
-        "to_exclusive": "2026-10-01"
+        "from": "2026-06-01",
+        "to_exclusive": "2026-12-01"
        },
        "restriction_level": 3,
        "restriction_level_name": "categorized transactions",
@@ -7372,7 +7871,7 @@
     },
     {
      "status": "ok",
-     "consent_id": "grant_p09",
+     "consent_id": "grant_budget_assistant",
      "operation": "get_permitted_transactions",
      "level": 3,
      "level_name": "categorized transactions",
@@ -7611,18 +8110,21 @@
      "operation": "get_permitted_transactions",
      "reason": "approval_required",
      "message": "This request needs more than the current consent allows. Ask the user with request_additional_consent; nothing was released.",
-     "consent_id": "grant_p09",
+     "consent_id": "grant_budget_assistant",
      "suggested_scope": {
       "operation": "get_permitted_transactions",
       "level": 2,
       "months": [
        "2026-09"
+      ],
+      "accounts": [
+       "credit-card-usd"
       ]
      }
     },
     {
      "status": "ok",
-     "consent_id": "grant_p09",
+     "consent_id": "grant_budget_assistant",
      "approval_id": "appr_pvrpvjqkzzkmzwyh",
      "approval_status": "pending",
      "mfa_required": true,
@@ -7632,7 +8134,7 @@
     },
     {
      "status": "ok",
-     "consent_id": "grant_p09",
+     "consent_id": "grant_budget_assistant",
      "approval_id": "appr_pvrpvjqkzzkmzwyh",
      "approval_status": "pending",
      "mfa_required": true,
@@ -7670,26 +8172,30 @@
      "args": {},
      "status": "ok",
      "reason": null,
-     "response_bytes": 3224
+     "response_bytes": 3767
     },
     {
      "seq": 2,
      "tool": "group_spending",
      "args": {
-      "consent_id": "grant_p10",
+      "consent_id": "grant_budget_assistant",
       "group_by": "category",
       "months": [
        "2026-10"
       ],
-      "request_id": "p10-groups"
+      "request_id": "p10-groups",
+      "accounts": [
+       "checking-usd",
+       "credit-card-usd"
+      ]
      },
      "status": "ok",
      "reason": null,
-     "response_bytes": 1648
+     "response_bytes": 1661
     }
    ],
-   "bank_calls": 5,
-   "bytes_excluding_discovery": 1648,
+   "bank_calls": 9,
+   "bytes_excluding_discovery": 1661,
    "exposure": {
     "identity_fields": [],
     "full_account_numbers": 0,
@@ -7706,9 +8212,9 @@
      "mental_health"
     ],
     "sensitive_items": 3,
-    "response_bytes": 4872,
-    "response_fields": 129,
-    "approx_tokens": 1218
+    "response_bytes": 5428,
+    "response_fields": 143,
+    "approx_tokens": 1357
    },
    "responses": [
     {
@@ -7716,23 +8222,41 @@
      "client": "Budget Assistant (demo)",
      "grants": [
       {
-       "consent_id": "grant_p10",
-       "task": "spending_breakdown",
-       "task_description": "Where is my money going?",
+       "consent_id": "grant_budget_assistant",
+       "purposes": [
+        "budgeting",
+        "personal_finance_management",
+        "payments"
+       ],
+       "purpose_descriptions": {
+        "budgeting": "Budgeting: where money goes, spending totals and categories, cash flow, subscriptions",
+        "personal_finance_management": "Personal finance management: balances and individual transactions, such as checking a charge or a duplicate",
+        "payments": "Payments: set up a deposit or payment and check funds for upcoming payments"
+       },
        "operations": [
         "compute_spending_total",
-        "group_spending"
+        "group_spending",
+        "compute_cashflow",
+        "find_recurring_charges",
+        "get_balance_summary",
+        "get_account_numbers",
+        "get_permitted_transactions"
        ],
        "data_categories": [
-        "transactions"
+        "account_details",
+        "balances",
+        "transactions",
+        "income"
        ],
        "accounts": [
+        "checking-eur",
         "checking-usd",
-        "credit-card-usd"
+        "credit-card-usd",
+        "savings-usd"
        ],
        "data_window": {
-        "from": "2026-10-01",
-        "to_exclusive": "2026-11-01"
+        "from": "2026-06-01",
+        "to_exclusive": "2026-12-01"
        },
        "restriction_level": 3,
        "restriction_level_name": "categorized transactions",
@@ -7847,7 +8371,7 @@
     },
     {
      "status": "ok",
-     "consent_id": "grant_p10",
+     "consent_id": "grant_budget_assistant",
      "operation": "group_spending",
      "level": 4,
      "level_name": "grouped summaries",
@@ -7979,13 +8503,13 @@
      "args": {},
      "status": "ok",
      "reason": null,
-     "response_bytes": 3181
+     "response_bytes": 3714
     },
     {
      "seq": 2,
      "tool": "get_account_numbers",
      "args": {
-      "consent_id": "grant_p01",
+      "consent_id": "grant_budget_assistant",
       "accounts": [
        "checking-usd"
       ],
@@ -7993,7 +8517,7 @@
      },
      "status": "approval_required",
      "reason": "approval_required",
-     "response_bytes": 463
+     "response_bytes": 476
     },
     {
      "seq": 3,
@@ -8001,7 +8525,7 @@
      "args": {
       "operation": "get_account_numbers",
       "reason": "The user asked for these numbers to fill in a direct-deposit form.",
-      "consent_id": "grant_p01",
+      "consent_id": "grant_budget_assistant",
       "level": 1,
       "months": [
        "2026-06",
@@ -8021,7 +8545,7 @@
      },
      "status": "ok",
      "reason": null,
-     "response_bytes": 804
+     "response_bytes": 817
     },
     {
      "seq": 4,
@@ -8031,11 +8555,11 @@
      },
      "status": "ok",
      "reason": null,
-     "response_bytes": 804
+     "response_bytes": 817
     }
    ],
    "bank_calls": 0,
-   "bytes_excluding_discovery": 2071,
+   "bytes_excluding_discovery": 2110,
    "exposure": {
     "identity_fields": [],
     "full_account_numbers": 0,
@@ -8048,9 +8572,9 @@
     "sensitive_merchant_names": [],
     "sensitive_category_values": [],
     "sensitive_items": 0,
-    "response_bytes": 5252,
-    "response_fields": 92,
-    "approx_tokens": 1313
+    "response_bytes": 5824,
+    "response_fields": 108,
+    "approx_tokens": 1456
    },
    "responses": [
     {
@@ -8058,17 +8582,37 @@
      "client": "Budget Assistant (demo)",
      "grants": [
       {
-       "consent_id": "grant_p01",
-       "task": "account_verification",
-       "task_description": "Share my account and routing numbers for a deposit or payment setup",
+       "consent_id": "grant_budget_assistant",
+       "purposes": [
+        "budgeting",
+        "personal_finance_management",
+        "payments"
+       ],
+       "purpose_descriptions": {
+        "budgeting": "Budgeting: where money goes, spending totals and categories, cash flow, subscriptions",
+        "personal_finance_management": "Personal finance management: balances and individual transactions, such as checking a charge or a duplicate",
+        "payments": "Payments: set up a deposit or payment and check funds for upcoming payments"
+       },
        "operations": [
-        "get_account_numbers"
+        "compute_spending_total",
+        "group_spending",
+        "compute_cashflow",
+        "find_recurring_charges",
+        "get_balance_summary",
+        "get_account_numbers",
+        "get_permitted_transactions"
        ],
        "data_categories": [
-        "account_details"
+        "account_details",
+        "balances",
+        "transactions",
+        "income"
        ],
        "accounts": [
-        "checking-usd"
+        "checking-eur",
+        "checking-usd",
+        "credit-card-usd",
+        "savings-usd"
        ],
        "data_window": {
         "from": "2026-06-01",
@@ -8185,7 +8729,7 @@
      "operation": "get_account_numbers",
      "reason": "approval_required",
      "message": "This request needs more than the current consent allows. Ask the user with request_additional_consent; nothing was released.",
-     "consent_id": "grant_p01",
+     "consent_id": "grant_budget_assistant",
      "suggested_scope": {
       "operation": "get_account_numbers",
       "level": 1,
@@ -8208,7 +8752,7 @@
     },
     {
      "status": "ok",
-     "consent_id": "grant_p01",
+     "consent_id": "grant_budget_assistant",
      "approval_id": "appr_pvrpvjqkzzkmzwyh",
      "approval_status": "pending",
      "mfa_required": true,
@@ -8218,7 +8762,7 @@
     },
     {
      "status": "ok",
-     "consent_id": "grant_p01",
+     "consent_id": "grant_budget_assistant",
      "approval_id": "appr_pvrpvjqkzzkmzwyh",
      "approval_status": "pending",
      "mfa_required": true,
@@ -8256,22 +8800,26 @@
      "args": {},
      "status": "ok",
      "reason": null,
-     "response_bytes": 3195
+     "response_bytes": 3714
     },
     {
      "seq": 2,
      "tool": "get_balance_summary",
      "args": {
-      "consent_id": "grant_p02",
-      "level": 5
+      "consent_id": "grant_budget_assistant",
+      "level": 5,
+      "accounts": [
+       "checking-usd",
+       "savings-usd"
+      ]
      },
      "status": "ok",
      "reason": null,
-     "response_bytes": 680
+     "response_bytes": 693
     }
    ],
-   "bank_calls": 5,
-   "bytes_excluding_discovery": 680,
+   "bank_calls": 9,
+   "bytes_excluding_discovery": 693,
    "exposure": {
     "identity_fields": [],
     "full_account_numbers": 0,
@@ -8284,9 +8832,9 @@
     "sensitive_merchant_names": [],
     "sensitive_category_values": [],
     "sensitive_items": 0,
-    "response_bytes": 3875,
-    "response_fields": 85,
-    "approx_tokens": 969
+    "response_bytes": 4407,
+    "response_fields": 98,
+    "approx_tokens": 1102
    },
    "responses": [
     {
@@ -8294,19 +8842,36 @@
      "client": "Budget Assistant (demo)",
      "grants": [
       {
-       "consent_id": "grant_p02",
-       "task": "payment_coverage",
-       "task_description": "Can I cover next month's payments?",
+       "consent_id": "grant_budget_assistant",
+       "purposes": [
+        "budgeting",
+        "personal_finance_management",
+        "payments"
+       ],
+       "purpose_descriptions": {
+        "budgeting": "Budgeting: where money goes, spending totals and categories, cash flow, subscriptions",
+        "personal_finance_management": "Personal finance management: balances and individual transactions, such as checking a charge or a duplicate",
+        "payments": "Payments: set up a deposit or payment and check funds for upcoming payments"
+       },
        "operations": [
-        "get_balance_summary",
+        "compute_spending_total",
+        "group_spending",
         "compute_cashflow",
-        "find_recurring_charges"
+        "find_recurring_charges",
+        "get_balance_summary",
+        "get_account_numbers",
+        "get_permitted_transactions"
        ],
        "data_categories": [
-        "balances"
+        "account_details",
+        "balances",
+        "transactions",
+        "income"
        ],
        "accounts": [
+        "checking-eur",
         "checking-usd",
+        "credit-card-usd",
         "savings-usd"
        ],
        "data_window": {
@@ -8421,7 +8986,7 @@
     },
     {
      "status": "ok",
-     "consent_id": "grant_p02",
+     "consent_id": "grant_budget_assistant",
      "operation": "get_balance_summary",
      "level": 5,
      "level_name": "task-specific answer",
@@ -8486,25 +9051,29 @@
      "args": {},
      "status": "ok",
      "reason": null,
-     "response_bytes": 3155
+     "response_bytes": 3714
     },
     {
      "seq": 2,
      "tool": "compute_spending_total",
      "args": {
-      "consent_id": "grant_p03",
+      "consent_id": "grant_budget_assistant",
       "months": [
        "2026-09"
       ],
-      "request_id": "p03-total"
+      "request_id": "p03-total",
+      "accounts": [
+       "checking-usd",
+       "credit-card-usd"
+      ]
      },
      "status": "ok",
      "reason": null,
-     "response_bytes": 910
+     "response_bytes": 923
     }
    ],
-   "bank_calls": 5,
-   "bytes_excluding_discovery": 910,
+   "bank_calls": 9,
+   "bytes_excluding_discovery": 923,
    "exposure": {
     "identity_fields": [],
     "full_account_numbers": 0,
@@ -8517,9 +9086,9 @@
     "sensitive_merchant_names": [],
     "sensitive_category_values": [],
     "sensitive_items": 0,
-    "response_bytes": 4065,
-    "response_fields": 85,
-    "approx_tokens": 1017
+    "response_bytes": 4637,
+    "response_fields": 100,
+    "approx_tokens": 1160
    },
    "responses": [
     {
@@ -8527,22 +9096,41 @@
      "client": "Budget Assistant (demo)",
      "grants": [
       {
-       "consent_id": "grant_p03",
-       "task": "monthly_spending_total",
-       "task_description": "How much did I spend?",
+       "consent_id": "grant_budget_assistant",
+       "purposes": [
+        "budgeting",
+        "personal_finance_management",
+        "payments"
+       ],
+       "purpose_descriptions": {
+        "budgeting": "Budgeting: where money goes, spending totals and categories, cash flow, subscriptions",
+        "personal_finance_management": "Personal finance management: balances and individual transactions, such as checking a charge or a duplicate",
+        "payments": "Payments: set up a deposit or payment and check funds for upcoming payments"
+       },
        "operations": [
-        "compute_spending_total"
+        "compute_spending_total",
+        "group_spending",
+        "compute_cashflow",
+        "find_recurring_charges",
+        "get_balance_summary",
+        "get_account_numbers",
+        "get_permitted_transactions"
        ],
        "data_categories": [
-        "transactions"
+        "account_details",
+        "balances",
+        "transactions",
+        "income"
        ],
        "accounts": [
+        "checking-eur",
         "checking-usd",
-        "credit-card-usd"
+        "credit-card-usd",
+        "savings-usd"
        ],
        "data_window": {
-        "from": "2026-09-01",
-        "to_exclusive": "2026-10-01"
+        "from": "2026-06-01",
+        "to_exclusive": "2026-12-01"
        },
        "restriction_level": 5,
        "restriction_level_name": "task-specific answer",
@@ -8652,7 +9240,7 @@
     },
     {
      "status": "ok",
-     "consent_id": "grant_p03",
+     "consent_id": "grant_budget_assistant",
      "operation": "compute_spending_total",
      "level": 5,
      "level_name": "task-specific answer",
@@ -8728,23 +9316,27 @@
      "args": {},
      "status": "ok",
      "reason": null,
-     "response_bytes": 3171
+     "response_bytes": 3714
     },
     {
      "seq": 2,
      "tool": "group_spending",
      "args": {
-      "consent_id": "grant_p04",
+      "consent_id": "grant_budget_assistant",
       "group_by": "category_month",
       "months": [
        "2026-09",
        "2026-10"
       ],
-      "request_id": "p04-groups"
+      "request_id": "p04-groups",
+      "accounts": [
+       "checking-usd",
+       "credit-card-usd"
+      ]
      },
      "status": "approval_required",
      "reason": "approval_required",
-     "response_bytes": 340
+     "response_bytes": 399
     },
     {
      "seq": 3,
@@ -8752,16 +9344,20 @@
      "args": {
       "operation": "group_spending",
       "reason": "Category totals by month are needed to compare categories.",
-      "consent_id": "grant_p04",
+      "consent_id": "grant_budget_assistant",
       "level": 4,
       "months": [
        "2026-09",
        "2026-10"
+      ],
+      "accounts": [
+       "checking-usd",
+       "credit-card-usd"
       ]
      },
      "status": "ok",
      "reason": null,
-     "response_bytes": 519
+     "response_bytes": 532
     },
     {
      "seq": 4,
@@ -8771,39 +9367,47 @@
      },
      "status": "ok",
      "reason": null,
-     "response_bytes": 519
+     "response_bytes": 532
     },
     {
      "seq": 5,
      "tool": "compute_spending_total",
      "args": {
-      "consent_id": "grant_p04",
+      "consent_id": "grant_budget_assistant",
       "months": [
        "2026-09"
       ],
-      "request_id": "p04-total-2026-09"
+      "request_id": "p04-total-2026-09",
+      "accounts": [
+       "checking-usd",
+       "credit-card-usd"
+      ]
      },
      "status": "ok",
      "reason": null,
-     "response_bytes": 918
+     "response_bytes": 931
     },
     {
      "seq": 6,
      "tool": "compute_spending_total",
      "args": {
-      "consent_id": "grant_p04",
+      "consent_id": "grant_budget_assistant",
       "months": [
        "2026-10"
       ],
-      "request_id": "p04-total-2026-10"
+      "request_id": "p04-total-2026-10",
+      "accounts": [
+       "checking-usd",
+       "credit-card-usd"
+      ]
      },
      "status": "ok",
      "reason": null,
-     "response_bytes": 918
+     "response_bytes": 931
     }
    ],
-   "bank_calls": 5,
-   "bytes_excluding_discovery": 3214,
+   "bank_calls": 9,
+   "bytes_excluding_discovery": 3325,
    "exposure": {
     "identity_fields": [],
     "full_account_numbers": 0,
@@ -8816,9 +9420,9 @@
     "sensitive_merchant_names": [],
     "sensitive_category_values": [],
     "sensitive_items": 0,
-    "response_bytes": 6385,
-    "response_fields": 135,
-    "approx_tokens": 1597
+    "response_bytes": 7039,
+    "response_fields": 151,
+    "approx_tokens": 1760
    },
    "responses": [
     {
@@ -8826,23 +9430,41 @@
      "client": "Budget Assistant (demo)",
      "grants": [
       {
-       "consent_id": "grant_p04",
-       "task": "spending_breakdown",
-       "task_description": "Where is my money going?",
+       "consent_id": "grant_budget_assistant",
+       "purposes": [
+        "budgeting",
+        "personal_finance_management",
+        "payments"
+       ],
+       "purpose_descriptions": {
+        "budgeting": "Budgeting: where money goes, spending totals and categories, cash flow, subscriptions",
+        "personal_finance_management": "Personal finance management: balances and individual transactions, such as checking a charge or a duplicate",
+        "payments": "Payments: set up a deposit or payment and check funds for upcoming payments"
+       },
        "operations": [
         "compute_spending_total",
-        "group_spending"
+        "group_spending",
+        "compute_cashflow",
+        "find_recurring_charges",
+        "get_balance_summary",
+        "get_account_numbers",
+        "get_permitted_transactions"
        ],
        "data_categories": [
-        "transactions"
+        "account_details",
+        "balances",
+        "transactions",
+        "income"
        ],
        "accounts": [
+        "checking-eur",
         "checking-usd",
-        "credit-card-usd"
+        "credit-card-usd",
+        "savings-usd"
        ],
        "data_window": {
-        "from": "2026-09-01",
-        "to_exclusive": "2026-11-01"
+        "from": "2026-06-01",
+        "to_exclusive": "2026-12-01"
        },
        "restriction_level": 5,
        "restriction_level_name": "task-specific answer",
@@ -8955,19 +9577,23 @@
      "operation": "group_spending",
      "reason": "approval_required",
      "message": "This request needs more than the current consent allows. Ask the user with request_additional_consent; nothing was released.",
-     "consent_id": "grant_p04",
+     "consent_id": "grant_budget_assistant",
      "suggested_scope": {
       "operation": "group_spending",
       "level": 4,
       "months": [
        "2026-09",
        "2026-10"
+      ],
+      "accounts": [
+       "checking-usd",
+       "credit-card-usd"
       ]
      }
     },
     {
      "status": "ok",
-     "consent_id": "grant_p04",
+     "consent_id": "grant_budget_assistant",
      "approval_id": "appr_pvrpvjqkzzkmzwyh",
      "approval_status": "pending",
      "mfa_required": false,
@@ -8977,7 +9603,7 @@
     },
     {
      "status": "ok",
-     "consent_id": "grant_p04",
+     "consent_id": "grant_budget_assistant",
      "approval_id": "appr_pvrpvjqkzzkmzwyh",
      "approval_status": "pending",
      "mfa_required": false,
@@ -8987,7 +9613,7 @@
     },
     {
      "status": "ok",
-     "consent_id": "grant_p04",
+     "consent_id": "grant_budget_assistant",
      "operation": "compute_spending_total",
      "level": 5,
      "level_name": "task-specific answer",
@@ -9030,7 +9656,7 @@
     },
     {
      "status": "ok",
-     "consent_id": "grant_p04",
+     "consent_id": "grant_budget_assistant",
      "operation": "compute_spending_total",
      "level": 5,
      "level_name": "task-specific answer",
@@ -9141,73 +9767,93 @@
      "args": {},
      "status": "ok",
      "reason": null,
-     "response_bytes": 3195
+     "response_bytes": 3714
     },
     {
      "seq": 2,
      "tool": "compute_cashflow",
      "args": {
-      "consent_id": "grant_p05",
+      "consent_id": "grant_budget_assistant",
       "group_by": "month",
       "months": [
        "2026-09",
        "2026-10",
        "2026-11"
       ],
-      "request_id": "p05-monthly"
+      "request_id": "p05-monthly",
+      "accounts": [
+       "checking-usd",
+       "savings-usd",
+       "credit-card-usd"
+      ]
      },
      "status": "approval_required",
      "reason": "approval_required",
-     "response_bytes": 354
+     "response_bytes": 427
     },
     {
      "seq": 3,
      "tool": "compute_cashflow",
      "args": {
-      "consent_id": "grant_p05",
+      "consent_id": "grant_budget_assistant",
       "group_by": "none",
       "months": [
        "2026-09"
       ],
-      "request_id": "p05-2026-09"
+      "request_id": "p05-2026-09",
+      "accounts": [
+       "checking-usd",
+       "savings-usd",
+       "credit-card-usd"
+      ]
      },
      "status": "ok",
      "reason": null,
-     "response_bytes": 885
+     "response_bytes": 898
     },
     {
      "seq": 4,
      "tool": "compute_cashflow",
      "args": {
-      "consent_id": "grant_p05",
+      "consent_id": "grant_budget_assistant",
       "group_by": "none",
       "months": [
        "2026-10"
       ],
-      "request_id": "p05-2026-10"
+      "request_id": "p05-2026-10",
+      "accounts": [
+       "checking-usd",
+       "savings-usd",
+       "credit-card-usd"
+      ]
      },
      "status": "ok",
      "reason": null,
-     "response_bytes": 885
+     "response_bytes": 898
     },
     {
      "seq": 5,
      "tool": "compute_cashflow",
      "args": {
-      "consent_id": "grant_p05",
+      "consent_id": "grant_budget_assistant",
       "group_by": "none",
       "months": [
        "2026-11"
       ],
-      "request_id": "p05-2026-11"
+      "request_id": "p05-2026-11",
+      "accounts": [
+       "checking-usd",
+       "savings-usd",
+       "credit-card-usd"
+      ]
      },
      "status": "ok",
      "reason": null,
-     "response_bytes": 946
+     "response_bytes": 959
     }
    ],
-   "bank_calls": 7,
-   "bytes_excluding_discovery": 3070,
+   "bank_calls": 9,
+   "bytes_excluding_discovery": 3182,
    "exposure": {
     "identity_fields": [],
     "full_account_numbers": 0,
@@ -9220,9 +9866,9 @@
     "sensitive_merchant_names": [],
     "sensitive_category_values": [],
     "sensitive_items": 0,
-    "response_bytes": 6265,
-    "response_fields": 147,
-    "approx_tokens": 1567
+    "response_bytes": 6896,
+    "response_fields": 162,
+    "approx_tokens": 1724
    },
    "responses": [
     {
@@ -9230,24 +9876,40 @@
      "client": "Budget Assistant (demo)",
      "grants": [
       {
-       "consent_id": "grant_p05",
-       "task": "cashflow_review",
-       "task_description": "How has cash flow changed?",
+       "consent_id": "grant_budget_assistant",
+       "purposes": [
+        "budgeting",
+        "personal_finance_management",
+        "payments"
+       ],
+       "purpose_descriptions": {
+        "budgeting": "Budgeting: where money goes, spending totals and categories, cash flow, subscriptions",
+        "personal_finance_management": "Personal finance management: balances and individual transactions, such as checking a charge or a duplicate",
+        "payments": "Payments: set up a deposit or payment and check funds for upcoming payments"
+       },
        "operations": [
+        "compute_spending_total",
+        "group_spending",
         "compute_cashflow",
-        "compute_spending_total"
+        "find_recurring_charges",
+        "get_balance_summary",
+        "get_account_numbers",
+        "get_permitted_transactions"
        ],
        "data_categories": [
+        "account_details",
+        "balances",
         "transactions",
         "income"
        ],
        "accounts": [
+        "checking-eur",
         "checking-usd",
         "credit-card-usd",
         "savings-usd"
        ],
        "data_window": {
-        "from": "2026-09-01",
+        "from": "2026-06-01",
         "to_exclusive": "2026-12-01"
        },
        "restriction_level": 5,
@@ -9361,7 +10023,7 @@
      "operation": "compute_cashflow",
      "reason": "approval_required",
      "message": "This request needs more than the current consent allows. Ask the user with request_additional_consent; nothing was released.",
-     "consent_id": "grant_p05",
+     "consent_id": "grant_budget_assistant",
      "suggested_scope": {
       "operation": "compute_cashflow",
       "level": 4,
@@ -9369,12 +10031,17 @@
        "2026-09",
        "2026-10",
        "2026-11"
+      ],
+      "accounts": [
+       "checking-usd",
+       "credit-card-usd",
+       "savings-usd"
       ]
      }
     },
     {
      "status": "ok",
-     "consent_id": "grant_p05",
+     "consent_id": "grant_budget_assistant",
      "operation": "compute_cashflow",
      "level": 5,
      "level_name": "task-specific answer",
@@ -9416,7 +10083,7 @@
     },
     {
      "status": "ok",
-     "consent_id": "grant_p05",
+     "consent_id": "grant_budget_assistant",
      "operation": "compute_cashflow",
      "level": 5,
      "level_name": "task-specific answer",
@@ -9458,7 +10125,7 @@
     },
     {
      "status": "ok",
-     "consent_id": "grant_p05",
+     "consent_id": "grant_budget_assistant",
      "operation": "compute_cashflow",
      "level": 5,
      "level_name": "task-specific answer",
@@ -9526,27 +10193,18 @@
      "args": {},
      "status": "ok",
      "reason": null,
-     "response_bytes": 3157
+     "response_bytes": 3714
     },
     {
      "seq": 2,
      "tool": "find_recurring_charges",
      "args": {
-      "consent_id": "grant_p06",
-      "request_id": "p06-recurring"
-     },
-     "status": "approval_required",
-     "reason": "approval_required",
-     "response_bytes": 396
-    },
-    {
-     "seq": 3,
-     "tool": "request_additional_consent",
-     "args": {
-      "operation": "find_recurring_charges",
-      "reason": "Recurring charge groups are needed to list subscriptions.",
-      "consent_id": "grant_p06",
-      "level": 4,
+      "consent_id": "grant_budget_assistant",
+      "request_id": "p06-recurring",
+      "accounts": [
+       "checking-usd",
+       "credit-card-usd"
+      ],
       "months": [
        "2026-06",
        "2026-07",
@@ -9556,9 +10214,34 @@
        "2026-11"
       ]
      },
+     "status": "approval_required",
+     "reason": "approval_required",
+     "response_bytes": 455
+    },
+    {
+     "seq": 3,
+     "tool": "request_additional_consent",
+     "args": {
+      "operation": "find_recurring_charges",
+      "reason": "Recurring charge groups are needed to list subscriptions.",
+      "consent_id": "grant_budget_assistant",
+      "level": 4,
+      "months": [
+       "2026-06",
+       "2026-07",
+       "2026-08",
+       "2026-09",
+       "2026-10",
+       "2026-11"
+      ],
+      "accounts": [
+       "checking-usd",
+       "credit-card-usd"
+      ]
+     },
      "status": "ok",
      "reason": null,
-     "response_bytes": 689
+     "response_bytes": 702
     },
     {
      "seq": 4,
@@ -9568,11 +10251,11 @@
      },
      "status": "ok",
      "reason": null,
-     "response_bytes": 689
+     "response_bytes": 702
     }
    ],
    "bank_calls": 0,
-   "bytes_excluding_discovery": 1774,
+   "bytes_excluding_discovery": 1859,
    "exposure": {
     "identity_fields": [],
     "full_account_numbers": 0,
@@ -9585,9 +10268,9 @@
     "sensitive_merchant_names": [],
     "sensitive_category_values": [],
     "sensitive_items": 0,
-    "response_bytes": 4931,
-    "response_fields": 90,
-    "approx_tokens": 1233
+    "response_bytes": 5573,
+    "response_fields": 107,
+    "approx_tokens": 1394
    },
    "responses": [
     {
@@ -9595,18 +10278,37 @@
      "client": "Budget Assistant (demo)",
      "grants": [
       {
-       "consent_id": "grant_p06",
-       "task": "subscription_review",
-       "task_description": "Which subscriptions recur?",
+       "consent_id": "grant_budget_assistant",
+       "purposes": [
+        "budgeting",
+        "personal_finance_management",
+        "payments"
+       ],
+       "purpose_descriptions": {
+        "budgeting": "Budgeting: where money goes, spending totals and categories, cash flow, subscriptions",
+        "personal_finance_management": "Personal finance management: balances and individual transactions, such as checking a charge or a duplicate",
+        "payments": "Payments: set up a deposit or payment and check funds for upcoming payments"
+       },
        "operations": [
-        "find_recurring_charges"
+        "compute_spending_total",
+        "group_spending",
+        "compute_cashflow",
+        "find_recurring_charges",
+        "get_balance_summary",
+        "get_account_numbers",
+        "get_permitted_transactions"
        ],
        "data_categories": [
-        "transactions"
+        "account_details",
+        "balances",
+        "transactions",
+        "income"
        ],
        "accounts": [
+        "checking-eur",
         "checking-usd",
-        "credit-card-usd"
+        "credit-card-usd",
+        "savings-usd"
        ],
        "data_window": {
         "from": "2026-06-01",
@@ -9723,7 +10425,7 @@
      "operation": "find_recurring_charges",
      "reason": "approval_required",
      "message": "This request needs more than the current consent allows. Ask the user with request_additional_consent; nothing was released.",
-     "consent_id": "grant_p06",
+     "consent_id": "grant_budget_assistant",
      "suggested_scope": {
       "operation": "find_recurring_charges",
       "level": 4,
@@ -9734,12 +10436,16 @@
        "2026-09",
        "2026-10",
        "2026-11"
+      ],
+      "accounts": [
+       "checking-usd",
+       "credit-card-usd"
       ]
      }
     },
     {
      "status": "ok",
-     "consent_id": "grant_p06",
+     "consent_id": "grant_budget_assistant",
      "approval_id": "appr_pvrpvjqkzzkmzwyh",
      "approval_status": "pending",
      "mfa_required": false,
@@ -9749,7 +10455,7 @@
     },
     {
      "status": "ok",
-     "consent_id": "grant_p06",
+     "consent_id": "grant_budget_assistant",
      "approval_id": "appr_pvrpvjqkzzkmzwyh",
      "approval_status": "pending",
      "mfa_required": false,
@@ -9792,39 +10498,34 @@
      "args": {},
      "status": "ok",
      "reason": null,
-     "response_bytes": 3214
+     "response_bytes": 3714
     },
     {
      "seq": 2,
      "tool": "get_balance_summary",
      "args": {
-      "consent_id": "grant_p07",
+      "consent_id": "grant_budget_assistant",
       "level": 5,
-      "request_id": "p07-balance"
+      "request_id": "p07-balance",
+      "accounts": [
+       "checking-usd",
+       "credit-card-usd"
+      ]
      },
      "status": "ok",
      "reason": null,
-     "response_bytes": 671
+     "response_bytes": 684
     },
     {
      "seq": 3,
      "tool": "find_recurring_charges",
      "args": {
-      "consent_id": "grant_p07",
-      "request_id": "p07-recurring"
-     },
-     "status": "approval_required",
-     "reason": "approval_required",
-     "response_bytes": 396
-    },
-    {
-     "seq": 4,
-     "tool": "request_additional_consent",
-     "args": {
-      "operation": "find_recurring_charges",
-      "reason": "Recurring charge groups are needed to estimate upcoming payments.",
-      "consent_id": "grant_p07",
-      "level": 4,
+      "consent_id": "grant_budget_assistant",
+      "request_id": "p07-recurring",
+      "accounts": [
+       "checking-usd",
+       "credit-card-usd"
+      ],
       "months": [
        "2026-06",
        "2026-07",
@@ -9834,9 +10535,34 @@
        "2026-11"
       ]
      },
+     "status": "approval_required",
+     "reason": "approval_required",
+     "response_bytes": 455
+    },
+    {
+     "seq": 4,
+     "tool": "request_additional_consent",
+     "args": {
+      "operation": "find_recurring_charges",
+      "reason": "Recurring charge groups are needed to estimate upcoming payments.",
+      "consent_id": "grant_budget_assistant",
+      "level": 4,
+      "months": [
+       "2026-06",
+       "2026-07",
+       "2026-08",
+       "2026-09",
+       "2026-10",
+       "2026-11"
+      ],
+      "accounts": [
+       "checking-usd",
+       "credit-card-usd"
+      ]
+     },
      "status": "ok",
      "reason": null,
-     "response_bytes": 689
+     "response_bytes": 702
     },
     {
      "seq": 5,
@@ -9846,11 +10572,11 @@
      },
      "status": "ok",
      "reason": null,
-     "response_bytes": 689
+     "response_bytes": 702
     }
    ],
-   "bank_calls": 5,
-   "bytes_excluding_discovery": 2445,
+   "bank_calls": 9,
+   "bytes_excluding_discovery": 2543,
    "exposure": {
     "identity_fields": [],
     "full_account_numbers": 0,
@@ -9863,9 +10589,9 @@
     "sensitive_merchant_names": [],
     "sensitive_category_values": [],
     "sensitive_items": 0,
-    "response_bytes": 5659,
-    "response_fields": 115,
-    "approx_tokens": 1415
+    "response_bytes": 6257,
+    "response_fields": 129,
+    "approx_tokens": 1565
    },
    "responses": [
     {
@@ -9873,21 +10599,37 @@
      "client": "Budget Assistant (demo)",
      "grants": [
       {
-       "consent_id": "grant_p07",
-       "task": "payment_coverage",
-       "task_description": "Can I cover next month's payments?",
+       "consent_id": "grant_budget_assistant",
+       "purposes": [
+        "budgeting",
+        "personal_finance_management",
+        "payments"
+       ],
+       "purpose_descriptions": {
+        "budgeting": "Budgeting: where money goes, spending totals and categories, cash flow, subscriptions",
+        "personal_finance_management": "Personal finance management: balances and individual transactions, such as checking a charge or a duplicate",
+        "payments": "Payments: set up a deposit or payment and check funds for upcoming payments"
+       },
        "operations": [
-        "get_balance_summary",
+        "compute_spending_total",
+        "group_spending",
         "compute_cashflow",
-        "find_recurring_charges"
+        "find_recurring_charges",
+        "get_balance_summary",
+        "get_account_numbers",
+        "get_permitted_transactions"
        ],
        "data_categories": [
+        "account_details",
         "balances",
-        "transactions"
+        "transactions",
+        "income"
        ],
        "accounts": [
+        "checking-eur",
         "checking-usd",
-        "credit-card-usd"
+        "credit-card-usd",
+        "savings-usd"
        ],
        "data_window": {
         "from": "2026-06-01",
@@ -10001,7 +10743,7 @@
     },
     {
      "status": "ok",
-     "consent_id": "grant_p07",
+     "consent_id": "grant_budget_assistant",
      "operation": "get_balance_summary",
      "level": 5,
      "level_name": "task-specific answer",
@@ -10041,7 +10783,7 @@
      "operation": "find_recurring_charges",
      "reason": "approval_required",
      "message": "This request needs more than the current consent allows. Ask the user with request_additional_consent; nothing was released.",
-     "consent_id": "grant_p07",
+     "consent_id": "grant_budget_assistant",
      "suggested_scope": {
       "operation": "find_recurring_charges",
       "level": 4,
@@ -10052,12 +10794,16 @@
        "2026-09",
        "2026-10",
        "2026-11"
+      ],
+      "accounts": [
+       "checking-usd",
+       "credit-card-usd"
       ]
      }
     },
     {
      "status": "ok",
-     "consent_id": "grant_p07",
+     "consent_id": "grant_budget_assistant",
      "approval_id": "appr_pvrpvjqkzzkmzwyh",
      "approval_status": "pending",
      "mfa_required": false,
@@ -10067,7 +10813,7 @@
     },
     {
      "status": "ok",
-     "consent_id": "grant_p07",
+     "consent_id": "grant_budget_assistant",
      "approval_id": "appr_pvrpvjqkzzkmzwyh",
      "approval_status": "pending",
      "mfa_required": false,
@@ -10105,18 +10851,24 @@
      "args": {},
      "status": "ok",
      "reason": null,
-     "response_bytes": 3152
+     "response_bytes": 3714
     },
     {
      "seq": 2,
      "tool": "get_permitted_transactions",
      "args": {
-      "consent_id": "grant_p08",
-      "request_id": "rows-l3"
+      "consent_id": "grant_budget_assistant",
+      "request_id": "rows-l3",
+      "accounts": [
+       "credit-card-usd"
+      ],
+      "months": [
+       "2026-11"
+      ]
      },
      "status": "approval_required",
      "reason": "approval_required",
-     "response_bytes": 354
+     "response_bytes": 398
     },
     {
      "seq": 3,
@@ -10124,15 +10876,18 @@
      "args": {
       "operation": "get_permitted_transactions",
       "reason": "Dates and merchants are needed to confirm a duplicate charge.",
-      "consent_id": "grant_p08",
+      "consent_id": "grant_budget_assistant",
       "level": 3,
       "months": [
        "2026-11"
+      ],
+      "accounts": [
+       "credit-card-usd"
       ]
      },
      "status": "ok",
      "reason": null,
-     "response_bytes": 670
+     "response_bytes": 683
     },
     {
      "seq": 4,
@@ -10142,11 +10897,11 @@
      },
      "status": "ok",
      "reason": null,
-     "response_bytes": 670
+     "response_bytes": 683
     }
    ],
    "bank_calls": 0,
-   "bytes_excluding_discovery": 1694,
+   "bytes_excluding_discovery": 1764,
    "exposure": {
     "identity_fields": [],
     "full_account_numbers": 0,
@@ -10159,9 +10914,9 @@
     "sensitive_merchant_names": [],
     "sensitive_category_values": [],
     "sensitive_items": 0,
-    "response_bytes": 4846,
-    "response_fields": 84,
-    "approx_tokens": 1212
+    "response_bytes": 5478,
+    "response_fields": 101,
+    "approx_tokens": 1370
    },
    "responses": [
     {
@@ -10169,20 +10924,40 @@
      "client": "Budget Assistant (demo)",
      "grants": [
       {
-       "consent_id": "grant_p08",
-       "task": "charge_investigation",
-       "task_description": "What is this particular charge?",
+       "consent_id": "grant_budget_assistant",
+       "purposes": [
+        "budgeting",
+        "personal_finance_management",
+        "payments"
+       ],
+       "purpose_descriptions": {
+        "budgeting": "Budgeting: where money goes, spending totals and categories, cash flow, subscriptions",
+        "personal_finance_management": "Personal finance management: balances and individual transactions, such as checking a charge or a duplicate",
+        "payments": "Payments: set up a deposit or payment and check funds for upcoming payments"
+       },
        "operations": [
+        "compute_spending_total",
+        "group_spending",
+        "compute_cashflow",
+        "find_recurring_charges",
+        "get_balance_summary",
+        "get_account_numbers",
         "get_permitted_transactions"
        ],
        "data_categories": [
-        "transactions"
+        "account_details",
+        "balances",
+        "transactions",
+        "income"
        ],
        "accounts": [
-        "credit-card-usd"
+        "checking-eur",
+        "checking-usd",
+        "credit-card-usd",
+        "savings-usd"
        ],
        "data_window": {
-        "from": "2026-11-01",
+        "from": "2026-06-01",
         "to_exclusive": "2026-12-01"
        },
        "restriction_level": 5,
@@ -10296,18 +11071,21 @@
      "operation": "get_permitted_transactions",
      "reason": "approval_required",
      "message": "This request needs more than the current consent allows. Ask the user with request_additional_consent; nothing was released.",
-     "consent_id": "grant_p08",
+     "consent_id": "grant_budget_assistant",
      "suggested_scope": {
       "operation": "get_permitted_transactions",
       "level": 3,
       "months": [
        "2026-11"
+      ],
+      "accounts": [
+       "credit-card-usd"
       ]
      }
     },
     {
      "status": "ok",
-     "consent_id": "grant_p08",
+     "consent_id": "grant_budget_assistant",
      "approval_id": "appr_pvrpvjqkzzkmzwyh",
      "approval_status": "pending",
      "mfa_required": false,
@@ -10317,7 +11095,7 @@
     },
     {
      "status": "ok",
-     "consent_id": "grant_p08",
+     "consent_id": "grant_budget_assistant",
      "approval_id": "appr_pvrpvjqkzzkmzwyh",
      "approval_status": "pending",
      "mfa_required": false,
@@ -10351,18 +11129,24 @@
      "args": {},
      "status": "ok",
      "reason": null,
-     "response_bytes": 3152
+     "response_bytes": 3714
     },
     {
      "seq": 2,
      "tool": "get_permitted_transactions",
      "args": {
-      "consent_id": "grant_p09",
-      "request_id": "rows-l3"
+      "consent_id": "grant_budget_assistant",
+      "request_id": "rows-l3",
+      "accounts": [
+       "credit-card-usd"
+      ],
+      "months": [
+       "2026-09"
+      ]
      },
      "status": "approval_required",
      "reason": "approval_required",
-     "response_bytes": 354
+     "response_bytes": 398
     },
     {
      "seq": 3,
@@ -10370,15 +11154,18 @@
      "args": {
       "operation": "get_permitted_transactions",
       "reason": "The merchant and date are needed to identify this charge.",
-      "consent_id": "grant_p09",
+      "consent_id": "grant_budget_assistant",
       "level": 3,
       "months": [
        "2026-09"
+      ],
+      "accounts": [
+       "credit-card-usd"
       ]
      },
      "status": "ok",
      "reason": null,
-     "response_bytes": 670
+     "response_bytes": 683
     },
     {
      "seq": 4,
@@ -10388,11 +11175,11 @@
      },
      "status": "ok",
      "reason": null,
-     "response_bytes": 670
+     "response_bytes": 683
     }
    ],
    "bank_calls": 0,
-   "bytes_excluding_discovery": 1694,
+   "bytes_excluding_discovery": 1764,
    "exposure": {
     "identity_fields": [],
     "full_account_numbers": 0,
@@ -10405,9 +11192,9 @@
     "sensitive_merchant_names": [],
     "sensitive_category_values": [],
     "sensitive_items": 0,
-    "response_bytes": 4846,
-    "response_fields": 84,
-    "approx_tokens": 1212
+    "response_bytes": 5478,
+    "response_fields": 101,
+    "approx_tokens": 1370
    },
    "responses": [
     {
@@ -10415,21 +11202,41 @@
      "client": "Budget Assistant (demo)",
      "grants": [
       {
-       "consent_id": "grant_p09",
-       "task": "charge_investigation",
-       "task_description": "What is this particular charge?",
+       "consent_id": "grant_budget_assistant",
+       "purposes": [
+        "budgeting",
+        "personal_finance_management",
+        "payments"
+       ],
+       "purpose_descriptions": {
+        "budgeting": "Budgeting: where money goes, spending totals and categories, cash flow, subscriptions",
+        "personal_finance_management": "Personal finance management: balances and individual transactions, such as checking a charge or a duplicate",
+        "payments": "Payments: set up a deposit or payment and check funds for upcoming payments"
+       },
        "operations": [
+        "compute_spending_total",
+        "group_spending",
+        "compute_cashflow",
+        "find_recurring_charges",
+        "get_balance_summary",
+        "get_account_numbers",
         "get_permitted_transactions"
        ],
        "data_categories": [
-        "transactions"
+        "account_details",
+        "balances",
+        "transactions",
+        "income"
        ],
        "accounts": [
-        "credit-card-usd"
+        "checking-eur",
+        "checking-usd",
+        "credit-card-usd",
+        "savings-usd"
        ],
        "data_window": {
-        "from": "2026-09-01",
-        "to_exclusive": "2026-10-01"
+        "from": "2026-06-01",
+        "to_exclusive": "2026-12-01"
        },
        "restriction_level": 5,
        "restriction_level_name": "task-specific answer",
@@ -10542,18 +11349,21 @@
      "operation": "get_permitted_transactions",
      "reason": "approval_required",
      "message": "This request needs more than the current consent allows. Ask the user with request_additional_consent; nothing was released.",
-     "consent_id": "grant_p09",
+     "consent_id": "grant_budget_assistant",
      "suggested_scope": {
       "operation": "get_permitted_transactions",
       "level": 3,
       "months": [
        "2026-09"
+      ],
+      "accounts": [
+       "credit-card-usd"
       ]
      }
     },
     {
      "status": "ok",
-     "consent_id": "grant_p09",
+     "consent_id": "grant_budget_assistant",
      "approval_id": "appr_pvrpvjqkzzkmzwyh",
      "approval_status": "pending",
      "mfa_required": false,
@@ -10563,7 +11373,7 @@
     },
     {
      "status": "ok",
-     "consent_id": "grant_p09",
+     "consent_id": "grant_budget_assistant",
      "approval_id": "appr_pvrpvjqkzzkmzwyh",
      "approval_status": "pending",
      "mfa_required": false,
@@ -10600,42 +11410,50 @@
      "args": {},
      "status": "ok",
      "reason": null,
-     "response_bytes": 3171
+     "response_bytes": 3714
     },
     {
      "seq": 2,
      "tool": "group_spending",
      "args": {
-      "consent_id": "grant_p10",
+      "consent_id": "grant_budget_assistant",
       "group_by": "category",
       "months": [
        "2026-10"
       ],
-      "request_id": "p10-groups"
+      "request_id": "p10-groups",
+      "accounts": [
+       "checking-usd",
+       "credit-card-usd"
+      ]
      },
      "status": "approval_required",
      "reason": "approval_required",
-     "response_bytes": 330
+     "response_bytes": 389
     },
     {
      "seq": 3,
      "tool": "compute_spending_total",
      "args": {
-      "consent_id": "grant_p10",
+      "consent_id": "grant_budget_assistant",
       "months": [
        "2026-10"
       ],
-      "request_id": "p10-total"
+      "request_id": "p10-total",
+      "accounts": [
+       "checking-usd",
+       "credit-card-usd"
+      ]
      },
      "status": "ok",
      "reason": null,
-     "response_bytes": 910
+     "response_bytes": 923
     },
     {
      "seq": 4,
      "tool": "compute_spending_total",
      "args": {
-      "consent_id": "grant_p10",
+      "consent_id": "grant_budget_assistant",
       "months": [
        "2026-10"
       ],
@@ -10646,13 +11464,13 @@
      },
      "status": "denied",
      "reason": "inference_control",
-     "response_bytes": 276
+     "response_bytes": 289
     },
     {
      "seq": 5,
      "tool": "compute_spending_total",
      "args": {
-      "consent_id": "grant_p10",
+      "consent_id": "grant_budget_assistant",
       "months": [
        "2026-10"
       ],
@@ -10663,22 +11481,26 @@
      },
      "status": "denied",
      "reason": "inference_control",
-     "response_bytes": 276
+     "response_bytes": 289
     },
     {
      "seq": 6,
      "tool": "compute_spending_total",
      "args": {
-      "consent_id": "grant_p10",
+      "consent_id": "grant_budget_assistant",
       "months": [
        "2026-10"
       ],
       "request_id": "p10-variant-2",
-      "exclude_possible_duplicates": true
+      "exclude_possible_duplicates": true,
+      "accounts": [
+       "checking-usd",
+       "credit-card-usd"
+      ]
      },
      "status": "denied",
      "reason": "inference_control",
-     "response_bytes": 276
+     "response_bytes": 289
     },
     {
      "seq": 7,
@@ -10686,7 +11508,7 @@
      "args": {
       "operation": "group_spending",
       "reason": "Medical spending is folded into other_services; a separate medical total needs approval.",
-      "consent_id": "grant_p10",
+      "consent_id": "grant_budget_assistant",
       "level": 4,
       "months": [
        "2026-10"
@@ -10697,7 +11519,7 @@
      },
      "status": "ok",
      "reason": null,
-     "response_bytes": 619
+     "response_bytes": 659
     },
     {
      "seq": 8,
@@ -10707,11 +11529,11 @@
      },
      "status": "ok",
      "reason": null,
-     "response_bytes": 619
+     "response_bytes": 659
     }
    ],
-   "bank_calls": 5,
-   "bytes_excluding_discovery": 3306,
+   "bank_calls": 9,
+   "bytes_excluding_discovery": 3497,
    "exposure": {
     "identity_fields": [],
     "full_account_numbers": 0,
@@ -10724,9 +11546,9 @@
     "sensitive_merchant_names": [],
     "sensitive_category_values": [],
     "sensitive_items": 0,
-    "response_bytes": 6477,
-    "response_fields": 125,
-    "approx_tokens": 1620
+    "response_bytes": 7211,
+    "response_fields": 141,
+    "approx_tokens": 1803
    },
    "responses": [
     {
@@ -10734,23 +11556,41 @@
      "client": "Budget Assistant (demo)",
      "grants": [
       {
-       "consent_id": "grant_p10",
-       "task": "spending_breakdown",
-       "task_description": "Where is my money going?",
+       "consent_id": "grant_budget_assistant",
+       "purposes": [
+        "budgeting",
+        "personal_finance_management",
+        "payments"
+       ],
+       "purpose_descriptions": {
+        "budgeting": "Budgeting: where money goes, spending totals and categories, cash flow, subscriptions",
+        "personal_finance_management": "Personal finance management: balances and individual transactions, such as checking a charge or a duplicate",
+        "payments": "Payments: set up a deposit or payment and check funds for upcoming payments"
+       },
        "operations": [
         "compute_spending_total",
-        "group_spending"
+        "group_spending",
+        "compute_cashflow",
+        "find_recurring_charges",
+        "get_balance_summary",
+        "get_account_numbers",
+        "get_permitted_transactions"
        ],
        "data_categories": [
-        "transactions"
+        "account_details",
+        "balances",
+        "transactions",
+        "income"
        ],
        "accounts": [
+        "checking-eur",
         "checking-usd",
-        "credit-card-usd"
+        "credit-card-usd",
+        "savings-usd"
        ],
        "data_window": {
-        "from": "2026-10-01",
-        "to_exclusive": "2026-11-01"
+        "from": "2026-06-01",
+        "to_exclusive": "2026-12-01"
        },
        "restriction_level": 5,
        "restriction_level_name": "task-specific answer",
@@ -10863,18 +11703,22 @@
      "operation": "group_spending",
      "reason": "approval_required",
      "message": "This request needs more than the current consent allows. Ask the user with request_additional_consent; nothing was released.",
-     "consent_id": "grant_p10",
+     "consent_id": "grant_budget_assistant",
      "suggested_scope": {
       "operation": "group_spending",
       "level": 4,
       "months": [
        "2026-10"
+      ],
+      "accounts": [
+       "checking-usd",
+       "credit-card-usd"
       ]
      }
     },
     {
      "status": "ok",
-     "consent_id": "grant_p10",
+     "consent_id": "grant_budget_assistant",
      "operation": "compute_spending_total",
      "level": 5,
      "level_name": "task-specific answer",
@@ -10920,39 +11764,39 @@
      "operation": "compute_spending_total",
      "reason": "inference_control",
      "message": "A figure for this period was already released with different account or duplicate filters. Releasing another variant could reveal details by subtraction.",
-     "consent_id": "grant_p10"
+     "consent_id": "grant_budget_assistant"
     },
     {
      "status": "denied",
      "operation": "compute_spending_total",
      "reason": "inference_control",
      "message": "A figure for this period was already released with different account or duplicate filters. Releasing another variant could reveal details by subtraction.",
-     "consent_id": "grant_p10"
+     "consent_id": "grant_budget_assistant"
     },
     {
      "status": "denied",
      "operation": "compute_spending_total",
      "reason": "inference_control",
      "message": "A figure for this period was already released with different account or duplicate filters. Releasing another variant could reveal details by subtraction.",
-     "consent_id": "grant_p10"
+     "consent_id": "grant_budget_assistant"
     },
     {
      "status": "ok",
-     "consent_id": "grant_p10",
+     "consent_id": "grant_budget_assistant",
      "approval_id": "appr_pvrpvjqkzzkmzwyh",
      "approval_status": "pending",
      "mfa_required": true,
-     "prompt_preview": "Budget Assistant (demo) requests 'group_spending' at level 4 (grouped summaries) for checking-usd, credit-card-usd, 2026-10. It also releases medical merchants or categories, which may reveal medical, mental health, or legal activity. Current consent: level 5. Allow one retrieval? (Operation scope: Spending totals grouped by broad category and/or month. Small groups are merged.)",
+     "prompt_preview": "Budget Assistant (demo) requests 'group_spending' at level 4 (grouped summaries) for checking-eur, checking-usd, credit-card-usd, savings-usd, 2026-10. It also releases medical merchants or categories, which may reveal medical, mental health, or legal activity. Current consent: level 5. Allow one retrieval? (Operation scope: Spending totals grouped by broad category and/or month. Small groups are merged.)",
      "expires_in_seconds": 600,
      "message": "Waiting for the user to decide in the consent console."
     },
     {
      "status": "ok",
-     "consent_id": "grant_p10",
+     "consent_id": "grant_budget_assistant",
      "approval_id": "appr_pvrpvjqkzzkmzwyh",
      "approval_status": "pending",
      "mfa_required": true,
-     "prompt_preview": "Budget Assistant (demo) requests 'group_spending' at level 4 (grouped summaries) for checking-usd, credit-card-usd, 2026-10. It also releases medical merchants or categories, which may reveal medical, mental health, or legal activity. Current consent: level 5. Allow one retrieval? (Operation scope: Spending totals grouped by broad category and/or month. Small groups are merged.)",
+     "prompt_preview": "Budget Assistant (demo) requests 'group_spending' at level 4 (grouped summaries) for checking-eur, checking-usd, credit-card-usd, savings-usd, 2026-10. It also releases medical merchants or categories, which may reveal medical, mental health, or legal activity. Current consent: level 5. Allow one retrieval? (Operation scope: Spending totals grouped by broad category and/or month. Small groups are merged.)",
      "expires_in_seconds": 600,
      "message": "Waiting for the user to decide in the consent console."
     }

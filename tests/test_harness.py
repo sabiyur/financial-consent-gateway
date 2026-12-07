@@ -118,3 +118,21 @@ def test_account_numbers_follow_the_ceiling(by):
 
 def test_committed_results_are_current():
     assert main(["--check"]) == 0
+
+
+def test_every_gateway_case_uses_one_consent_with_purposes(results):
+    from harness.runtime import workload_consent
+    c = workload_consent()
+    assert c["purposes"] and "task" not in c
+    seen = set()
+    for r in results["runs"]:
+        if r["case"] == "raw_baseline":
+            continue
+        caps = r["responses"][0]
+        assert r["tool_calls"][0]["tool"] == "describe_capabilities"
+        g = caps["grants"][0]
+        assert g["purposes"] == c["purposes"] and g["accounts"] == sorted(c["accounts"])
+        seen.add((r["case"], g["consent_id"], g["restriction_level"]))
+    # One consent per case, differing only in the level ceiling.
+    assert {(case, level) for case, _, level in seen} == {("gateway_l1", 1), ("gateway_l3", 3), ("gateway_l5", 5)}
+    assert len({cid for _, cid, _ in seen}) == 1

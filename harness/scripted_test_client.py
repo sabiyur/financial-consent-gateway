@@ -13,9 +13,10 @@ gateway returns. The agent's policy, written down so it can be checked:
    ``request_additional_consent`` with the gateway's ``suggested_scope``, check
    ``get_approval_status`` once, and stop. No one approves during a run: the
    harness measures what the agent receives before the user decides.
-4. Against the raw baseline, fetch only the accounts and period the prompt
-   needs (the same scope as the gateway consent) and compute the answer from
-   the rows (see ``analysis.py``).
+4. Ask only for the accounts and months the question is about (the prompt's
+   ``scope``), even though the consent covers more. Against the raw baseline,
+   fetch only those accounts and that period and compute the answer from the
+   rows (see ``analysis.py``).
 
 Outcomes: ``answered``, ``partial`` (some of the question answered),
 ``approval_required`` (nothing useful until the user approves), ``denied``.
@@ -55,9 +56,25 @@ def needs_approval(r: dict) -> bool:
 # Gateway agent
 # --------------------------------------------------------------------------
 
+MONTH_TOOLS = {"compute_spending_total", "group_spending", "compute_cashflow", "find_recurring_charges",
+               "get_permitted_transactions"}
+ACCOUNT_TOOLS = MONTH_TOOLS | {"get_balance_summary", "get_account_numbers"}
+
+
+def scope_months(window: dict) -> list[str]:
+    d = dt.date.fromisoformat(window["from"]).replace(day=1)
+    end = dt.date.fromisoformat(window["to_exclusive"])
+    out = []
+    while d < end:
+        out.append(f"{d.year:04d}-{d.month:02d}")
+        d = (d + dt.timedelta(days=32)).replace(day=1)
+    return out
+
+
 class ScriptedGatewayClient:
-    def __init__(self, rec: Recorder):
+    def __init__(self, rec: Recorder, prompt: dict):
         self.rec = rec
+        self.scope = prompt["scope"]
         self.consent_id: str | None = None
         self.approval_requested = False
         self.notes: list[str] = []
@@ -69,6 +86,11 @@ class ScriptedGatewayClient:
         return caps
 
     async def call(self, tool: str, **args) -> dict:
+        """Policy rule 4: scope each call to the accounts and months the question is about."""
+        if tool in ACCOUNT_TOOLS:
+            args.setdefault("accounts", list(self.scope["accounts"]))
+        if tool in MONTH_TOOLS:
+            args.setdefault("months", scope_months(self.scope["window"]))
         return await self.rec.call(tool, consent_id=self.consent_id, **args)
 
     async def ask(self, refused: dict, reason: str) -> None:
@@ -315,7 +337,7 @@ class ScriptedRawClient:
                     self.ids[label] = a["accountId"]
 
     async def rows(self, labels: list[str] | None = None) -> list:
-        c = self.prompt["consent"]
+        c = self.prompt["scope"]
         start, end_x = c["window"]["from"], c["window"]["to_exclusive"]
         end = (dt.date.fromisoformat(end_x) - dt.timedelta(days=1)).isoformat()
         out = []
@@ -338,7 +360,7 @@ class ScriptedRawClient:
 
     async def p02(self):
         total = Decimal(0)
-        for label in self.prompt["consent"]["accounts"]:
+        for label in self.prompt["scope"]["accounts"]:
             a = await self.rec.call("get_account", account_id=self.ids[label])
             total += Decimal(a["availableBalance"])
         return self.done("answered", {"currency": "USD", "available_total": money(total)})
