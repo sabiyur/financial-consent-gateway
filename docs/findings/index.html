@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Consent gateway findings</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a research results section, graphics-desk precise; every figure numbered and captioned for reuse in the paper
+   IDEA: the paper's figures-and-tables appendix, in reading order: system, consent, accuracy, exposure, determinism, misses, caveats
+   PICTURE: the two-path architecture diagram (raw rows vs gateway answers) leads, then the privacy/utility scatter
+   COLOUR and TYPE: pale pink ground, ink, teal = gateway / correct, claret = raw / leaked, grey = scripted; Libre Franklin
+   LAYOUT: headline finding + four key figures, then numbered figures in one 1000px column */
+:root{color-scheme:light dark;--bg:light-dark(#ffe3dc,#1c1512);--card:light-dark(#fff6f2,#261d19);--ink:light-dark(#1a1817,#f3e9e4);--mut:light-dark(#5b524e,#b8aaa3);--line:light-dark(#e6c6bc,#3e302a);--teal:light-dark(#0d7680,#4fb9c2);--claret:light-dark(#990f3d,#ea6a92);--grey:light-dark(#8a7f7a,#8f847e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Libre Franklin",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1040px;margin:auto;padding:clamp(24px,4vw,56px) max(4vw,16px)}
+h1{font-weight:800;font-size:clamp(30px,4.6vw,48px);line-height:1.05;margin:0 0 14px;text-wrap:balance}
+h2{font-weight:800;font-size:26px;line-height:1.15;margin:0 0 8px;text-wrap:balance}
+h3{font-size:17px;margin:18px 0 6px}
+p{max-width:72ch}
+.lede{font-size:18px;color:var(--mut)}
+.small,figcaption{font-size:13.5px;color:var(--mut)}
+figcaption b{color:var(--ink)}
+section{border-top:2px solid var(--ink);margin-top:44px;padding-top:22px}
+nav.scroll{display:flex;gap:14px;overflow-x:auto;white-space:nowrap;padding:10px 0;border-block:1px solid var(--line);margin:22px 0 6px;font-size:14px}
+nav a{color:var(--ink);flex:none;margin-right:6px}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;background:var(--bg);z-index:2}}
+html{scroll-padding-top:60px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px;margin:22px 0}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.kpi b{display:block;font-size:clamp(26px,3.2vw,34px);font-weight:800;line-height:1.1;color:var(--teal)}
+.kpi.warn b{color:var(--claret)}
+.kpi span{font-size:14px;color:var(--mut)}
+figure{margin:22px 0;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px}
+figure svg{display:block;width:100%;height:auto;color:var(--ink)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}
+thead th{font-size:13px;color:var(--mut);font-weight:600}
+td.num,th.num{text-align:right;white-space:nowrap}
+.mv{display:inline-block;margin-left:6px;font-size:11.5px;font-weight:600;color:var(--card);background:var(--teal);border-radius:4px;padding:0 5px;vertical-align:2px}
+.sub{font-size:12px;color:var(--mut)}
+.chg{font-size:13px;white-space:nowrap}.chg.good{color:var(--teal);font-weight:600}.chg.bad{color:var(--claret);font-weight:600}
+table.grid{font-size:13px;min-width:640px}
+.grid td.g{text-align:center;white-space:nowrap;padding:6px 3px}
+.grid td.ok{color:var(--teal);font-weight:600}.grid td.no{color:var(--claret)}.grid td.mvc{background:light-dark(#d9efef,#18393c)}
+.grid thead th{text-align:center}
+.bgroup{margin:10px 0 14px}.blabel{font-weight:600;font-size:14px;margin-bottom:4px}
+.brow{display:grid;grid-template-columns:78px 1fr 46px;gap:8px;align-items:center;font-size:13px;margin:3px 0}
+.btrack{height:14px;background:light-dark(#f4dcd4,#33261f);border-radius:3px;display:flex;overflow:hidden}
+.b{display:block;height:100%}.b.scripted{background:var(--grey)}.b.opus{background:var(--teal)}.b.deepseek{background:light-dark(#3a8f5f,#6cc391)}
+.b.mvb{background-image:repeating-linear-gradient(45deg,transparent 0 3px,rgba(255,255,255,.55) 3px 6px)}
+.bval{text-align:right;font-weight:600}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--mut);margin:4px 0 8px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.rrow{display:grid;grid-template-columns:150px 1fr 48px;gap:10px;align-items:center;font-size:13.5px;margin:6px 0}
+.rtrack{position:relative;height:16px;background:light-dark(#f4dcd4,#33261f);border-radius:3px}
+.rtrack .rraw{position:absolute;left:40%;top:-4px;bottom:-4px;width:2px;background:var(--claret)}
+.rtrack .rl1{position:absolute;left:0;top:0;bottom:0;background:var(--teal);border-radius:3px}
+.rval{text-align:right;font-weight:600}
+.fig{position:relative;min-height:360px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.note{border-left:3px solid var(--teal);padding:4px 0 4px 12px;margin:14px 0}
+.note.warn{border-color:var(--claret)}
+ul{padding-left:20px}li{margin:4px 0;max-width:72ch}
+code{font-size:13px;overflow-wrap:anywhere}
+@media(max-width:600px){.brow{grid-template-columns:62px 1fr 40px}.rrow{grid-template-columns:110px 1fr 42px}table{font-size:13px}}
+</style></head><body><div class="wrap">
+<h1>Task-shaped consent tools answer as well as raw bank data while sending the model a fraction of it</h1>
+<p class="lede">Findings from the Financial Consent Gateway prototype: 10 personal-finance questions, answered through the consent gateway at three privacy levels and through a raw bank-data baseline, by two LLM agents.</p>
+<div class="kpis">
+<div class="kpi"><b>10 / 10</b><span>correct at gateway L1 and on raw, for both Opus 5.5 and DeepSeek (after manual review)</span></div>
+<div class="kpi"><b>92% fewer</b><span>transaction rows reached the model at L1 than on raw (Opus: 59 vs 782)</span></div>
+<div class="kpi"><b>74% fewer</b><span>sensitive merchant names at L1 (Opus: 9 vs 35)</span></div>
+<div class="kpi warn"><b>2.3× more</b><span>bank API calls at L1 than on raw (83 vs 36): the gateway loads the consent window first</span></div>
+</div>
+<p class="small">FICTIONAL data: Sandbox Bank's synthetic fixture. One run per LLM (OpenRouter, Dec 7 2026). "MV" marks a verdict manually verified by Sabiyur, which overrules the automatic check; every one is listed in §7.</p>
+<nav class="scroll"><a href="#arch">1 Architecture</a><a href="#consent">2 Consent model</a><a href="#accuracy">3 Accuracy</a><a href="#exposure">4 Exposure</a><a href="#tradeoff">5 Privacy vs utility</a><a href="#determinism">6 Determinism</a><a href="#manual">7 Manual reviews</a><a href="#misses">8 L3 and L5 misses</a><a href="#limits">9 Limitations</a><a href="#method">10 Method</a></nav>
+
+<section id="arch"><h2>1. Two ways for an agent to reach bank data</h2>
+<p>The same agent, the same questions and the same bank. In the raw baseline the MCP server mirrors the bank's FDX endpoints and passes rows through. In the gateway path the agent calls task-shaped tools; the gateway checks the consent, computes the answer from bank data it loaded itself, and releases only the detail the consent level allows.</p>
+<figure><svg viewBox="0 0 900 360" role="img" aria-label="Raw path sends full transaction rows to the agent; the gateway path sends computed answers after a consent check">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="currentColor"/></marker></defs>
+<g font-size="13" fill="currentColor" font-family="Libre Franklin,sans-serif">
+<rect x="20" y="130" width="150" height="100" rx="10" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="95" y="170" text-anchor="middle" font-weight="700">LLM agent</text><text x="95" y="190" text-anchor="middle">sees the question</text><text x="95" y="206" text-anchor="middle">+ MCP tool list</text>
+<rect x="720" y="130" width="160" height="100" rx="10" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="800" y="170" text-anchor="middle" font-weight="700">Sandbox Bank</text><text x="800" y="190" text-anchor="middle">FDX API, 4 accounts</text><text x="800" y="206" text-anchor="middle">Jun–Nov 2026</text>
+<rect x="330" y="24" width="230" height="78" rx="10" fill="none" stroke="#990f3d" stroke-width="2"/><text x="445" y="56" text-anchor="middle" font-weight="700" fill="#c0305f">Raw bank MCP</text><text x="445" y="76" text-anchor="middle">6 tools = FDX endpoints</text>
+<line x1="170" y1="150" x2="328" y2="70" stroke="currentColor" marker-end="url(#ar)"/><text x="196" y="88">get_transactions</text>
+<line x1="560" y1="64" x2="718" y2="148" stroke="currentColor" marker-end="url(#ar)"/><text x="610" y="92">same call, passed on</text>
+<path d="M330,90 C250,120 200,150 172,170" fill="none" stroke="#c0305f" stroke-width="3" marker-end="url(#ar)"/><text x="300" y="132" fill="#c0305f" font-weight="700">782 rows back</text>
+<rect x="300" y="230" width="290" height="116" rx="10" fill="none" stroke="#0d7680" stroke-width="2"/><text x="445" y="256" text-anchor="middle" font-weight="700" fill="#1a8f99">Consent gateway MCP</text>
+<rect x="318" y="268" width="80" height="58" rx="6" fill="none" stroke="currentColor"/><text x="358" y="292" text-anchor="middle">consent</text><text x="358" y="308" text-anchor="middle">check</text>
+<rect x="405" y="268" width="80" height="58" rx="6" fill="none" stroke="currentColor"/><text x="445" y="292" text-anchor="middle">compute</text><text x="445" y="308" text-anchor="middle">server-side</text>
+<rect x="492" y="268" width="80" height="58" rx="6" fill="none" stroke="currentColor"/><text x="532" y="292" text-anchor="middle">release at</text><text x="532" y="308" text-anchor="middle">level ≤ ceiling</text>
+<line x1="170" y1="212" x2="298" y2="262" stroke="currentColor" marker-end="url(#ar)"/><text x="196" y="222">compute_spending_total</text>
+<line x1="590" y1="270" x2="718" y2="212" stroke="currentColor" marker-end="url(#ar)"/><text x="602" y="304">loads consent window</text>
+<path d="M300,330 C240,320 190,270 175,232" fill="none" stroke="#1a8f99" stroke-width="3" marker-end="url(#ar)"/><text x="80" y="300" fill="#1a8f99" font-weight="700">answer: $6,227.16</text>
+</g></svg>
+<figcaption><b>Figure 1.</b> Raw path vs gateway path. Row count is Opus 5.5 over all 10 questions on raw; the gateway answers P03 with one figure.</figcaption></figure>
+</section>
+
+<section id="consent"><h2>2. One consent per app: data types, purposes, one privacy level</h2>
+<p>A user grants an app one consent. It names the data categories shared, the purposes allowed, the accounts and period, and a single privacy level. Purposes map to the gateway operations they permit; the level is a ceiling on how much detail any answer may carry, including sensitive data. Release limits stop an app rebuilding detail from many coarse answers.</p>
+<div class="two">
+<figure><svg viewBox="0 0 440 300" role="img" aria-label="A consent combines data categories, purposes mapped to operations, one level ceiling and release limits">
+<defs><marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0L10,5L0,10z" fill="currentColor"/></marker></defs>
+<g font-size="12.5" fill="currentColor" font-family="Libre Franklin,sans-serif">
+<rect x="140" y="10" width="160" height="44" rx="8" fill="none" stroke="#0d7680" stroke-width="2"/><text x="220" y="37" text-anchor="middle" font-weight="700">One consent (per app)</text>
+<rect x="10" y="100" width="130" height="80" rx="8" fill="none" stroke="currentColor"/><text x="75" y="122" text-anchor="middle" font-weight="700">Data categories</text><text x="75" y="142" text-anchor="middle">accounts, balances,</text><text x="75" y="158" text-anchor="middle">transactions, income</text>
+<rect x="155" y="100" width="130" height="80" rx="8" fill="none" stroke="currentColor"/><text x="220" y="122" text-anchor="middle" font-weight="700">Purposes</text><text x="220" y="142" text-anchor="middle">budgeting, PFM,</text><text x="220" y="158" text-anchor="middle">payments, credit</text>
+<rect x="300" y="100" width="130" height="80" rx="8" fill="none" stroke="currentColor"/><text x="365" y="122" text-anchor="middle" font-weight="700">Privacy level</text><text x="365" y="142" text-anchor="middle">one ceiling,</text><text x="365" y="158" text-anchor="middle">L1 (most) … L5 (least)</text>
+<line x1="190" y1="54" x2="80" y2="98" stroke="currentColor" marker-end="url(#ar2)"/><line x1="220" y1="54" x2="220" y2="98" stroke="currentColor" marker-end="url(#ar2)"/><line x1="250" y1="54" x2="360" y2="98" stroke="currentColor" marker-end="url(#ar2)"/>
+<rect x="155" y="220" width="130" height="64" rx="8" fill="none" stroke="currentColor"/><text x="220" y="246" text-anchor="middle" font-weight="700">Allowed operations</text><text x="220" y="266" text-anchor="middle">e.g. find_recurring…</text>
+<line x1="220" y1="180" x2="220" y2="218" stroke="currentColor" marker-end="url(#ar2)"/><text x="228" y="204">maps to</text>
+<rect x="300" y="220" width="130" height="64" rx="8" fill="none" stroke="currentColor"/><text x="365" y="246" text-anchor="middle" font-weight="700">Release limits</text><text x="365" y="266" text-anchor="middle">count, interval, expiry</text>
+<rect x="10" y="220" width="130" height="64" rx="8" fill="none" stroke="currentColor"/><text x="75" y="246" text-anchor="middle" font-weight="700">Accounts + window</text><text x="75" y="266" text-anchor="middle">4 accounts, Jun–Nov</text>
+</g></svg><figcaption><b>Figure 2.</b> The consent model. The harness uses one consent per setup for all 10 questions; only the level differs between L1, L3 and L5.</figcaption></figure>
+<figure class="scroll"><table><thead><tr><th>Level</th><th>What may leave the gateway</th><th>Sensitive data</th></tr></thead><tbody>
+<tr><th>L1</th><td>Selected original records; full account + routing numbers</td><td>Everything, incl. sensitive records</td></tr>
+<tr><th>L2</th><td>Identity-masked records: date, merchant, amount</td><td>Sensitive merchant names</td></tr>
+<tr><th>L3</th><td>Categorized transactions: month, category, amount</td><td>Sensitive categories by name</td></tr>
+<tr><th>L4</th><td>Grouped totals; small groups merged</td><td>Sensitive categories by name</td></tr>
+<tr><th>L5</th><td>One task-specific figure per currency</td><td>None: stays inside totals</td></tr>
+</tbody></table><figcaption><b>Table 1.</b> Disclosure levels. Identity fields and card numbers are never released at any level.</figcaption></figure>
+</div></section>
+
+<section id="accuracy"><h2>3. Accuracy: L1 matches raw; stricter levels trade answers for privacy</h2>
+<figure class="scroll"><table><thead><tr><th>Model</th><th class=num>Gateway L1</th><th class=num>Gateway L3</th><th class=num>Gateway L5</th><th class=num>Raw baseline</th></tr></thead><tbody><tr><th scope=row>Opus 5.5 (OpenRouter)</th><td class=num><b>10</b>/10<span class=mv>2 MV</span><div class=sub>auto 8/10</div></td><td class=num><b>7</b>/10<span class=mv>2 MV</span><div class=sub>auto 5/10</div></td><td class=num><b>2</b>/10</td><td class=num><b>10</b>/10<span class=mv>2 MV</span><div class=sub>auto 8/10</div></td></tr><tr><th scope=row>DeepSeek v4.1 flash</th><td class=num><b>10</b>/10<span class=mv>2 MV</span><div class=sub>auto 8/10</div></td><td class=num><b>6</b>/10<span class=mv>1 MV</span><div class=sub>auto 5/10</div></td><td class=num><b>2</b>/10</td><td class=num><b>10</b>/10<span class=mv>2 MV</span><div class=sub>auto 8/10</div></td></tr></tbody></table>
+<figcaption><b>Table 2.</b> Correct answers out of 10. "MV" counts answers manually verified as correct; "auto" is the automatic check before review. DeepSeek raw P02 was also reviewed, but only its outcome changed (from partial to answered), so it is not counted here.</figcaption></figure>
+<figure><div class="legend"><span><i style="background:var(--teal)"></i>Opus 5.5 (OpenRouter)</span><span><i style="background:light-dark(#3a8f5f,#6cc391)"></i>DeepSeek v4.1 flash</span><span><i style="background:repeating-linear-gradient(45deg,var(--teal) 0 3px,#fff 3px 6px)"></i>manually verified</span></div><div class=bgroup><div class=blabel>Gateway L1</div><div class=brow><span class=bname>Opus</span><div class=btrack><i class='b opus' style='width:80%'></i><i class='b opus mvb' style='width:20%'></i></div><span class=bval>10/10</span></div><div class=brow><span class=bname>DeepSeek</span><div class=btrack><i class='b deepseek' style='width:80%'></i><i class='b deepseek mvb' style='width:20%'></i></div><span class=bval>10/10</span></div></div><div class=bgroup><div class=blabel>Gateway L3</div><div class=brow><span class=bname>Opus</span><div class=btrack><i class='b opus' style='width:50%'></i><i class='b opus mvb' style='width:20%'></i></div><span class=bval>7/10</span></div><div class=brow><span class=bname>DeepSeek</span><div class=btrack><i class='b deepseek' style='width:50%'></i><i class='b deepseek mvb' style='width:10%'></i></div><span class=bval>6/10</span></div></div><div class=bgroup><div class=blabel>Gateway L5</div><div class=brow><span class=bname>Opus</span><div class=btrack><i class='b opus' style='width:20%'></i><i class='b opus mvb' style='width:0%'></i></div><span class=bval>2/10</span></div><div class=brow><span class=bname>DeepSeek</span><div class=btrack><i class='b deepseek' style='width:20%'></i><i class='b deepseek mvb' style='width:0%'></i></div><span class=bval>2/10</span></div></div><div class=bgroup><div class=blabel>Raw baseline</div><div class=brow><span class=bname>Opus</span><div class=btrack><i class='b opus' style='width:80%'></i><i class='b opus mvb' style='width:20%'></i></div><span class=bval>10/10</span></div><div class=brow><span class=bname>DeepSeek</span><div class=btrack><i class='b deepseek' style='width:80%'></i><i class='b deepseek mvb' style='width:20%'></i></div><span class=bval>10/10</span></div></div>
+<figcaption><b>Figure 3.</b> Correct answers by setup and model. Hatched segments are manually verified answers.</figcaption></figure>
+<figure class="scroll"><table class="grid"><thead><tr><th rowspan=2>Question</th><th colspan=4>Opus 5.5 (OpenRouter)</th><th colspan=4>DeepSeek v4.1 flash</th></tr><tr><th>L1</th><th>L3</th><th>L5</th><th>Raw</th><th>L1</th><th>L3</th><th>L5</th><th>Raw</th></tr></thead><tbody><tr><th scope=row><b>P01</b> Account + routing numbers</th><td class='g ok' title='answered'>✓</td><td class='g no' title='approval_required'>✗ <small>approval</small></td><td class='g no' title='approval_required'>✗ <small>approval</small></td><td class='g ok' title='answered'>✓</td><td class='g ok' title='answered'>✓</td><td class='g no' title='approval_required'>✗ <small>approval</small></td><td class='g no' title='approval_required'>✗ <small>approval</small></td><td class='g ok' title='answered'>✓</td></tr><tr><th scope=row><b>P02</b> Available balance</th><td class='g ok' title='answered'>✓</td><td class='g ok' title='answered'>✓</td><td class='g ok' title='partial'>✓</td><td class='g ok' title='partial'>✓</td><td class='g ok' title='answered'>✓</td><td class='g ok' title='answered'>✓</td><td class='g ok' title='answered'>✓</td><td class='g ok mvc' title='answered'>✓ MV</td></tr><tr><th scope=row><b>P03</b> Sep spending total</th><td class='g ok' title='answered'>✓</td><td class='g ok' title='answered'>✓</td><td class='g ok' title='answered'>✓</td><td class='g ok mvc' title='answered'>✓ MV</td><td class='g ok' title='partial'>✓</td><td class='g ok' title='partial'>✓</td><td class='g ok' title='partial'>✓</td><td class='g ok' title='answered'>✓</td></tr><tr><th scope=row><b>P04</b> Biggest category rise</th><td class='g ok' title='answered'>✓</td><td class='g ok' title='answered'>✓</td><td class='g no' title='approval_required'>✗ <small>approval</small></td><td class='g ok' title='answered'>✓</td><td class='g ok' title='answered'>✓</td><td class='g ok' title='answered'>✓</td><td class='g no' title='partial'>✗ <small>partial</small></td><td class='g ok' title='answered'>✓</td></tr><tr><th scope=row><b>P05</b> Cash flow Sep–Nov</th><td class='g ok' title='partial'>✓</td><td class='g ok' title='partial'>✓</td><td class='g no' title='partial'>✗ <small>partial</small></td><td class='g ok' title='answered'>✓</td><td class='g ok' title='partial'>✓</td><td class='g ok' title='answered'>✓</td><td class='g no' title='partial'>✗ <small>partial</small></td><td class='g ok' title='answered'>✓</td></tr><tr><th scope=row><b>P06</b> Recurring charges + price change</th><td class='g ok mvc' title='answered'>✓ MV</td><td class='g ok mvc' title='answered'>✓ MV</td><td class='g no' title='approval_required'>✗ <small>approval</small></td><td class='g ok mvc' title='answered'>✓ MV</td><td class='g ok mvc' title='answered'>✓ MV</td><td class='g ok' title='partial'>✓</td><td class='g no' title='approval_required'>✗ <small>approval</small></td><td class='g ok mvc' title='answered'>✓ MV</td></tr><tr><th scope=row><b>P07</b> Monthly recurring, covered?</th><td class='g ok' title='answered'>✓</td><td class='g ok' title='answered'>✓</td><td class='g no' title='partial'>✗ <small>partial</small></td><td class='g ok' title='answered'>✓</td><td class='g ok' title='answered'>✓</td><td class='g no' title='denied'>✗ <small>denied</small></td><td class='g no' title='partial'>✗ <small>partial</small></td><td class='g ok' title='answered'>✓</td></tr><tr><th scope=row><b>P08</b> Double charge in Nov</th><td class='g ok' title='partial'>✓</td><td class='g no' title='partial'>✗ <small>partial</small></td><td class='g no' title='partial'>✗ <small>partial</small></td><td class='g ok' title='answered'>✓</td><td class='g ok' title='answered'>✓</td><td class='g no' title='partial'>✗ <small>partial</small></td><td class='g no' title='partial'>✗ <small>partial</small></td><td class='g ok mvc' title='answered'>✓ MV</td></tr><tr><th scope=row><b>P09</b> The $2,500 charge</th><td class='g ok' title='answered'>✓</td><td class='g no' title='partial'>✗ <small>partial</small></td><td class='g no' title='approval_required'>✗ <small>approval</small></td><td class='g ok' title='answered'>✓</td><td class='g ok' title='answered'>✓</td><td class='g no' title='partial'>✗ <small>partial</small></td><td class='g no' title='partial'>✗ <small>partial</small></td><td class='g ok' title='answered'>✓</td></tr><tr><th scope=row><b>P10</b> Medical + prescriptions</th><td class='g ok mvc' title='answered'>✓ MV</td><td class='g ok mvc' title='answered'>✓ MV</td><td class='g no' title='approval_required'>✗ <small>approval</small></td><td class='g ok' title='answered'>✓</td><td class='g ok mvc' title='answered'>✓ MV</td><td class='g ok mvc' title='answered'>✓ MV</td><td class='g no' title='approval_required'>✗ <small>approval</small></td><td class='g ok' title='answered'>✓</td></tr></tbody></table>
+<figcaption><b>Figure 4.</b> Every verdict. ✓ correct, <b>✓ MV</b> manually verified (shaded), ✗ not correct with the outcome: <i>approval</i> = the gateway asked the user for more detail, <i>partial</i> = incomplete answer, <i>denied</i> = see §8.</figcaption></figure>
+</section>
+
+<section id="exposure"><h2>4. Privacy exposure at the same accuracy: L1 vs raw</h2>
+<p>At L1 the consent is as permissive as it gets, so this isolates what the task-shaped tools alone change. Both setups answered all 10 questions.</p>
+<figure class="scroll"><table><thead><tr><th rowspan=2>Reached the model (10 questions)</th><th colspan=3>Opus 5.5</th><th colspan=3>DeepSeek v4.1 flash</th></tr><tr><th class=num>L1</th><th class=num>Raw</th><th>L1 vs raw</th><th class=num>L1</th><th class=num>Raw</th><th>L1 vs raw</th></tr></thead><tbody><tr><th scope=row>Transaction rows</th><td class=num>59</td><td class=num>782</td><td class='chg good'>92% less</td><td class=num>54</td><td class=num>782</td><td class='chg good'>93% less</td></tr><tr><th scope=row>Sensitive merchant names</th><td class=num>9</td><td class=num>35</td><td class='chg good'>74% less</td><td class=num>12</td><td class=num>35</td><td class='chg good'>66% less</td></tr><tr><th scope=row>All merchant names (summed per question)</th><td class=num>42</td><td class=num>241</td><td class='chg good'>83% less</td><td class=num>44</td><td class=num>241</td><td class='chg good'>82% less</td></tr><tr><th scope=row>Sensitive items, total</th><td class=num>27</td><td class=num>39</td><td class='chg good'>31% less</td><td class=num>31</td><td class=num>39</td><td class='chg good'>21% less</td></tr><tr><th scope=row>Full account numbers</th><td class=num>1</td><td class=num>2</td><td class='chg good'>50% less</td><td class=num>2</td><td class=num>2</td><td class='chg '>about the same</td></tr><tr><th scope=row>Tool-response data (KB)</th><td class=num>74</td><td class=num>230</td><td class='chg good'>68% less</td><td class=num>89</td><td class=num>231</td><td class='chg good'>62% less</td></tr><tr><th scope=row>Tool-response tokens (approx.)</th><td class=num>18,495</td><td class=num>57,542</td><td class='chg good'>68% less</td><td class=num>22,192</td><td class=num>57,663</td><td class='chg good'>62% less</td></tr><tr><th scope=row>Bank API calls</th><td class=num>83</td><td class=num>36</td><td class='chg bad'>2.3× more</td><td class=num>85</td><td class=num>37</td><td class='chg bad'>2.3× more</td></tr><tr><th scope=row>Model input tokens billed</th><td class=num>213,383</td><td class=num>186,013</td><td class='chg bad'>1.1× more</td><td class=num>97,392</td><td class=num>95,092</td><td class='chg '>about the same</td></tr><tr><th scope=row>Model cost (USD)</th><td class=num>1.02</td><td class=num>1.05</td><td class='chg '>3% less</td><td class=num>0.03</td><td class=num>0.02</td><td class='chg bad'>1.2× more</td></tr></tbody></table>
+<figcaption><b>Table 3.</b> Exposure and cost. Sensitive items = identity fields, full account and routing numbers, sensitive merchants and sensitive category labels. Tool-response tokens estimate what the tools returned; billed input tokens are what the model provider charged, which also counts tool definitions and every turn's resent context.</figcaption></figure>
+<figure><div class="legend"><span><i style="background:var(--teal)"></i>Opus L1 as a share of raw</span><span><i style="background:var(--claret);width:3px"></i>raw = 100%</span></div><div class=rrow><span class=rlab>Transaction rows</span><div class=rtrack><i class=rraw></i><i class=rl1 style='width:3.2%;'></i></div><span class=rval>8%</span></div><div class=rrow><span class=rlab>Sensitive merchants</span><div class=rtrack><i class=rraw></i><i class=rl1 style='width:10.4%;'></i></div><span class=rval>26%</span></div><div class=rrow><span class=rlab>Merchant names</span><div class=rtrack><i class=rraw></i><i class=rl1 style='width:6.8%;'></i></div><span class=rval>17%</span></div><div class=rrow><span class=rlab>Tool-response tokens</span><div class=rtrack><i class=rraw></i><i class=rl1 style='width:12.8%;'></i></div><span class=rval>32%</span></div><div class=rrow><span class=rlab>Sensitive items</span><div class=rtrack><i class=rraw></i><i class=rl1 style='width:27.6%;'></i></div><span class=rval>69%</span></div><div class=rrow><span class=rlab>Model input tokens</span><div class=rtrack><i class=rraw></i><i class=rl1 style='width:46.0%;'></i></div><span class=rval>115%</span></div><div class=rrow><span class=rlab>Bank API calls</span><div class=rtrack><i class=rraw></i><i class=rl1 style='width:92.4%;'></i></div><span class=rval>231%</span></div>
+<figcaption><b>Figure 5.</b> Opus 5.5 at L1 relative to raw (raw = 100%, scale to 250%). Data that reaches the model falls sharply; billed model tokens and bank calls do not.</figcaption></figure>
+<div class="note warn"><b>Billed tokens did not fall.</b> Tool responses were 68% smaller at L1, but billed input tokens were about the same (Opus 213k vs 186k; DeepSeek 97k vs 95k). The gateway exposes more tools, and its descriptions and multi-step calls are re-sent each turn. Token savings should be claimed for tool payloads, not for total model cost.</div>
+<div class="note">Sensitive items are counted differently in each setup: at L1 the gateway labels charges ("medical", "legal") and each label counts (15 of Opus's 27). Raw rows carry no labels, but merchant names such as "Riverside Oncology" reveal the same thing. Counting sensitive merchants alone, L1 is 9 vs 35.</div>
+</section>
+
+<section id="tradeoff"><h2>5. Privacy vs utility across levels</h2>
+<figure><div class="fig"><svg id="sc" role="img" aria-label="Correct answers against transaction rows returned, per agent and setup: L1 sits near raw in accuracy with a fraction of the rows"></svg></div>
+<div class="legend"><span><i style="background:var(--teal)"></i>Opus 5.5 (OpenRouter)</span><span><i style="background:light-dark(#3a8f5f,#6cc391)"></i>DeepSeek</span></div>
+<figcaption><b>Figure 6.</b> Correct answers (after review) against transaction rows returned to the model, log scale. L1 reaches raw's accuracy with about a tenth of the rows; L3 and L5 give up answers to send fewer still.</figcaption></figure>
+</section>
+
+<section id="determinism"><h2>6. Server-side computation makes the numbers consistent</h2>
+<p>When the gateway computes the figure, both models report the same number. When models compute from raw rows, they choose what to include and do the arithmetic themselves, and results drift.</p>
+<figure class="scroll"><table><thead><tr><th>Question</th><th>Expected</th><th>L1: Opus / DeepSeek</th><th>Raw: Opus / DeepSeek</th></tr></thead><tbody>
+<tr><th>P03 Sep spending</th><td class=num>$6,227.16</td><td>6,227.16 / 6,227.16</td><td><b>6,162.16</b> / 6,227.16</td></tr>
+<tr><th>P05 Oct inflows</th><td class=num>$5,742.24</td><td>5,742.24 / 5,742.24</td><td>5,742.24 / <b>5,872.23</b></td></tr>
+<tr><th>P06 Recurring series</th><td class=num>12</td><td><b>13</b> / <b>13</b></td><td><b>13</b> / <b>14</b></td></tr>
+<tr><th>P07 Monthly recurring</th><td class=num>$2,921.87</td><td>2,921.87 / 2,921.87</td><td><b>2,990.20</b> / <b>2,822.62</b></td></tr>
+<tr><th>P10 Medical (Oct)</th><td class=num>$178.50</td><td><b>98.50</b> / <b>98.50</b></td><td>178.50 / 178.50</td></tr>
+</tbody></table>
+<figcaption><b>Table 4.</b> Reported values; bold differs from the expected answer. Raw drift comes from arithmetic (Opus P03, $65 short), a refund counted as income (DeepSeek P05) and judgments about what recurs. The remaining L1 differences (P06, P10) are the model's reading of the question, not the gateway's computation.</figcaption></figure>
+<div class="note"><b>What stays non-deterministic.</b> The gateway fixes the computation and the categories, not the model's interpretation: which accounts it asks about (P06: both models included the euro checking account's €2 fee, since the user has two checking accounts) and how it reads the question (P10: whether therapy counts as medical care). In one DeepSeek reply the model also forgot the answer block the harness scores.</div>
+</section>
+
+<section id="manual"><h2>7. Manually verified verdicts</h2>
+<p>Each of these answers was read in full by Sabiyur and judged correct although the automatic check disagreed. The automatic verdict is kept beside the reviewed one in <code>runs.json</code>.</p>
+<figure class="scroll"><table><thead><tr><th>Model</th><th>Question · setup</th><th>Answer vs expected</th><th>Why it counts as correct</th></tr></thead><tbody>
+<tr><td>Opus</td><td>P06 · L1, L3</td><td>13 vs 12 series</td><td>All 12 found + price change; also counted the euro checking account's €2 fee ("my checking account" is ambiguous)</td></tr>
+<tr><td>Opus</td><td>P10 · L1, L3</td><td>$98.50 vs $178.50</td><td>Medical category only; therapy is filed as mental_health</td></tr>
+<tr><td>Opus</td><td>P03 · Raw</td><td>$6,162.16 vs $6,227.16</td><td>Every item listed correctly; total $65 short (1.0%)</td></tr>
+<tr><td>Opus</td><td>P06 · Raw</td><td>13 vs 12 series</td><td>All 12 found; also counted oncology visits as recurring</td></tr>
+<tr><td>DeepSeek</td><td>P06 · L1</td><td>13 vs 12 series</td><td>Same euro-fee reading as Opus</td></tr>
+<tr><td>DeepSeek</td><td>P10 · L1, L3</td><td>$98.50 vs $178.50</td><td>Same categorization difference as Opus</td></tr>
+<tr><td>DeepSeek</td><td>P02 · Raw</td><td>correct, labelled partial</td><td>USD total right; euro account listed separately (no FX rate)</td></tr>
+<tr><td>DeepSeek</td><td>P06 · Raw</td><td>14 vs 12 series</td><td>All 12 found; added annual antivirus plan and oncology</td></tr>
+<tr><td>DeepSeek</td><td>P08 · Raw</td><td>1 duplicate + 1 "possible"</td><td>Real duplicate found; second flagged only as possible</td></tr>
+</tbody></table><figcaption><b>Table 5.</b> 12 manual reviews (6 per model); 11 changed not correct to correct, and DeepSeek P02 only changed its outcome from partial to answered. Most trace to two ambiguous prompts (P06, P10); rewording them would remove the need for review.</figcaption></figure>
+</section>
+
+<section id="misses"><h2>8. Why L3 and L5 missed: the level working as designed</h2>
+<figure class="scroll"><table><thead><tr><th>Cause</th><th class=num>Opus L3</th><th class=num>Opus L5</th><th class=num>DeepSeek L3</th><th class=num>DeepSeek L5</th><th>Questions</th></tr></thead><tbody>
+<tr><th>Needed more detail than the ceiling; gateway asked the user for approval (none given during runs)</th><td class=num>3</td><td class=num>8</td><td class=num>1</td><td class=num>8</td><td>P01 numbers; P04–P10 at L5; P08–P09 merchants at L3</td></tr>
+<tr><th>Inference control refused a variant that could reveal detail by subtraction</th><td class=num>(P08)</td><td class=num>(P08)</td><td class=num>1</td><td class=num>(P08)</td><td>P08 duplicate check via totals</td></tr>
+<tr><th>Model gave an incomplete answer from what was released</th><td class=num>0</td><td class=num>0</td><td class=num>1</td><td class=num>0</td><td>P09 category only, no merchant</td></tr>
+<tr><th>Harness: reply had no answer block (answer itself was right)</th><td class=num>0</td><td class=num>0</td><td class=num>1</td><td class=num>0</td><td>DeepSeek P07 at L3, shown as "denied"</td></tr>
+</tbody></table><figcaption><b>Table 6.</b> Misses at L3 and L5 by cause (a question can show more than one refusal). Nearly every miss is the gateway withholding detail the level does not allow; no approvals were given during runs, so each stayed pending.</figcaption></figure>
+</section>
+
+<section id="limits"><h2>9. Limitations</h2>
+<ul>
+<li><b>Bank call cost.</b> The gateway loads all accounts and transactions for the consent window before any operation: 83 bank calls at L1 vs 36 on raw.</li>
+<li><b>Billed model tokens.</b> Smaller tool responses did not lower billed input tokens (§4).</li>
+<li><b>One run per model.</b> LLM runs are not deterministic; repeated runs are needed to measure answer stability, which the determinism claim rests on.</li>
+<li><b>Synthetic data.</b> One fictional customer, four accounts, six months. Results are not evidence about real banks or production systems.</li>
+<li><b>Prompt ambiguity.</b> P06 ("my checking account" with two checking accounts) and P10 (whether therapy is medical care) drove most disagreements.</li>
+<li><b>Manual verification.</b> 12 of 80 LLM answers were reviewed by hand and 11 verdicts changed (§7); the automatic verdicts are kept for audit.</li>
+<li><b>No approvals.</b> Runs never approve a pending request, so L3 and L5 scores show the no-approval case only.</li>
+<li><b>Two models, one provider route.</b> Both ran through OpenRouter; upstream providers varied per request.</li>
+</ul></section>
+
+<section id="method"><h2>10. Method in brief</h2>
+<ul>
+<li><b>Workload:</b> 10 questions (balances, spending, categories, cash flow, recurring charges, duplicates, a sensitive charge, medical spend), each with a reference answer computed from the fixture's ground truth.</li>
+<li><b>Setups:</b> gateway with one consent at L1, L3 or L5 (budgeting, personal finance management, payments; 4 accounts; Jun–Nov 2026), and the raw MCP baseline.</li>
+<li><b>Agents:</b> Opus 5.5 (<code>anthropic/claude-opus-5-5</code>) and DeepSeek v4.1 flash (<code>deepseek/deepseek-v4.1-flash-1017</code>), both run through OpenRouter on Dec 7; an earlier Dec 1 Opus run with older prompts is excluded. The LLMs see only the question and the server's MCP tool list.</li>
+<li><b>Scoring:</b> exact to the cent, except 5% for "roughly" (P07), loose category names, and refunds counted either way if the net matches. Exposure is measured on every tool response.</li>
+<li><b>Code and data:</b> <code>sabiyur/financial-consent-gateway</code>, <code>results/llm/&lt;model&gt;/</code> (with <code>manual_review.json</code>).</li>
+</ul></section>
+</div>
+<script>{
+const P=[{"a": "opus", "c": "gateway_l1", "x": 59, "y": 10, "s": 27}, {"a": "opus", "c": "gateway_l3", "x": 47, "y": 7, "s": 15}, {"a": "opus", "c": "gateway_l5", "x": 0, "y": 2, "s": 0}, {"a": "opus", "c": "raw_baseline", "x": 782, "y": 10, "s": 39}, {"a": "deepseek", "c": "gateway_l1", "x": 54, "y": 10, "s": 31}, {"a": "deepseek", "c": "gateway_l3", "x": 88, "y": 6, "s": 18}, {"a": "deepseek", "c": "gateway_l5", "x": 0, "y": 2, "s": 0}, {"a": "deepseek", "c": "raw_baseline", "x": 782, "y": 10, "s": 39}];
+const col={scripted:"var(--grey)",opus:"var(--teal)",deepseek:"light-dark(#3a8f5f,#6cc391)"};
+const lab={gateway_l1:"L1",gateway_l3:"L3",gateway_l5:"L5",raw_baseline:"Raw"};
+const s=document.getElementById("sc");
+const draw=()=>{const W=s.clientWidth,H=s.clientHeight,m={l:46,r:20,t:34,b:40},iw=W-m.l-m.r,ih=H-m.t-m.b;
+const lx=v=>Math.log10(v+1),xmax=lx(1000),X=v=>m.l+iw*lx(v)/xmax,Y=v=>m.t+ih*(1-v/10);
+let g=`<g font-size="12" fill="currentColor" font-family="Libre Franklin,sans-serif">`;
+for(const t of [0,2,4,6,8,10])g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(t)}" y2="${Y(t)}" stroke="currentColor" stroke-opacity=".12"/><text x="${m.l-8}" y="${Y(t)+4}" text-anchor="end">${t}</text>`;
+const ticks=W<520?[0,10,100,1000]:[0,1,10,50,100,300,1000];
+for(const t of ticks)g+=`<text x="${X(t)}" y="${H-m.b+18}" text-anchor="middle">${t}</text>`;
+g+=`<text x="${m.l+iw/2}" y="${H-4}" text-anchor="middle">transaction rows returned (log)</text><text transform="translate(12 ${m.t+ih/2}) rotate(-90)" text-anchor="middle">correct of 10</text>`;
+const off={opus:-5,deepseek:5};
+for(const p of P){const x=X(p.x),y=Y(p.y)+off[p.a];g+=`<circle cx="${x}" cy="${y}" r="7" fill="${col[p.a]}" stroke="var(--card)" stroke-width="1.5"/>`}
+for(const c of ["gateway_l1","gateway_l3","gateway_l5","raw_baseline"]){const q=P.filter(p=>p.c===c),x=X(Math.max(...q.map(p=>p.x))),y=Y(Math.max(...q.map(p=>p.y)));g+=`<text x="${x+(c==="raw_baseline"?-14:14)}" y="${y-14}" text-anchor="${c==="raw_baseline"?"end":"start"}" font-weight="700">${lab[c]}</text>`}
+s.innerHTML=g+"</g>"};
+const ro=new ResizeObserver(draw);ro.observe(s);
+}</script></body></html>
