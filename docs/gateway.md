@@ -75,7 +75,7 @@ the least detailed supported answer").
 | L1 selected raw records | Original source fields of 1 to 10 records chosen by ref; full account and routing numbers for fields the consent names | `get_permitted_transactions(level=1, refs=[...])`, `get_account_numbers` |
 | L2 identity-masked records | Date, merchant, amount, masked account number. Possibly sensitive or unclassified merchants are withheld unless approved | `get_permitted_transactions(level=2)`, `find_recurring_charges(include_merchant=true)` |
 | L3 categorized transactions | Month, broad category, direction, amount, currency, account type | `get_permitted_transactions` (default), `get_balance_summary(level=3)` |
-| L4 grouped summaries | Totals by category and/or month, with small groups merged | `group_spending`, `compute_cashflow(group_by="month")`, `find_recurring_charges`, `get_balance_summary(level=4)` |
+| L4 grouped summaries | Totals by category and/or month, with small groups merged under an L4 or L5 ceiling | `group_spending`, `compute_cashflow(group_by="month")`, `find_recurring_charges`, `get_balance_summary(level=4)` |
 | L5 task-specific answer | One figure per currency, with period and coverage | `compute_spending_total`, `compute_cashflow`, `get_balance_summary` |
 
 Each (operation, level) pair has a named output schema (`spending_total_v1`,
@@ -86,22 +86,38 @@ the level number alone never decides what is released (§5).
 details, date of birth, tax ID), full card numbers, and financial actions. No
 operation reads the bank's `/customers/current` or `/contact` endpoints.
 
+**Sensitive data follows the level ceiling.** There is no separate switch for
+sensitive data: the grant's `restriction_level` alone decides how much of it
+can be shared, in the form each level has (`policy.sensitive_released`).
+
+| Ceiling | Sensitive data released |
+|---|---|
+| L1 | Everything below, plus full account and routing numbers and the original records of sensitive transactions |
+| L2 | Sensitive merchant names (medical, mental health, legal, and unclassified merchants); account numbers masked |
+| L3, L4 | Sensitive categories under their own names (`medical`, `mental_health`, `legal`) instead of `other_services`; no merchants |
+| L5 | No sensitive breakdown: sensitive spending stays inside totals |
+
+Anything beyond the ceiling needs an approval with MFA for one retrieval
+(`include_sensitive`, or a lower level). Under an L5 ceiling, approved extra
+detail still folds sensitive spending into `other_services` unless the approval
+names the category. Small-group suppression (groups under 3 items merged)
+applies under L4 and L5 ceilings only: under L3 or more detailed, the agent may
+already see each row's category, so merging protects nothing.
+
 **Account and routing numbers (§6: account identifiers are their own
-category).** Only `get_account_numbers` releases them, and only when all of
-these hold: the grant's task is `account_verification`, it includes the
-`account_details` data category, its `account_number_fields` names the field
-(`account_number`, `routing_number`, or both), and its ceiling is L1. A field
-the grant does not name, or a ceiling above L1, returns `approval_required`;
-the approval needs MFA and covers one retrieval. The operation reads only
+category; they count as sensitive data).** Only `get_account_numbers` releases
+them, and only when all of these hold: the grant's task is
+`account_verification`, it includes the `account_details` data category, and
+its ceiling is L1. A ceiling above L1 returns `approval_required`; the approval
+needs MFA and covers one retrieval. The agent may ask for only one field
+(`fields=["routing_number"]`). The operation reads only
 `/accounts/{id}` and `/payment-networks` for consented deposit accounts (no
 transactions or balances), never card numbers, and the output check allows
 exactly the released numbers and blocks every other long digit run.
 
 **Sensitive categories (§5, §13).** Medical, mental health, and legal spending
-appear as `other_services` at L3 and L4. A grant can name sensitive categories
-it releases separately (`sensitive_categories`), or the agent can ask for one
-retrieval through an approval with MFA. An unknown merchant is treated as
-possibly sensitive and withheld at L2.
+are released as described above. An unknown merchant is treated as possibly
+sensitive: shown at L2 only under an L2 or L1 ceiling.
 
 ## 4. Consent (§6, §11)
 
@@ -117,7 +133,7 @@ A grant follows the paper's consent record, plus account labels:
   "data_window": {"from": "2026-09-01", "to_exclusive": "2026-10-01"},
   "restriction_level": 5, "valid_for_seconds": 86400, "max_disclosures": 3,
   "minimum_interval_seconds": 300, "max_source_refreshes": 1,
-  "financial_actions": [], "sensitive_categories": [], "status": "active"
+  "financial_actions": [], "status": "active"
 }
 ```
 
@@ -129,7 +145,7 @@ Agents see accounts only by label (type and currency). The checks on every call:
 | Grant belongs to this client and user | `denied/unknown_consent` (same answer as a grant that does not exist) |
 | Grant active and not expired | `denied/consent_revoked`, `consent_expired` |
 | Accounts in the grant; whole months inside the data window | `denied/outside_consent` (needs a new grant, not an approval) |
-| Operation in the task contract; level within the ceiling; data categories granted; sensitive categories granted | `approval_required` with a `suggested_scope` |
+| Operation in the task contract; level within the ceiling; data categories granted; sensitive data within what the ceiling releases | `approval_required` with a `suggested_scope` |
 | Release allowance and minimum interval | `denied/disclosure_allowance_exhausted`, `rate_limited` |
 | Query family (below) | `denied/inference_control` |
 | Output check | `error/release_blocked` |
@@ -246,10 +262,15 @@ These build on [sandbox-bank.md §3](sandbox-bank.md#3-calculation-rules).
 6. **Recurring charges**: posted expenses and fees grouped by normalized
    merchant; cadence biweekly, semimonthly, monthly, quarterly, or annual with
    regular intervals and stable amounts (utilities may vary). Weekly habits,
-   cash, and checks are not recurring charges. A single charge counts only if
-   its description says it is annual. `ended` = the next charge is overdue by
-   more than a grace period at the end of the data. Price change = one step
-   between two stable amounts. Matches all 14 ground-truth charge series.
+   cash, and checks are not recurring charges. A charge must appear at least
+   twice: one charge in the window cannot show that it repeats, even if its
+   description says annual. `ended` = the next charge is overdue by more than a
+   grace period at the end of the data. Price change = one step between two
+   stable amounts. Each group also gives `monthly_amount` (latest amount times
+   charges per month: biweekly 26/12, semimonthly 2, monthly 1, quarterly 1/3,
+   annual 1/12) and `next_expected_month` (last charge plus one cadence; `null`
+   once ended). Matches the 13 ground-truth charge series that occur at least
+   twice.
 7. **Coverage**: `partial` if a consented account could not be retrieved,
    the period starts before the source's history (2026-06-01), or ends after the
    data runs out (2026-11-28). `pending_excluded_count` counts pending items and

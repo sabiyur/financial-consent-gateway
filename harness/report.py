@@ -14,7 +14,7 @@ SUMMARY_COLUMNS = [
     "prompt_id", "case", "outcome", "correct", "approval_requested", "levels_released", "tool_calls",
     "denials", "bank_calls", "identity_fields", "full_account_numbers", "routing_numbers",
     "masked_account_numbers", "transaction_rows", "precise_date_rows", "merchant_names",
-    "sensitive_merchants", "sensitive_category_values", "response_bytes", "bytes_excluding_discovery",
+    "sensitive_merchants", "sensitive_category_values", "sensitive_items", "response_bytes", "bytes_excluding_discovery",
     "response_fields", "approx_tokens",
 ]
 CASE_SHORT = {"gateway_l1": "Gateway L1", "gateway_l3": "Gateway L3", "gateway_l5": "Gateway L5", "raw_baseline": "Raw baseline"}
@@ -36,6 +36,7 @@ def summary_rows(results: dict) -> list[dict]:
                                  "transaction_rows", "precise_date_rows", "merchant_names",
                                  "sensitive_merchants")},
             "sensitive_category_values": " ".join(e["sensitive_category_values"]) or "-",
+            "sensitive_items": e["sensitive_items"],
             "response_bytes": e["response_bytes"], "bytes_excluding_discovery": r["bytes_excluding_discovery"],
             "response_fields": e["response_fields"], "approx_tokens": e["approx_tokens"],
         })
@@ -108,6 +109,9 @@ def to_markdown(results: dict) -> str:
               "Counts are summed over prompts. \"Prompts with ...\" counts prompts where at least one item of that "
               "kind reached the agent.", ""]
     metrics = [
+        ("**Sensitive items** (identifiers + full account and routing numbers + sensitive merchants "
+         "+ sensitive categories)", lambda r: r["exposure"]["sensitive_items"]),
+        ("Prompts with any sensitive item", lambda r: r["exposure"]["sensitive_items"] > 0),
         ("Prompts with direct identifiers", lambda r: bool(r["exposure"]["identity_fields"])),
         ("Prompts with full account numbers", lambda r: r["exposure"]["full_account_numbers"] > 0),
         ("Prompts with routing numbers", lambda r: r["exposure"]["routing_numbers"] > 0),
@@ -338,8 +342,8 @@ def to_comparison(results: dict) -> str:
                 bits.append(f"{e['transaction_rows']} rows")
             if e["merchant_names"]:
                 bits.append(f"{e['merchant_names']} merchants")
-            if e["sensitive_merchants"]:
-                bits.append(f"{e['sensitive_merchants']} sensitive")
+            if e.get("sensitive_items"):
+                bits.append(f"{e['sensitive_items']} sensitive items")
             if e["full_account_numbers"] or e["routing_numbers"]:
                 bits.append("account + routing numbers")
             cells.append(", ".join(bits))
@@ -363,7 +367,8 @@ def to_comparison(results: dict) -> str:
                       "",
                       f"Answer: `{json.dumps(r['answer'])}` ({'correct' if r['correct'] else 'not correct'}). "
                       f"Rows {e['transaction_rows']}, merchants {e['merchant_names']} "
-                      f"(sensitive {e['sensitive_merchants']}), {e['response_bytes']} bytes.",
+                      f"(sensitive {e['sensitive_merchants']}), sensitive items {e.get('sensitive_items', 0)}, "
+                      f"{e['response_bytes']} bytes.",
                       ""]
             if r.get("llm"):
                 reply = re.sub(r"\s*<answer>.*?</answer>\s*", "", r["llm"]["reply"], flags=re.S).strip()
@@ -384,7 +389,8 @@ def agent_sentence(results: dict) -> str:
     if not is_llm(results):
         return "Produced by `python -m harness` with a **deterministic scripted test agent, not an LLM**."
     a = results["agent"]
-    return (f"Produced by `python -m harness --agent llm` with **{a['model']}** (effort {a['effort']}) as the "
+    via = " via OpenRouter" if a.get("provider") == "openrouter" else ""
+    return (f"Produced by `python -m harness --agent llm` with **{a['model']}**{via} (effort {a['effort']}) as the "
             "agent. It saw only the user's question and the tools each server lists, and chose its own calls. "
             "One run of a non-deterministic model: another run can differ.")
 

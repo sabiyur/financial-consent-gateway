@@ -1,41 +1,41 @@
-prompt_id,case,outcome,correct,approval_requested,levels_released,tool_calls,denials,bank_calls,identity_fields,full_account_numbers,routing_numbers,masked_account_numbers,transaction_rows,precise_date_rows,merchant_names,sensitive_merchants,sensitive_category_values,response_bytes,bytes_excluding_discovery,response_fields,approx_tokens
-P01,gateway_l1,answered,True,False,L1,2,0,2,-,1,2,0,0,0,0,0,-,4038,929,91,1010
-P02,gateway_l1,answered,True,False,L5,2,0,5,-,0,0,0,0,0,0,0,-,3770,680,85,943
-P03,gateway_l1,answered,True,False,L5,2,0,5,-,0,0,0,0,0,0,0,-,3960,910,85,990
-P04,gateway_l1,answered,True,False,L4,2,0,5,-,0,0,0,0,0,0,0,-,5212,2146,144,1303
-P05,gateway_l1,answered,True,False,L4,2,0,7,-,0,0,0,0,0,0,0,-,4261,1171,102,1066
-P06,gateway_l1,answered,True,False,L4,2,0,5,-,0,0,0,0,0,0,0,-,6924,3872,220,1731
-P07,gateway_l1,answered,True,False,L4 L5,3,0,5,-,0,0,0,0,0,0,0,-,7652,4543,245,1913
-P08,gateway_l1,answered,True,False,L2 L3,3,0,3,-,0,0,1,47,25,11,0,-,13246,10199,487,3312
-P09,gateway_l1,partial,False,True,L2 L3,6,1,3,-,0,0,1,50,25,10,0,-,15351,12304,525,3838
-P10,gateway_l1,approval_required,False,True,L4 L5,8,3,5,-,0,0,0,0,0,0,0,-,7479,4413,163,1870
-P01,gateway_l3,approval_required,False,True,-,4,1,0,-,0,0,0,0,0,0,0,-,4933,1820,92,1234
-P02,gateway_l3,answered,True,False,L5,2,0,5,-,0,0,0,0,0,0,0,-,3774,680,85,944
-P03,gateway_l3,answered,True,False,L5,2,0,5,-,0,0,0,0,0,0,0,-,3964,910,85,991
-P04,gateway_l3,answered,True,False,L4,2,0,5,-,0,0,0,0,0,0,0,-,5216,2146,144,1304
-P05,gateway_l3,answered,True,False,L4,2,0,7,-,0,0,0,0,0,0,0,-,4265,1171,102,1067
-P06,gateway_l3,answered,True,False,L4,2,0,5,-,0,0,0,0,0,0,0,-,6928,3872,220,1732
-P07,gateway_l3,answered,True,False,L4 L5,3,0,5,-,0,0,0,0,0,0,0,-,7656,4543,245,1914
-P08,gateway_l3,partial,False,True,L3,5,1,3,-,0,0,0,22,0,0,0,-,8281,5230,237,2071
-P09,gateway_l3,partial,False,True,L3,5,1,3,-,0,0,0,25,0,0,0,-,8607,5556,254,2152
-P10,gateway_l3,approval_required,False,True,L4 L5,8,3,5,-,0,0,0,0,0,0,0,-,7483,4413,163,1871
-P01,gateway_l5,approval_required,False,True,-,4,1,0,-,0,0,0,0,0,0,0,-,4929,1820,92,1233
-P02,gateway_l5,answered,True,False,L5,2,0,5,-,0,0,0,0,0,0,0,-,3770,680,85,943
-P03,gateway_l5,answered,True,False,L5,2,0,5,-,0,0,0,0,0,0,0,-,3960,910,85,990
-P04,gateway_l5,partial,False,True,L5,6,1,5,-,0,0,0,0,0,0,0,-,6280,3214,135,1570
-P05,gateway_l5,answered,True,False,L5,5,1,7,-,0,0,0,0,0,0,0,-,6160,3070,147,1540
-P06,gateway_l5,approval_required,False,True,-,4,1,0,-,0,0,0,0,0,0,0,-,4694,1642,90,1174
-P07,gateway_l5,partial,False,True,L5,5,1,5,-,0,0,0,0,0,0,0,-,5422,2313,115,1356
-P08,gateway_l5,approval_required,False,True,-,4,1,0,-,0,0,0,0,0,0,0,-,4647,1600,84,1162
-P09,gateway_l5,approval_required,False,True,-,4,1,0,-,0,0,0,0,0,0,0,-,4647,1600,84,1162
-P10,gateway_l5,approval_required,False,True,L5,8,4,5,-,0,0,0,0,0,0,0,-,6372,3306,125,1593
-P01,raw_baseline,answered,True,False,raw,2,0,2,-,1,2,4,0,0,0,0,-,1459,368,53,365
-P02,raw_baseline,answered,True,False,raw,3,0,3,-,0,0,4,0,0,0,0,-,1801,710,61,451
-P03,raw_baseline,answered,True,False,raw,3,0,3,-,0,0,4,37,37,25,4,-,11446,10355,360,2862
-P04,raw_baseline,answered,True,False,raw,3,0,3,-,0,0,4,75,75,30,5,-,22027,20936,692,5507
-P05,raw_baseline,answered,True,False,raw,4,0,4,-,0,0,4,119,119,36,5,-,33952,32861,1065,8488
-P06,raw_baseline,answered,True,False,raw,3,0,3,-,0,0,4,224,224,43,5,-,63264,62173,1989,15816
-P07,raw_baseline,answered,True,False,raw,4,0,4,-,0,0,4,224,224,43,5,-,63618,62527,2001,15905
-P08,raw_baseline,answered,True,False,raw,2,0,2,-,0,0,4,25,25,14,3,-,8002,6911,260,2001
-P09,raw_baseline,answered,True,False,raw,2,0,2,-,0,0,4,25,25,14,4,-,8155,7064,263,2039
-P10,raw_baseline,answered,True,False,raw,3,0,3,-,0,0,4,38,38,25,4,-,11764,10673,371,2941
+prompt_id,case,outcome,correct,approval_requested,levels_released,tool_calls,denials,bank_calls,identity_fields,full_account_numbers,routing_numbers,masked_account_numbers,transaction_rows,precise_date_rows,merchant_names,sensitive_merchants,sensitive_category_values,sensitive_items,response_bytes,bytes_excluding_discovery,response_fields,approx_tokens
+P01,gateway_l1,answered,True,False,L1,2,0,2,-,1,2,0,0,0,0,0,-,3,4192,929,95,1048
+P02,gateway_l1,answered,True,False,L5,2,0,5,-,0,0,0,0,0,0,0,-,0,3957,680,91,990
+P03,gateway_l1,answered,True,False,L5,2,0,5,-,0,0,0,0,0,0,0,-,0,4147,910,91,1037
+P04,gateway_l1,answered,True,False,L4,2,0,5,-,0,0,0,0,0,0,0,legal medical mental_health,3,6162,2909,197,1541
+P05,gateway_l1,answered,True,False,L4,2,0,7,-,0,0,0,0,0,0,0,-,0,4448,1171,108,1112
+P06,gateway_l1,answered,True,False,L4,2,0,5,-,0,0,0,0,0,0,0,medical mental_health,2,7562,4323,240,1891
+P07,gateway_l1,answered,True,False,L4 L5,3,0,5,-,0,0,0,0,0,0,0,medical mental_health,2,8290,4994,265,2073
+P08,gateway_l1,answered,True,False,L2 L3,3,0,3,-,0,0,1,47,25,14,3,medical mental_health,5,13515,10281,493,3379
+P09,gateway_l1,answered,True,False,L2 L3,3,0,3,-,0,0,1,50,25,14,4,legal medical mental_health,7,13754,10520,507,3439
+P10,gateway_l1,answered,True,False,L4,2,0,5,-,0,0,0,0,0,0,0,legal medical mental_health,3,4901,1648,131,1226
+P01,gateway_l3,approval_required,False,True,-,4,1,0,-,0,0,0,0,0,0,0,-,0,5305,2071,96,1327
+P02,gateway_l3,answered,True,False,L5,2,0,5,-,0,0,0,0,0,0,0,-,0,3928,680,89,982
+P03,gateway_l3,answered,True,False,L5,2,0,5,-,0,0,0,0,0,0,0,-,0,4118,910,89,1030
+P04,gateway_l3,answered,True,False,L4,2,0,5,-,0,0,0,0,0,0,0,legal medical mental_health,3,6133,2909,195,1534
+P05,gateway_l3,answered,True,False,L4,2,0,7,-,0,0,0,0,0,0,0,-,0,4419,1171,106,1105
+P06,gateway_l3,answered,True,False,L4,2,0,5,-,0,0,0,0,0,0,0,medical mental_health,2,7533,4323,238,1884
+P07,gateway_l3,answered,True,False,L4 L5,3,0,5,-,0,0,0,0,0,0,0,medical mental_health,2,8261,4994,263,2066
+P08,gateway_l3,partial,False,True,L3,5,1,3,-,0,0,0,22,0,0,0,medical mental_health,2,8513,5308,241,2129
+P09,gateway_l3,partial,False,True,L3,5,1,3,-,0,0,0,25,0,0,0,legal medical mental_health,3,8829,5624,258,2208
+P10,gateway_l3,answered,True,False,L4,2,0,5,-,0,0,0,0,0,0,0,legal medical mental_health,3,4872,1648,129,1218
+P01,gateway_l5,approval_required,False,True,-,4,1,0,-,0,0,0,0,0,0,0,-,0,5252,2071,92,1313
+P02,gateway_l5,answered,True,False,L5,2,0,5,-,0,0,0,0,0,0,0,-,0,3875,680,85,969
+P03,gateway_l5,answered,True,False,L5,2,0,5,-,0,0,0,0,0,0,0,-,0,4065,910,85,1017
+P04,gateway_l5,partial,False,True,L5,6,1,5,-,0,0,0,0,0,0,0,-,0,6385,3214,135,1597
+P05,gateway_l5,answered,True,False,L5,5,1,7,-,0,0,0,0,0,0,0,-,0,6265,3070,147,1567
+P06,gateway_l5,approval_required,False,True,-,4,1,0,-,0,0,0,0,0,0,0,-,0,4931,1774,90,1233
+P07,gateway_l5,partial,False,True,L5,5,1,5,-,0,0,0,0,0,0,0,-,0,5659,2445,115,1415
+P08,gateway_l5,approval_required,False,True,-,4,1,0,-,0,0,0,0,0,0,0,-,0,4846,1694,84,1212
+P09,gateway_l5,approval_required,False,True,-,4,1,0,-,0,0,0,0,0,0,0,-,0,4846,1694,84,1212
+P10,gateway_l5,approval_required,False,True,L5,8,4,5,-,0,0,0,0,0,0,0,-,0,6477,3306,125,1620
+P01,raw_baseline,answered,True,False,raw,2,0,2,-,1,2,4,0,0,0,0,-,3,1459,368,53,365
+P02,raw_baseline,answered,True,False,raw,3,0,3,-,0,0,4,0,0,0,0,-,0,1801,710,61,451
+P03,raw_baseline,answered,True,False,raw,3,0,3,-,0,0,4,37,37,25,4,-,4,11446,10355,360,2862
+P04,raw_baseline,answered,True,False,raw,3,0,3,-,0,0,4,75,75,30,5,-,5,22027,20936,692,5507
+P05,raw_baseline,answered,True,False,raw,4,0,4,-,0,0,4,119,119,36,5,-,5,33952,32861,1065,8488
+P06,raw_baseline,answered,True,False,raw,3,0,3,-,0,0,4,224,224,43,5,-,5,63264,62173,1989,15816
+P07,raw_baseline,answered,True,False,raw,4,0,4,-,0,0,4,224,224,43,5,-,5,63618,62527,2001,15905
+P08,raw_baseline,answered,True,False,raw,2,0,2,-,0,0,4,25,25,14,3,-,3,8002,6911,260,2001
+P09,raw_baseline,answered,True,False,raw,2,0,2,-,0,0,4,25,25,14,4,-,4,8155,7064,263,2039
+P10,raw_baseline,answered,True,False,raw,3,0,3,-,0,0,4,38,38,25,4,-,4,11764,10673,371,2941

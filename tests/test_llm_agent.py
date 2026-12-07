@@ -153,7 +153,7 @@ def test_run_all_records_the_llm_run_separately(prompts):
     llm = {"client_factory": lambda: FakeClaude([reply]), "model": "claude-opus-5-5", "effort": "low"}
     results = run_all(["raw_baseline"], ["P02"], llm=llm)
     r = results["runs"][0]
-    assert results["agent"] == {"kind": "llm", "model": "claude-opus-5-5", "effort": "low"}
+    assert results["agent"] == {"kind": "llm", "model": "claude-opus-5-5", "effort": "low", "provider": "anthropic"}
     assert "NOT an LLM" not in results["notice"]
     assert r["llm"]["reply"].startswith("Total") and r["llm"]["tools_listed"]
     assert r["outcome"] == "answered" and not r["correct"]  # scored against the reference, not trusted
@@ -205,3 +205,71 @@ def test_haiku_runs_without_the_fallback_parameter(prompts):
     *_, fake = run_with("raw_baseline", prompts["P02"], [done], model="claude-haiku-5-5")
     req = fake.requests[0]
     assert req["model"] == "claude-haiku-5-5" and "fallbacks" not in req and "betas" not in req
+
+
+# ---------------------------------------------------------------------------
+# OpenRouter, per-model folders, and the cross-model summary
+# ---------------------------------------------------------------------------
+
+def test_openrouter_pins_tool_capable_providers_and_skips_claude_only_options(prompts):
+    done = msg(text("<answer>{\"status\":\"not_answered\"}</answer>"), stop="end_turn")
+    *_, fake = run_with("raw_baseline", prompts["P02"], [done], model="openai/some-model", provider="openrouter")
+    req = fake.requests[0]
+    assert req["model"] == "openai/some-model"
+    assert "betas" not in req and "fallbacks" not in req
+    assert "thinking" not in req and "output_config" not in req  # Claude-only options
+    assert req["extra_body"] == {"provider": {"require_parameters": True}}
+
+
+def test_openrouter_claude_model_keeps_effort_and_can_pin_a_provider(prompts):
+    done = msg(text("<answer>{\"status\":\"not_answered\"}</answer>"), stop="end_turn")
+    *_, fake = run_with("raw_baseline", prompts["P02"], [done], model="anthropic/claude-opus-5-5",
+                        provider="openrouter", pin_provider=["anthropic"])
+    req = fake.requests[0]
+    assert req["thinking"] == {"type": "adaptive"} and req["output_config"] == {"effort": "medium"}
+    assert req["extra_body"]["provider"] == {"require_parameters": True, "only": ["anthropic"],
+                                             "allow_fallbacks": False}
+    assert "betas" not in req
+
+
+def test_model_folder_names():
+    from harness.providers import model_folder
+    assert model_folder("claude-opus-5-5") == "claude-opus-5-5"
+    assert model_folder("anthropic/claude-opus-5-5") == "anthropic-claude-opus-5-5"
+    assert model_folder("openai/gpt:latest") == "openai-gpt-latest"
+
+
+def test_legacy_run_moves_to_its_model_folder_and_models_are_compared(tmp_path):
+    from harness.models import migrate_legacy, summarize, write_summary
+    from harness.report import write
+    reply = msg(text("Total.\n<answer>{\"status\":\"answered\",\"currency\":\"USD\","
+                     "\"available_total\":\"23127.58\"}</answer>"), stop="end_turn")
+    for model, where in (("claude-opus-5-5", tmp_path), ("claude-haiku-5-5", tmp_path / "claude-haiku-5-5")):
+        llm = {"client_factory": lambda: FakeClaude([reply]), "model": model, "effort": "low"}
+        write(run_all(["raw_baseline"], ["P02"], llm=llm), where)
+    moved = migrate_legacy(tmp_path)  # the opus run sat directly in results/llm/
+    assert moved == tmp_path / "claude-opus-5-5" and (moved / "runs.json").exists()
+    assert not (tmp_path / "runs.json").exists()
+    text_md, rows = summarize(tmp_path)
+    assert [r["model"] for r in rows] == ["claude-haiku-5-5", "claude-opus-5-5"]
+    assert all(r["cases"]["raw_baseline"]["correct"] == 1 for r in rows)
+    assert "## Correct answers" in text_md and "1 of 1" in text_md
+    write_summary(tmp_path)
+    assert (tmp_path / "models.md").exists()
+
+
+def test_scoring_tolerance_categories_and_refunds():
+    from harness.score import score
+    ref7 = {"monthly_recurring": "2921.87", "covered": True}
+    assert score("P07", {"monthly_recurring": "2835.20", "covered": True}, ref7)[0]      # 3% off: "roughly"
+    assert not score("P07", {"monthly_recurring": "2700.00", "covered": True}, ref7)[0]  # 7.6% off
+    ref4 = {"top_increase_category": "groceries", "increase": "134.01"}
+    assert score("P04", {"top_increase_category": "Groceries (FreshMart)", "increase": "134.01"}, ref4)[0]
+    assert score("P04", {"top_increase_category": "grocery", "increase": "134.01"}, ref4)[0]
+    assert not score("P04", {"top_increase_category": "gas", "increase": "134.01"}, ref4)[0]
+    ref5 = {"months": [{"month": "2026-10", "inflows": "5742.24", "outflows": "4315.08", "net": "1427.16"}]}
+    refund_as_income = {"months": [{"month": "2026-10", "inflows": "5872.23", "outflows": "4445.07",
+                                    "net": "1427.16"}]}
+    assert score("P05", refund_as_income, ref5)[0]
+    wrong = {"months": [{"month": "2026-10", "inflows": "5872.23", "outflows": "4315.08", "net": "1557.15"}]}
+    assert not score("P05", wrong, ref5)[0]

@@ -84,7 +84,9 @@ The gateway sits between Sandbox Bank and AI agents. It computes results inside
 the gateway and releases only what the user's consent allows: five disclosure
 levels, task contracts, account and period scope, expiry, release allowances,
 rate limits, approvals with (mock) MFA for more detail, and an output check on
-every response. See [docs/gateway.md](docs/gateway.md).
+every response. The level ceiling alone decides how much sensitive data
+(medical, mental health and legal spending, account and routing numbers) can
+be shared. See [docs/gateway.md](docs/gateway.md).
 
 ```bash
 uvicorn mock_bank.app:app --port 8100                                 # Sandbox Bank
@@ -96,7 +98,7 @@ python -m gateway_mcp.console pending                                 # trusted 
 Tools: `describe_capabilities`, `get_consent_status`, `compute_spending_total`,
 `group_spending`, `compute_cashflow`, `find_recurring_charges`,
 `get_balance_summary`, `get_permitted_transactions`, `get_account_numbers`
-(full account and routing numbers, only for fields a consent names explicitly),
+(full account and routing numbers, released under an L1 consent ceiling),
 `request_additional_consent`, `get_approval_status`.
 
 ## Raw-data MCP baseline
@@ -130,13 +132,17 @@ python -m harness            # run all 40 (prompt, case) pairs, write results/
 python -m harness --check    # verify committed results/ match a fresh run
 ```
 
-To test a real agent instead of the script, Claude can play the agent: it sees
-only the user's question and the tools each server lists, and picks its own
-calls. This needs your own Claude API key and writes to `results/llm/`.
+To test a real agent instead of the script, a language model can play the
+agent: it sees only the user's question and the tools each server lists, and
+picks its own calls. This needs your own API key (Claude API or OpenRouter).
+Each model's run goes to `results/llm/<model>/`, and all model runs there are
+compared in `results/llm/models.md`.
 
 ```bash
 pip install anthropic
-ANTHROPIC_API_KEY=sk-ant-... python -m harness --agent llm
+ANTHROPIC_API_KEY=sk-ant-... python -m harness --agent llm --model claude-opus-5-5 --model claude-haiku-5-5
+OPENROUTER_API_KEY=sk-or-... python -m harness --agent llm --provider openrouter \
+    --models anthropic/claude-opus-5-5,openai/<model>
 ```
 
 ### Regenerate the fixture

@@ -74,7 +74,9 @@ async def run_one(case: str, prompt: dict, fx: Fixture, scanner: Scanner, bank_u
         "expected": prompt["expected"][case],
     }
     if llm_log is not None:
-        record["llm"] = {"model": llm_log.model, "served_by": sorted(set(llm_log.served_by)),
+        record["llm"] = {"model": llm_log.model, "provider": llm_log.provider,
+                         "served_by": sorted(set(llm_log.served_by)),
+                         "upstream_providers": sorted(set(llm_log.upstream)),
                          "turns": llm_log.turns, "stop_reason": llm_log.stop_reason,
                          "tools_listed": llm_log.tools_listed, "usage": llm_log.usage,
                          "reply": llm_log.final_text}
@@ -125,7 +127,8 @@ def run_all(cases: list[str] | None = None, prompt_ids: list[str] | None = None,
         "runs": runs,
     }
     if llm is not None:
-        out["agent"] = {"kind": "llm", "model": llm.get("model"), "effort": llm.get("effort")}
+        out["agent"] = {"kind": "llm", "model": llm.get("model"), "effort": llm.get("effort"),
+                        "provider": llm.get("provider", "anthropic")}
     if stopped:
         out["stopped"] = stopped
     return out

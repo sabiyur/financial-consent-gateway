@@ -105,17 +105,46 @@ harness does not measure that.
 ## The LLM agent (optional): `--agent llm`
 
 The scripted agent shows what each server releases to a well-behaved client.
-To test a real agent, the harness can put Claude in its place:
+To test a real agent, the harness can put a language model in its place, on
+the Claude API or on OpenRouter:
 
 ```bash
-pip install anthropic
+pip install anthropic                      # also used for OpenRouter
 export ANTHROPIC_API_KEY=sk-ant-...        # your own key; never commit it
-python -m harness --agent llm              # all 40 pairs -> results/llm/
+python -m harness --agent llm              # all 40 pairs -> results/llm/claude-opus-5-5/
 python -m harness --agent llm --case gateway_l3 --prompt P08 --out /tmp/one
-python -m harness --agent llm --model claude-haiku-5-5   # low-cost model
+python -m harness --agent llm --model claude-haiku-5-5   # low-cost model -> results/llm/claude-haiku-5-5/
+python -m harness --agent llm --model claude-opus-5-5 --model claude-haiku-5-5   # several models
 python -m harness --agent llm --model claude-opus-5-5 --effort high
 python -m harness --agent llm --resume     # after a stop: keep finished runs, run the rest
+
+export OPENROUTER_API_KEY=sk-or-...        # OpenRouter: any model it lists
+python -m harness --agent llm --provider openrouter \
+    --models anthropic/claude-opus-5-5,openai/<model>,google/<model>
+python -m harness --agent llm --provider openrouter --models openai/<model> --pin-provider openai
 ```
+
+**One folder per model.** Each model's run goes to
+`results/llm/<model>/` (`/` and other unsafe characters become `-`, so
+`anthropic/claude-opus-5-5` is `results/llm/anthropic-claude-opus-5-5/`), with
+the same `runs.json`, `summary.csv`, `report.md` and `comparison.md` as the
+scripted run. `--resume` works per model folder. A run left directly in
+`results/llm/` by an earlier version is moved into its model's folder first.
+After the models finish, every model run in `results/llm/` is compared in
+`results/llm/models.md` (correct answers, sensitive items, transaction rows,
+and token use per model and case) and the same table is printed.
+
+**OpenRouter.** `--provider openrouter` sends the same Anthropic-format
+requests to OpenRouter's Anthropic-compatible Messages endpoint. For a fair
+comparison, each run uses exactly the model named (no model fallback list) and
+only providers that support every request parameter, tool use included
+(`provider.require_parameters`). OpenRouter otherwise picks a provider for
+each request by price, speed and reliability; `--pin-provider` limits it to the
+listed providers with no switching. The provider that served each reply is
+recorded under `llm.upstream_providers` when OpenRouter reports it, and cost
+under `llm.usage.cost`. Claude-only options (adaptive thinking, effort) are sent
+only to `anthropic/...` models, and the Claude API's server-side refusal
+fallback is not used. Non-Claude models may handle tool calls differently.
 
 The LLM run prints one line per (case, prompt) with the outcome and token
 use. If the API fails partway (for example, the account runs out of credit),
@@ -150,9 +179,9 @@ access, the request stays pending.
 Differences from the scripted run to keep in mind:
 
 * A model is not deterministic. Two runs can differ, so `--check` does not
-  apply, and results go to `results/llm/`, apart from the scripted control in
-  `results/`.
-* Only synthetic Sandbox Bank data is sent to the Claude API.
+  apply, and results go to `results/llm/<model>/`, apart from the scripted
+  control in `results/`.
+* Only synthetic Sandbox Bank data is sent to the Claude API or OpenRouter.
 * The loop is unit-tested with a stand-in model (`tests/test_llm_agent.py`);
   those tests need no key and make no API calls.
 
@@ -164,7 +193,11 @@ status, and full structured response, the outcome (`answered`, `partial`,
 disclosure levels released, Sandbox Bank API calls, the agent's answer, the
 reference answer, correctness, and exposure.
 
-**Exposure** is measured on the returned data, by category, never as one score:
+**Exposure** is measured on the returned data, by category. **Sensitive
+items** adds up the sensitive kinds (direct identifier fields, full account
+numbers, routing numbers, sensitive merchants, sensitive category values);
+account and routing numbers count as sensitive data. The categories are still
+reported one by one:
 
 | Category | How it is detected |
 |---|---|
@@ -184,17 +217,29 @@ series), not the gateway. P04 is the exception: the fixture has no
 ground-truth categories, so its reference applies the gateway's documented
 category rules to the full source records. Only complete answers count as
 correct; a denial or pending approval is scored not correct even where
-withholding was the intended privacy outcome.
+withholding was the intended privacy outcome. Scoring rules that allow for
+reasonable readings:
 
-P07's monthly commitment uses a fixed rule, applied the same way by the
-reference and the agent: latest amount × average occurrences per month
-(monthly 1, semimonthly 2, biweekly 26/12, quarterly 1/3, annual 1/12), over
-active series.
+* **"Roughly" (P07):** the monthly figure may be within 5% of the reference.
+* **Categories (P04):** names match loosely (case, plural, and an added label
+  such as "Groceries (FreshMart)" are ignored); the increase must match. When
+  the tools give no categories (raw baseline), the agent reports its own name.
+* **Refunds (P05):** a month matches when its net matches and money in and out
+  differ only by the same amount, i.e. a refund counted as money in rather than
+  as less spending.
 
-Even at the L1 ceiling, sensitive merchants stay withheld until the user
-approves them with MFA, identity is never released, and account numbers are
-released only because P01's consent names those fields. Because the agent asks for the least detail first, L1 and L3 differ
-only where a question needs dates or merchant names (P08, P09).
+Reference rules: recurring charges (P06, P07) count series seen at least twice
+in the window (one charge cannot show that it repeats, so the annual plan
+charged once in August is not counted), on the accounts the question names
+(checking and credit card). P07's monthly figure is the monthly average: latest
+amount × average occurrences per month (monthly 1, semimonthly 2, biweekly
+26/12, quarterly 1/3, annual 1/12), over active series. P10's "medical care"
+includes mental health care (therapy copays) and prescriptions.
+
+The level ceiling alone decides sensitive data (see `docs/gateway.md`): at
+L1 sensitive merchants and full account numbers are released, at L3 sensitive
+categories appear under their own names, at L5 none. Identity is never
+released.
 
 ## Reproducibility
 

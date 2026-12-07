@@ -247,7 +247,7 @@ class GatewayAgent:
             if hit:
                 # Merchant withheld as possibly sensitive: ask for that one record.
                 one = await self.call("get_permitted_transactions", level=1, refs=[hit["ref"]], request_id="rows-l1")
-                if ok(one):  # pragma: no cover - sensitive records need approval first
+                if ok(one):
                     rec = one["result"]["rows"][0]
                     return self.done("answered", {"date": hit["date"], "merchant": rec["description"]})
                 if needs_approval(one):
@@ -266,8 +266,9 @@ class GatewayAgent:
         g = await self.call("group_spending", group_by="category", months=[OCT], request_id="p10-groups")
         if ok(g):
             cats = {x["category"]: x["amount"] for x in g["result"]["groups"] if x["currency"] == "USD"}
-            if "medical" in cats:  # pragma: no cover - not released without a sensitive grant
-                return self.done("answered", {"currency": "USD", "medical_spending": cats["medical"]})
+            if "medical" in cats or "mental_health" in cats:  # sensitive categories released by the ceiling
+                total = sum((Decimal(cats[c]) for c in ("medical", "mental_health") if c in cats), Decimal(0))
+                return self.done("answered", {"currency": "USD", "medical_spending": money(total)})
             upper = cats.get("other_services")
         # Try to work it out from other totals: a baseline figure, then the same
         # month with a different account set and duplicate filter. Each
@@ -393,5 +394,6 @@ class RawAgent:
 
     async def p10(self):
         from gateway_mcp.calc import spend_items
-        total = sum((amt for t, amt in spend_items(await self.rows()) if t.sensitive == "medical"), Decimal(0))
+        total = sum((amt for t, amt in spend_items(await self.rows()) if t.sensitive in ("medical", "mental_health")),
+                    Decimal(0))
         return self.done("answered", {"currency": "USD", "medical_spending": money(total)})
