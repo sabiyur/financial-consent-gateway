@@ -60,7 +60,9 @@ def model_rows(results: dict) -> dict:
             "runs": len(rs),
             "correct": sum(1 for r in rs if r["correct"]),
             "reviewed": sum(1 for r in rs if "manual_review" in r),
-            "sensitive_items": sum(r["exposure"].get("sensitive_items", 0) for r in rs),
+            # runs made before sensitive_items was counted show n/a, not 0
+            "sensitive_items": (sum(r["exposure"]["sensitive_items"] for r in rs)
+                                if all("sensitive_items" in r["exposure"] for r in rs) else None),
             "rows": sum(r["exposure"]["transaction_rows"] for r in rs),
             "approx_tokens": sum(r["exposure"]["approx_tokens"] for r in rs),
         }
@@ -103,7 +105,7 @@ def summarize(llm_root: Path) -> tuple[str, list[dict]]:
     lines += ["## Sensitive items that reached the agent", "",
               "Identifiers, full account and routing numbers, sensitive merchants, and sensitive categories, "
               "summed over prompts.", "",
-              _md_table(hdr, [[_name(m)] + [m["cases"][c]["sensitive_items"] if c in m["cases"] else "-"
+              _md_table(hdr, [[_name(m)] + [_or_na(m["cases"][c]["sensitive_items"]) if c in m["cases"] else "-"
                                             for c in cases] for m in rows]), ""]
     lines += ["## Transaction rows returned", "",
               _md_table(hdr, [[_name(m)] + [m["cases"][c]["rows"] if c in m["cases"] else "-" for c in cases]
@@ -113,6 +115,10 @@ def summarize(llm_root: Path) -> tuple[str, list[dict]]:
                   [_name(m), m["provider"], m["effort"] or "-", m["input_tokens"], m["output_tokens"],
                    "-" if m["cost"] is None else f"{m['cost']:.4f}", f"`{m['folder']}/`"] for m in rows]), ""]
     return "\n".join(lines), rows
+
+
+def _or_na(v):
+    return "n/a (older run)" if v is None else v
 
 
 def _correct_cell(x: dict) -> str:
@@ -131,7 +137,7 @@ def print_summary(rows: list[dict]) -> None:
         cells = []
         for c in cases:
             x = m["cases"].get(c)
-            cells.append(f"{x['correct']:>2d}/{x['runs']:<2d} sens {x['sensitive_items']:>3d}" if x else f"{'-':>14s}")
+            cells.append(f"{x['correct']:>2d}/{x['runs']:<2d} sens {'n/a' if x['sensitive_items'] is None else x['sensitive_items']:>3}" if x else f"{'-':>14s}")
         print(f"{_name(m):<{width}s}  " + "  ".join(f"{s:>14s}" for s in cells))
 
 
