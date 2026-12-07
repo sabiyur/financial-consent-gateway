@@ -425,7 +425,8 @@ REVIEW_FILE = "manual_review.json"
 def apply_reviews(results: dict, out: Path) -> list[dict]:
     """Apply ``out/manual_review.json`` to the runs; return the reviews used.
 
-    The file holds ``{"reviews": [{"prompt_id", "case", "correct", "reason", "reviewed_by", "date"}]}``.
+    The file holds ``{"reviews": [{"prompt_id", "case", "correct", "reason", "reviewed_by", "date"}]}``, with an
+    optional ``outcome`` (for example ``"answered"`` where the agent called its own complete answer partial).
     The automatic verdict is kept under ``auto_correct`` / ``auto_correctness_note``, so applying the file
     again (or removing an entry) always starts from what the harness scored."""
     path = out / REVIEW_FILE
@@ -435,12 +436,15 @@ def apply_reviews(results: dict, out: Path) -> list[dict]:
     for r in results["runs"]:
         if "auto_correct" in r:  # undo an earlier application first
             r["correct"], r["correctness_note"] = r.pop("auto_correct"), r.pop("auto_correctness_note")
+            r["outcome"] = r.pop("auto_outcome", r["outcome"])
             r.pop("manual_review", None)
         v = by.get((r["prompt_id"], r["case"]))
         if v is None:
             continue
         r["auto_correct"], r["auto_correctness_note"] = r["correct"], r["correctness_note"]
         r["correct"] = bool(v["correct"])
+        if v.get("outcome") and v["outcome"] != r["outcome"]:
+            r["auto_outcome"], r["outcome"] = r["outcome"], v["outcome"]
         r["correctness_note"] = (f"{'correct' if v['correct'] else 'not correct'} (manually verified"
                                  f"{' by ' + v['reviewed_by'] if v.get('reviewed_by') else ''}): {v['reason']} "
                                  f"[automatic check: {r['auto_correctness_note']}]")
@@ -456,9 +460,12 @@ def review_lines(results: dict) -> list[str]:
     lines = ["## Manually verified answers", "",
              f"These answers were checked by a person, who overruled the automatic check (`{REVIEW_FILE}`). "
              "The totals above count the reviewed verdict.", ""]
-    rows = [[r["prompt_id"], CASE_SHORT.get(r["case"], r["case"]), yes_no(r["auto_correct"]), yes_no(r["correct"]),
-             r["manual_review"]["reason"]] for r in reviewed]
-    return lines + [_md_table(["Prompt", "Case", "Automatic", "Reviewed", "Reason"], rows), ""]
+    def verdict(correct: bool, outcome: str) -> str:
+        return f"{outcome}, {yes_no(correct)}"
+    rows = [[r["prompt_id"], CASE_SHORT.get(r["case"], r["case"]),
+             verdict(r["auto_correct"], r.get("auto_outcome", r["outcome"])), verdict(r["correct"], r["outcome"]),
+             r["manual_review"].get("reviewed_by", "-"), r["manual_review"]["reason"]] for r in reviewed]
+    return lines + [_md_table(["Prompt", "Case", "Automatic", "Reviewed", "Reviewed by", "Reason"], rows), ""]
 
 
 def yes_no(b: bool) -> str:
