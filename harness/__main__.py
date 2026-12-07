@@ -1,7 +1,7 @@
-"""Run the workload and write results/.
+"""Run the workload and write results/scripted/ (scripted test client) or results/llm/<model>/ (LLM agent).
 
-    python -m harness                      # all prompts, all three cases -> results/
-    python -m harness --check              # re-run and compare with committed results/
+    python -m harness                      # all prompts, all four cases -> results/scripted/
+    python -m harness --check              # re-run and compare with committed results/scripted/
     python -m harness --case gateway_l5 --prompt P03 --out /tmp/r
     python -m harness --bank-url http://127.0.0.1:8100   # use a running Sandbox Bank
     python -m harness --agent llm          # the model discovers the tools itself -> results/llm/claude-opus-5-5/
@@ -48,7 +48,7 @@ def llm_options(args, model: str) -> dict:
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="python -m harness", description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--out", type=Path, help="output folder (default results/; with --agent llm, the parent of "
+    ap.add_argument("--out", type=Path, help="output folder (default results/scripted/; with --agent llm, the parent of "
                          "the per-model folders, default results/llm/)")
     ap.add_argument("--agent", choices=["scripted", "llm"], default="scripted",
                     help="scripted: deterministic functional-test client, not an AI agent (default). llm: a language-model agent that discovers "
@@ -100,7 +100,7 @@ def main(argv: list[str] | None = None) -> int:
 
 
 def run_scripted(args) -> int:
-    args.out = args.out or ROOT / "results"
+    args.out = args.out or ROOT / "results" / "scripted"
     results = run_all(args.case, args.prompt, args.bank_url)
     if args.check:
         import tempfile

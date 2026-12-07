@@ -1,4 +1,4 @@
-# Workload results (generated)
+# Workload results, scripted test client (generated)
 
 > **FICTIONAL data.** Produced by `python -m harness` with a **deterministic scripted test client, not an AI agent or LLM**. These are prototype results from controlled scenarios on Sandbox Bank's synthetic fixture. They are not evidence about real banks, real AI agents, or production systems. Expected behavior is in `prompts/workload.json`; this file is actual run output only.
 
