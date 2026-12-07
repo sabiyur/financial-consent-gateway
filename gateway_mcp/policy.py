@@ -1,4 +1,4 @@
-"""Disclosure levels, task contracts, operations, and output schemas.
+"""Disclosure levels, purposes, operations, and output schemas.
 
 Levels follow the paper (section 5). L1 permits the most detail, L5 the least.
 A grant's ``restriction_level`` is a ceiling on detail: an operation may run
@@ -100,37 +100,39 @@ OPERATIONS: dict[str, Operation] = {op.name: op for op in [
               "identity fields and full account numbers at every level"),
 ]}
 
-# Task contracts (paper section 3): which operations a task may use.
-TASKS: dict[str, dict] = {
-    "monthly_spending_total": {
-        "description": "How much did I spend?",
-        "operations": ["compute_spending_total"],
+# Purposes (paper section 3). A consent lists the purposes the user allows
+# (for example budgeting and payments); each purpose permits a set of
+# operations. The consent's data categories, accounts, window and level ceiling
+# still apply to every operation.
+PURPOSES: dict[str, dict] = {
+    "budgeting": {
+        "description": "Budgeting: where money goes, spending totals and categories, cash flow, subscriptions",
+        "operations": ["compute_spending_total", "group_spending", "compute_cashflow", "find_recurring_charges",
+                       "get_balance_summary"],
     },
-    "spending_breakdown": {
-        "description": "Where is my money going?",
-        "operations": ["compute_spending_total", "group_spending"],
+    "personal_finance_management": {
+        "description": "Personal finance management: balances and individual transactions, such as checking a "
+                       "charge or a duplicate",
+        "operations": ["get_balance_summary", "get_permitted_transactions", "compute_spending_total",
+                       "group_spending", "compute_cashflow", "find_recurring_charges"],
     },
-    "cashflow_review": {
-        "description": "How has cash flow changed?",
-        "operations": ["compute_cashflow", "compute_spending_total"],
+    "payments": {
+        "description": "Payments: set up a deposit or payment and check funds for upcoming payments",
+        "operations": ["get_account_numbers", "get_balance_summary", "find_recurring_charges", "compute_cashflow"],
     },
-    "subscription_review": {
-        "description": "Which subscriptions recur?",
-        "operations": ["find_recurring_charges"],
-    },
-    "charge_investigation": {
-        "description": "What is this particular charge?",
-        "operations": ["get_permitted_transactions"],
-    },
-    "account_verification": {
-        "description": "Share my account and routing numbers for a deposit or payment setup",
-        "operations": ["get_account_numbers"],
-    },
-    "payment_coverage": {
-        "description": "Can I cover next month's payments?",
-        "operations": ["get_balance_summary", "compute_cashflow", "find_recurring_charges"],
+    "credit_assessment": {
+        "description": "Credit assessment: income, recurring obligations, cash flow and balances",
+        "operations": ["compute_cashflow", "find_recurring_charges", "get_balance_summary",
+                       "compute_spending_total"],
     },
 }
+
+
+def purpose_operations(purposes) -> list[str]:
+    """Operations allowed by any of the consent's purposes, in a stable order."""
+    allowed = {op for p in purposes for op in PURPOSES[p]["operations"]}
+    return [op for op in OPERATIONS if op in allowed]
+
 
 # Output schemas: (operation, level) -> schema name. Shapes live in release.py.
 OUTPUT_SCHEMAS: dict[tuple[str, int], str] = {

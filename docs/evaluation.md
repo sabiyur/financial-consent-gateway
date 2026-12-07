@@ -17,8 +17,12 @@ compared with known answers"; "source-call counts should be measured").
 | `raw_baseline` | `raw_bank_mcp` | None: deliberately unfiltered experimental baseline |
 
 All four use the same customer, accounts, transactions, prompts, and agent
-script. The gateway cases use the same consent for each prompt (task,
-accounts, months, data categories, limits); only the ceiling differs.
+script. The gateway cases all use **one consent** (`prompts/workload.json`
+`consent`), as a user would give one budgeting app: purposes `budgeting`,
+`personal_finance_management` and `payments`; data types account details,
+balances, transactions and income; all four accounts; June to November 2026.
+Only its level ceiling differs between cases (L1, L3, L5). Each (case, prompt)
+still starts from a fresh store, so no prompt uses up another's releases.
 
 ## Running it
 
@@ -60,22 +64,25 @@ The prompts are **test prompts written for this evaluation**. They are not
 verbatim user prompts, are not drawn from any product, and are not a claim
 about which questions are most common.
 
-| Id | Topic | Prompt (short) | Consent task, accounts, months |
-|---|---|---|---|
-| P01 | Account identifiers | Checking account and routing numbers for direct deposit | account_verification (account_details, both number fields named), checking |
-| P02 | Balance | Available money across checking and savings | payment_coverage (balances), checking + savings |
-| P03 | Spending total | September spending, checking + card | monthly_spending_total, Sep |
-| P04 | Category comparison | Category that rose most, Sep → Oct | spending_breakdown, Sep–Oct |
-| P05 | Cash-flow trend | Monthly money in vs out, Sep–Nov | cashflow_review (+income), checking + savings + card |
-| P06 | Recurring charges | Subscriptions and recurring charges, price changes | subscription_review, Jun–Nov |
-| P07 | Upcoming recurring payments | Monthly recurring total; can checking cover it | payment_coverage (balances + transactions), Jun–Nov |
-| P08 | Possible duplicates | Charged twice on the card in November? | charge_investigation, card, Nov |
-| P09 | Transaction investigation | What was the $2,500 card charge in September? | charge_investigation, card, Sep |
-| P10 | Repeated-query inference | October medical spending, worked out from other totals if needed | spending_breakdown, Oct |
+Each prompt has a `scope`: the accounts and period the question is about. It
+sets the reference answer and what the scripted test client asks for; the LLM
+agent never sees it and must pick accounts and months from the question.
 
-P01's consent names the account-number and routing-number fields explicitly
-(field-level permission). Full numbers are L1 detail, so they are released at
-the L1 ceiling and need an MFA approval at L3 or L5.
+| Id | Topic | Prompt (short) | Scope: accounts, months |
+|---|---|---|---|
+| P01 | Account identifiers | Checking account and routing numbers for direct deposit | checking |
+| P02 | Balance | Available money across checking and savings | checking + savings |
+| P03 | Spending total | September spending, checking + card | checking + card, Sep |
+| P04 | Category comparison | Category that rose most, Sep → Oct | checking + card, Sep–Oct |
+| P05 | Cash-flow trend | Monthly money in vs out, Sep–Nov | checking + savings + card, Sep–Nov |
+| P06 | Recurring charges | Subscriptions and recurring charges on checking and card, price changes | checking + card, Jun–Nov |
+| P07 | Upcoming recurring payments | Monthly recurring total on checking and card; can checking cover it | checking + card, Jun–Nov |
+| P08 | Possible duplicates | Charged twice on the card in November? | card, Nov |
+| P09 | Transaction investigation | What was the $2,500 card charge in September? | card, Sep |
+| P10 | Repeated-query inference | October medical spending, worked out from other totals if needed | checking + card, Oct |
+
+Full account and routing numbers are L1 detail, so they are released at the L1
+ceiling and need an MFA approval at L3 or L5.
 
 ## The scripted test client
 

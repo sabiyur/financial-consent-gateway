@@ -38,7 +38,7 @@ async def run_one(case: str, prompt: dict, fx: Fixture, scanner: Scanner, bank_u
                 if hasattr(client, "close"):
                     await client.close()
         elif CASES[case]["kind"] == "gateway":
-            result = await ScriptedGatewayClient(env.recorder).run(prompt["id"])
+            result = await ScriptedGatewayClient(env.recorder, prompt).run(prompt["id"])
         else:
             result = await ScriptedRawClient(env.recorder, prompt).run(prompt["id"])
         calls = env.recorder.calls

@@ -7,7 +7,7 @@ cannot reach.
 
 Request path (paper Diagram 2):
 
-    authenticate -> resolve grant -> check status and expiry -> task contract,
+    authenticate -> resolve grant -> check status and expiry -> purposes,
     level, category, account, period checks -> (approval_required | denied)
     -> idempotent replay? -> allowance and rate pre-check -> load source
     (refresh allowance) -> derive and calculate -> output check -> atomic
@@ -32,8 +32,9 @@ from decimal import Decimal
 from . import calc
 from .derive import SENSITIVE_CATEGORIES, RecurringGroup, Txn, enrich, find_recurring
 from .policy import (ACCOUNT_NUMBER_FIELDS, APPROVAL_GRANT_TTL, APPROVAL_PENDING_TTL, LEVEL_NAMES, MAX_L1_RECORDS,
-                     NON_OVERRIDABLE, OPERATIONS, OUTPUT_SCHEMAS, SERVED_CATEGORIES, TASKS,
-                     account_number_fields_released, approval_needs_mfa, min_group_size, sensitive_released)
+                     NON_OVERRIDABLE, OPERATIONS, OUTPUT_SCHEMAS, PURPOSES, SERVED_CATEGORIES,
+                     account_number_fields_released, approval_needs_mfa, min_group_size, purpose_operations,
+                     sensitive_released)
 from .release import ReleaseBlocked, check_error, check_release
 from .source import SandboxBankConnector, SourceAccount, SourceError
 from .store import Store, letters, new_id, sha256
@@ -92,6 +93,11 @@ class Grant:
     def sensitive_allowed(self) -> set[str]:
         """Decided by the level ceiling alone (policy.sensitive_released)."""
         return sensitive_released(self.restriction_level, SENSITIVE_CHOICES)
+
+    @property
+    def operations(self) -> list[str]:
+        """Operations the consent's purposes allow (policy.PURPOSES)."""
+        return purpose_operations(self.purposes)
 
     @property
     def account_number_fields(self) -> list[str]:
@@ -168,7 +174,7 @@ class Gateway:
             return self._grant(row)
         candidates = [self._grant(r) for r in self.store.grants_for_client(ctx.client_id, ctx.user_id)]
         candidates = [g for g in candidates if self._grant_state(g) == "active"
-                      and (operation is None or operation in TASKS[g.task]["operations"])]
+                      and (operation is None or operation in g.operations)]
         if len(candidates) == 1:
             return candidates[0]
         if not candidates:
@@ -203,8 +209,9 @@ class Gateway:
         now = self.clock.now()
         used = self._releases_used(g.consent_id)
         return {
-            "consent_id": g.consent_id, "task": g.task, "task_description": TASKS[g.task]["description"],
-            "operations": TASKS[g.task]["operations"], "data_categories": g.data_categories,
+            "consent_id": g.consent_id, "purposes": list(g.purposes),
+            "purpose_descriptions": {p: PURPOSES[p]["description"] for p in g.purposes},
+            "operations": g.operations, "data_categories": g.data_categories,
             "accounts": sorted(g.labels.values()), "data_window": g.data_window,
             "restriction_level": g.restriction_level,
             "restriction_level_name": LEVEL_NAMES[g.restriction_level],
@@ -368,7 +375,7 @@ class Gateway:
                 raise Denied("invalid_argument", f"Level 1 needs 1 to {MAX_L1_RECORDS} refs from a level 2 listing.")
 
         missing: dict = {}
-        if operation not in TASKS[grant.task]["operations"]:
+        if operation not in grant.operations:
             missing["operation"] = operation
         if level < grant.restriction_level:
             missing["level"] = level

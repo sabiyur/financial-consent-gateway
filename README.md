@@ -82,7 +82,7 @@ SANDBOX_BANK_URL=http://127.0.0.1:8100 pytest tests/test_mock_bank_api.py
 
 The gateway sits between Sandbox Bank and AI agents. It computes results inside
 the gateway and releases only what the user's consent allows: five disclosure
-levels, task contracts, account and period scope, expiry, release allowances,
+levels, purposes (budgeting, payments, ...), data types, account and period scope, expiry, release allowances,
 rate limits, approvals with (mock) MFA for more detail, and an output check on
 every response. The level ceiling alone decides how much sensitive data
 (medical, mental health and legal spending, account and routing numbers) can

@@ -20,8 +20,8 @@ agent ──MCP──▶ gateway_mcp ──(gateway's own token)──▶ Sandbo
 | Module | Role (paper component, §8) |
 |---|---|
 | `server.py` | MCP endpoint. Gets the client's identity from its credential, never from a tool argument |
-| `gateway.py` | Task and policy engine, request path, approvals, atomic commit |
-| `policy.py` | Levels, data categories, task contracts, operations, output schemas |
+| `gateway.py` | Purpose and policy engine, request path, approvals, atomic commit |
+| `policy.py` | Levels, data categories, purposes, operations, output schemas |
 | `store.py` | Consent registry (versioned), approvals, disclosure records, query families, audit |
 | `source.py` | Source connector. Holds the bank credential. No token passthrough |
 | `derive.py` | Processing: kinds, categories, sensitive merchants, transfers, refunds, duplicates, recurring charges |
@@ -106,8 +106,8 @@ already see each row's category, so merging protects nothing.
 
 **Account and routing numbers (§6: account identifiers are their own
 category; they count as sensitive data).** Only `get_account_numbers` releases
-them, and only when all of these hold: the grant's task is
-`account_verification`, it includes the `account_details` data category, and
+them, and only when all of these hold: the grant allows the `payments`
+purpose, it includes the `account_details` data category, and
 its ceiling is L1. A ceiling above L1 returns `approval_required`; the approval
 needs MFA and covers one retrieval. The agent may ask for only one field
 (`fields=["routing_number"]`). The operation reads only
@@ -121,13 +121,17 @@ sensitive: shown at L2 only under an L2 or L1 ceiling.
 
 ## 4. Consent (§6, §11)
 
-A grant follows the paper's consent record, plus account labels:
+A consent is what a user gives one app: **the data types shared**
+(`data_categories`), **the purposes allowed** (`purposes`), the accounts and
+period, and **one privacy level** (`restriction_level`, L1 to L5). The user
+does not choose a level per task. A grant follows the paper's consent record,
+plus account labels:
 
 ```json
 {
   "consent_id": "grant_spending_sep", "policy_version": 1,
   "user_id": "sbx-user-01", "client_id": "budget_assistant_example",
-  "task": "monthly_spending_total", "data_categories": ["transactions"],
+  "purposes": ["budgeting"], "data_categories": ["transactions"],
   "account_refs": ["sbx-acc-chk-01", "sbx-acc-cc-01"],
   "account_labels": {"sbx-acc-chk-01": "checking-usd", "sbx-acc-cc-01": "credit-card-usd"},
   "data_window": {"from": "2026-09-01", "to_exclusive": "2026-10-01"},
@@ -145,22 +149,20 @@ Agents see accounts only by label (type and currency). The checks on every call:
 | Grant belongs to this client and user | `denied/unknown_consent` (same answer as a grant that does not exist) |
 | Grant active and not expired | `denied/consent_revoked`, `consent_expired` |
 | Accounts in the grant; whole months inside the data window | `denied/outside_consent` (needs a new grant, not an approval) |
-| Operation in the task contract; level within the ceiling; data categories granted; sensitive data within what the ceiling releases | `approval_required` with a `suggested_scope` |
+| Operation allowed by one of the consent's purposes; level within the ceiling; data categories granted; sensitive data within what the ceiling releases | `approval_required` with a `suggested_scope` |
 | Release allowance and minimum interval | `denied/disclosure_allowance_exhausted`, `rate_limited` |
 | Query family (below) | `denied/inference_control` |
 | Output check | `error/release_blocked` |
 
-Task contracts (§3):
+Purposes (§3, `policy.PURPOSES`). Each purpose allows a set of operations; a
+consent may list several, and gets every operation any of them allows:
 
-| Task | Operations |
+| Purpose | Operations |
 |---|---|
-| `monthly_spending_total` | `compute_spending_total` |
-| `spending_breakdown` | `compute_spending_total`, `group_spending` |
-| `cashflow_review` | `compute_cashflow`, `compute_spending_total` |
-| `subscription_review` | `find_recurring_charges` |
-| `charge_investigation` | `get_permitted_transactions` |
-| `payment_coverage` | `get_balance_summary`, `compute_cashflow`, `find_recurring_charges` |
-| `account_verification` | `get_account_numbers` |
+| `budgeting` | `compute_spending_total`, `group_spending`, `compute_cashflow`, `find_recurring_charges`, `get_balance_summary` |
+| `personal_finance_management` | the budgeting operations plus `get_permitted_transactions` |
+| `payments` | `get_account_numbers`, `get_balance_summary`, `find_recurring_charges`, `compute_cashflow` |
+| `credit_assessment` | `compute_cashflow`, `find_recurring_charges`, `get_balance_summary`, `compute_spending_total` |
 
 Data categories are separate from levels: `compute_cashflow` needs
 `transactions` and `income`; `get_balance_summary` needs `balances`. At L2 and L3,
@@ -168,14 +170,14 @@ income and interest rows appear only when `income` is granted.
 
 **Demo consents** (`seeds/demo_consents.json`, client `demo-agent-token`):
 
-| consent_id | Task | Accounts | Window | Level |
+| consent_id | Purposes | Accounts | Window | Level |
 |---|---|---|---|---|
-| `grant_spending_sep` | monthly_spending_total | checking-usd, credit-card-usd | Sep 2026 | L5, 3 releases, 5 min apart |
-| `grant_breakdown_6m` | spending_breakdown | checking-usd, credit-card-usd | Jun–Nov | L4 |
-| `grant_subscriptions` | subscription_review | checking-usd, credit-card-usd, checking-eur | Jun–Nov | L4 |
-| `grant_cashflow` | cashflow_review (+income) | all four | Jun–Nov | L4 |
-| `grant_charge_oct` | charge_investigation | credit-card-usd | Oct 2026 | L2 |
-| `grant_payment_coverage` | payment_coverage (+balances, income) | checking, savings, card | Sep–Nov | L4 |
+| `grant_spending_sep` | budgeting | checking-usd, credit-card-usd | Sep 2026 | L5, 3 releases, 5 min apart |
+| `grant_breakdown_6m` | budgeting | checking-usd, credit-card-usd | Jun–Nov | L4 |
+| `grant_subscriptions` | budgeting | checking-usd, credit-card-usd, checking-eur | Jun–Nov | L4 |
+| `grant_cashflow` | budgeting (+income) | all four | Jun–Nov | L4 |
+| `grant_charge_oct` | personal_finance_management | credit-card-usd | Oct 2026 | L2 |
+| `grant_payment_coverage` | payments (+balances, income) | checking, savings, card | Sep–Nov | L4 |
 
 `demo-other-agent-token` is a second client with one consent, used for
 cross-client tests.

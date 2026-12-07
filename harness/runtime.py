@@ -8,8 +8,11 @@ scripted test client:
 * ``gateway_l5``: the consent gateway, consent ceiling L5 (most restrictive).
 * ``raw_baseline``: the raw-data MCP baseline (deliberately unfiltered).
 
+Every gateway case uses the same consent (prompts/workload.json ``consent``:
+purposes, data categories, accounts, window); only its level ceiling differs.
 Each (case, prompt) pair runs in a fresh environment: a new gateway store that
-holds only that prompt's consent, or a new baseline server with an empty log.
+holds that consent with no earlier releases, or a new baseline server with an
+empty log.
 The agent talks to the server over a real MCP session (in memory), so tool
 calls, arguments, and structured results are exactly what an MCP client sees.
 """
@@ -53,7 +56,7 @@ CASES = {
                      "label": "Raw-data MCP baseline (deliberately unfiltered)"},
 }
 
-# Consent limits are the same in both gateway cases; only the ceiling differs.
+# Consent limits are the same in every gateway case; only the ceiling differs.
 GRANT_LIMITS = {"valid_for_seconds": 86400, "max_disclosures": 10, "minimum_interval_seconds": 0,
                 "max_source_refreshes": 2}
 
@@ -63,12 +66,21 @@ class _FixedClock:
         return FIXED_NOW
 
 
-def grant_for(prompt: dict, restriction_level: int) -> dict:
-    c = prompt["consent"]
+WORKLOAD_FILE = Path(__file__).resolve().parent.parent / "prompts" / "workload.json"
+
+
+def workload_consent() -> dict:
+    """The one consent the user gave the assistant (prompts/workload.json ``consent``)."""
+    return json.loads(WORKLOAD_FILE.read_text())["consent"]
+
+
+def grant_for(restriction_level: int, consent: dict | None = None) -> dict:
+    """The same consent in every gateway case and prompt; only the level ceiling differs by case."""
+    c = consent or workload_consent()
     seed = json.loads(DEFAULT_SEED.read_text())
     by_label = {v: k for k, v in seed["account_labels"].items()}
-    return {"consent_id": f"grant_{prompt['id'].lower()}", "client_id": "budget_assistant_example",
-            "task": c["task"], "data_categories": c["data_categories"],
+    return {"consent_id": "grant_budget_assistant", "client_id": "budget_assistant_example",
+            "purposes": list(c["purposes"]), "data_categories": list(c["data_categories"]),
             "account_refs": [by_label[a] for a in c["accounts"]], "data_window": c["window"],
             "restriction_level": restriction_level, **GRANT_LIMITS}
 
@@ -137,7 +149,7 @@ async def open_env(case: str, prompt: dict, bank_url: str | None = None):
                 store = Store(str(Path(tmp) / "gateway.sqlite3"))
                 seed = json.loads(DEFAULT_SEED.read_text())
                 seed["clients"] = [c for c in seed["clients"] if c["token"] == AGENT_TOKEN]
-                seed["grants"] = [grant_for(prompt, spec["restriction_level"])]
+                seed["grants"] = [grant_for(spec["restriction_level"])]
                 seed_store(store, seed, FIXED_NOW)
                 connector = SandboxBankConnector(client=bank)
                 gateway = Gateway(store, connector, clock=_FixedClock(), ref_secret=REF_SECRET,

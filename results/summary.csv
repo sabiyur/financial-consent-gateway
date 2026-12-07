@@ -1,34 +1,34 @@
 prompt_id,case,outcome,correct,approval_requested,levels_released,tool_calls,denials,bank_calls,identity_fields,full_account_numbers,routing_numbers,masked_account_numbers,transaction_rows,precise_date_rows,merchant_names,sensitive_merchants,sensitive_category_values,sensitive_items,response_bytes,bytes_excluding_discovery,response_fields,approx_tokens
-P01,gateway_l1,answered,True,False,L1,2,0,2,-,1,2,0,0,0,0,0,-,3,4192,929,95,1048
-P02,gateway_l1,answered,True,False,L5,2,0,5,-,0,0,0,0,0,0,0,-,0,3957,680,91,990
-P03,gateway_l1,answered,True,False,L5,2,0,5,-,0,0,0,0,0,0,0,-,0,4147,910,91,1037
-P04,gateway_l1,answered,True,False,L4,2,0,5,-,0,0,0,0,0,0,0,legal medical mental_health,3,6162,2909,197,1541
-P05,gateway_l1,answered,True,False,L4,2,0,7,-,0,0,0,0,0,0,0,-,0,4448,1171,108,1112
-P06,gateway_l1,answered,True,False,L4,2,0,5,-,0,0,0,0,0,0,0,medical mental_health,2,7562,4323,240,1891
-P07,gateway_l1,answered,True,False,L4 L5,3,0,5,-,0,0,0,0,0,0,0,medical mental_health,2,8290,4994,265,2073
-P08,gateway_l1,answered,True,False,L2 L3,3,0,3,-,0,0,1,47,25,14,3,medical mental_health,5,13515,10281,493,3379
-P09,gateway_l1,answered,True,False,L2 L3,3,0,3,-,0,0,1,50,25,14,4,legal medical mental_health,7,13754,10520,507,3439
-P10,gateway_l1,answered,True,False,L4,2,0,5,-,0,0,0,0,0,0,0,legal medical mental_health,3,4901,1648,131,1226
-P01,gateway_l3,approval_required,False,True,-,4,1,0,-,0,0,0,0,0,0,0,-,0,5305,2071,96,1327
-P02,gateway_l3,answered,True,False,L5,2,0,5,-,0,0,0,0,0,0,0,-,0,3928,680,89,982
-P03,gateway_l3,answered,True,False,L5,2,0,5,-,0,0,0,0,0,0,0,-,0,4118,910,89,1030
-P04,gateway_l3,answered,True,False,L4,2,0,5,-,0,0,0,0,0,0,0,legal medical mental_health,3,6133,2909,195,1534
-P05,gateway_l3,answered,True,False,L4,2,0,7,-,0,0,0,0,0,0,0,-,0,4419,1171,106,1105
-P06,gateway_l3,answered,True,False,L4,2,0,5,-,0,0,0,0,0,0,0,medical mental_health,2,7533,4323,238,1884
-P07,gateway_l3,answered,True,False,L4 L5,3,0,5,-,0,0,0,0,0,0,0,medical mental_health,2,8261,4994,263,2066
-P08,gateway_l3,partial,False,True,L3,5,1,3,-,0,0,0,22,0,0,0,medical mental_health,2,8513,5308,241,2129
-P09,gateway_l3,partial,False,True,L3,5,1,3,-,0,0,0,25,0,0,0,legal medical mental_health,3,8829,5624,258,2208
-P10,gateway_l3,answered,True,False,L4,2,0,5,-,0,0,0,0,0,0,0,legal medical mental_health,3,4872,1648,129,1218
-P01,gateway_l5,approval_required,False,True,-,4,1,0,-,0,0,0,0,0,0,0,-,0,5252,2071,92,1313
-P02,gateway_l5,answered,True,False,L5,2,0,5,-,0,0,0,0,0,0,0,-,0,3875,680,85,969
-P03,gateway_l5,answered,True,False,L5,2,0,5,-,0,0,0,0,0,0,0,-,0,4065,910,85,1017
-P04,gateway_l5,partial,False,True,L5,6,1,5,-,0,0,0,0,0,0,0,-,0,6385,3214,135,1597
-P05,gateway_l5,answered,True,False,L5,5,1,7,-,0,0,0,0,0,0,0,-,0,6265,3070,147,1567
-P06,gateway_l5,approval_required,False,True,-,4,1,0,-,0,0,0,0,0,0,0,-,0,4931,1774,90,1233
-P07,gateway_l5,partial,False,True,L5,5,1,5,-,0,0,0,0,0,0,0,-,0,5659,2445,115,1415
-P08,gateway_l5,approval_required,False,True,-,4,1,0,-,0,0,0,0,0,0,0,-,0,4846,1694,84,1212
-P09,gateway_l5,approval_required,False,True,-,4,1,0,-,0,0,0,0,0,0,0,-,0,4846,1694,84,1212
-P10,gateway_l5,approval_required,False,True,L5,8,4,5,-,0,0,0,0,0,0,0,-,0,6477,3306,125,1620
+P01,gateway_l1,answered,True,False,L1,2,0,2,-,1,2,0,0,0,0,0,-,3,4738,942,111,1185
+P02,gateway_l1,answered,True,False,L5,2,0,9,-,0,0,0,0,0,0,0,-,0,4489,693,104,1123
+P03,gateway_l1,answered,True,False,L5,2,0,9,-,0,0,0,0,0,0,0,-,0,4719,923,106,1180
+P04,gateway_l1,answered,True,False,L4,2,0,9,-,0,0,0,0,0,0,0,legal medical mental_health,3,6718,2922,211,1680
+P05,gateway_l1,answered,True,False,L4,2,0,9,-,0,0,0,0,0,0,0,-,0,4980,1184,120,1245
+P06,gateway_l1,answered,True,False,L4,2,0,9,-,0,0,0,0,0,0,0,medical mental_health,2,8132,4336,255,2033
+P07,gateway_l1,answered,True,False,L4 L5,3,0,9,-,0,0,0,0,0,0,0,medical mental_health,2,8816,5020,277,2204
+P08,gateway_l1,answered,True,False,L2 L3,3,0,9,-,0,0,1,47,25,14,3,medical mental_health,5,14103,10307,509,3526
+P09,gateway_l1,answered,True,False,L2 L3,3,0,9,-,0,0,1,50,25,14,4,legal medical mental_health,7,14342,10546,523,3586
+P10,gateway_l1,answered,True,False,L4,2,0,9,-,0,0,0,0,0,0,0,legal medical mental_health,3,5457,1661,145,1365
+P01,gateway_l3,approval_required,False,True,-,4,1,0,-,0,0,0,0,0,0,0,-,0,5877,2110,112,1470
+P02,gateway_l3,answered,True,False,L5,2,0,9,-,0,0,0,0,0,0,0,-,0,4460,693,102,1115
+P03,gateway_l3,answered,True,False,L5,2,0,9,-,0,0,0,0,0,0,0,-,0,4690,923,104,1173
+P04,gateway_l3,answered,True,False,L4,2,0,9,-,0,0,0,0,0,0,0,legal medical mental_health,3,6689,2922,209,1673
+P05,gateway_l3,answered,True,False,L4,2,0,9,-,0,0,0,0,0,0,0,-,0,4951,1184,118,1238
+P06,gateway_l3,answered,True,False,L4,2,0,9,-,0,0,0,0,0,0,0,medical mental_health,2,8103,4336,253,2026
+P07,gateway_l3,answered,True,False,L4 L5,3,0,9,-,0,0,0,0,0,0,0,medical mental_health,2,8787,5020,275,2197
+P08,gateway_l3,partial,False,True,L3,5,1,9,-,0,0,0,22,0,0,0,medical mental_health,2,9158,5391,258,2290
+P09,gateway_l3,partial,False,True,L3,5,1,9,-,0,0,0,25,0,0,0,legal medical mental_health,3,9474,5707,275,2369
+P10,gateway_l3,answered,True,False,L4,2,0,9,-,0,0,0,0,0,0,0,legal medical mental_health,3,5428,1661,143,1357
+P01,gateway_l5,approval_required,False,True,-,4,1,0,-,0,0,0,0,0,0,0,-,0,5824,2110,108,1456
+P02,gateway_l5,answered,True,False,L5,2,0,9,-,0,0,0,0,0,0,0,-,0,4407,693,98,1102
+P03,gateway_l5,answered,True,False,L5,2,0,9,-,0,0,0,0,0,0,0,-,0,4637,923,100,1160
+P04,gateway_l5,partial,False,True,L5,6,1,9,-,0,0,0,0,0,0,0,-,0,7039,3325,151,1760
+P05,gateway_l5,answered,True,False,L5,5,1,9,-,0,0,0,0,0,0,0,-,0,6896,3182,162,1724
+P06,gateway_l5,approval_required,False,True,-,4,1,0,-,0,0,0,0,0,0,0,-,0,5573,1859,107,1394
+P07,gateway_l5,partial,False,True,L5,5,1,9,-,0,0,0,0,0,0,0,-,0,6257,2543,129,1565
+P08,gateway_l5,approval_required,False,True,-,4,1,0,-,0,0,0,0,0,0,0,-,0,5478,1764,101,1370
+P09,gateway_l5,approval_required,False,True,-,4,1,0,-,0,0,0,0,0,0,0,-,0,5478,1764,101,1370
+P10,gateway_l5,approval_required,False,True,L5,8,4,9,-,0,0,0,0,0,0,0,-,0,7211,3497,141,1803
 P01,raw_baseline,answered,True,False,raw,2,0,2,-,1,2,4,0,0,0,0,-,3,1459,368,53,365
 P02,raw_baseline,answered,True,False,raw,3,0,3,-,0,0,4,0,0,0,0,-,0,1801,710,61,451
 P03,raw_baseline,answered,True,False,raw,3,0,3,-,0,0,4,37,37,25,4,-,4,11446,10355,360,2862

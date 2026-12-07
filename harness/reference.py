@@ -73,7 +73,7 @@ class Fixture:
 def compute(fx: Fixture, prompt: dict) -> dict:
     """Reference answer for one workload prompt."""
     pid = prompt["id"]
-    c = prompt["consent"]
+    c = prompt["scope"]  # the accounts and period the question is about
     labels, w = c["accounts"], c["window"]
     a, b = w["from"], w["to_exclusive"]
 
