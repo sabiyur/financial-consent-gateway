@@ -273,3 +273,29 @@ def test_scoring_tolerance_categories_and_refunds():
     assert score("P05", refund_as_income, ref5)[0]
     wrong = {"months": [{"month": "2026-10", "inflows": "5872.23", "outflows": "4315.08", "net": "1557.15"}]}
     assert not score("P05", wrong, ref5)[0]
+
+
+def test_manual_review_overrules_the_automatic_check_and_can_be_undone(tmp_path):
+    from harness.models import summarize
+    from harness.report import REVIEW_FILE, write
+    reply = msg(text("<answer>{\"status\":\"answered\",\"currency\":\"USD\",\"available_total\":\"1.00\"}</answer>"),
+                stop="end_turn")
+    llm = {"client_factory": lambda: FakeModel([reply]), "model": "m", "effort": "low"}
+    out = tmp_path / "m"
+    results = run_all(["raw_baseline"], ["P02"], llm=llm)
+    write(results, out)
+    assert results["runs"][0]["correct"] is False
+    (out / REVIEW_FILE).write_text(json.dumps({"reviews": [{
+        "prompt_id": "P02", "case": "raw_baseline", "correct": True, "reason": "checked by hand",
+        "reviewed_by": "tester", "date": "2026-12-07"}]}))
+    write(json.loads((out / "runs.json").read_text()), out)  # re-render, as --resume does
+    r = json.loads((out / "runs.json").read_text())["runs"][0]
+    assert r["correct"] is True and r["auto_correct"] is False and "manually verified by tester" in r["correctness_note"]
+    assert "## Manually verified answers" in (out / "report.md").read_text()
+    assert "1 of 1 (1 manually verified)" in summarize(tmp_path)[0]
+    write(json.loads((out / "runs.json").read_text()), out)  # applying twice changes nothing
+    assert json.loads((out / "runs.json").read_text())["runs"][0] == r
+    (out / REVIEW_FILE).unlink()
+    write(json.loads((out / "runs.json").read_text()), out)
+    r = json.loads((out / "runs.json").read_text())["runs"][0]
+    assert r["correct"] is False and "auto_correct" not in r and "manual_review" not in r
