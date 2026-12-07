@@ -127,6 +127,10 @@ answers. See [docs/evaluation.md](docs/evaluation.md); the generated report is
 [results/scripted/report.md](results/scripted/report.md), and
 [results/scripted/comparison.md](results/scripted/comparison.md) shows what each setup shared, prompt by prompt.
 
+Findings for the paper (Opus 5.5 and DeepSeek v4.1 flash agent runs, with tables
+and diagrams) are in [docs/findings.md](docs/findings.md); a chart version is
+[docs/findings/index.html](docs/findings/index.html).
+
 ```bash
 python -m harness            # run all 40 (prompt, case) pairs, write results/scripted/
 python -m harness --check    # verify committed results/scripted/ match a fresh run
