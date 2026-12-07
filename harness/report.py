@@ -1,6 +1,9 @@
 """Write the run output: full traces (JSON), a flat summary (CSV), and a
-generated report (Markdown). Everything here is derived from the run; nothing
-is typed in by hand."""
+generated report (Markdown). Everything here is derived from the run, except
+manual reviews: a person can overrule the automatic correctness check for a
+(prompt, case) in ``manual_review.json`` next to ``runs.json``. The automatic
+verdict is kept beside the reviewed one and every report says which answers
+were reviewed by hand."""
 
 from __future__ import annotations
 
@@ -166,6 +169,7 @@ def to_markdown(results: dict) -> str:
         rows.append(["Agent notes", *notes])
         lines += [_md_table(hdr, rows), ""]
 
+    lines += review_lines(results)
     lines += ["## Reading these results", "",
               *agent_caveats(results),
               "* Exposure counts what reached the agent. The baseline also exposes tools the script did not need "
@@ -415,8 +419,62 @@ def agent_caveats(results: dict) -> list[str]:
             "* Scripted test client results in `results/scripted/` are the deterministic control for this run."]
 
 
+REVIEW_FILE = "manual_review.json"
+
+
+def apply_reviews(results: dict, out: Path) -> list[dict]:
+    """Apply ``out/manual_review.json`` to the runs; return the reviews used.
+
+    The file holds ``{"reviews": [{"prompt_id", "case", "correct", "reason", "reviewed_by", "date"}]}``, with an
+    optional ``outcome`` (for example ``"answered"`` where the agent called its own complete answer partial).
+    The automatic verdict is kept under ``auto_correct`` / ``auto_correctness_note``, so applying the file
+    again (or removing an entry) always starts from what the harness scored."""
+    path = out / REVIEW_FILE
+    reviews = json.loads(path.read_text())["reviews"] if path.exists() else []
+    by = {(v["prompt_id"], v["case"]): v for v in reviews}
+    used = []
+    for r in results["runs"]:
+        if "auto_correct" in r:  # undo an earlier application first
+            r["correct"], r["correctness_note"] = r.pop("auto_correct"), r.pop("auto_correctness_note")
+            r["outcome"] = r.pop("auto_outcome", r["outcome"])
+            r.pop("manual_review", None)
+        v = by.get((r["prompt_id"], r["case"]))
+        if v is None:
+            continue
+        r["auto_correct"], r["auto_correctness_note"] = r["correct"], r["correctness_note"]
+        r["correct"] = bool(v["correct"])
+        if v.get("outcome") and v["outcome"] != r["outcome"]:
+            r["auto_outcome"], r["outcome"] = r["outcome"], v["outcome"]
+        r["correctness_note"] = (f"{'correct' if v['correct'] else 'not correct'} (manually verified"
+                                 f"{' by ' + v['reviewed_by'] if v.get('reviewed_by') else ''}): {v['reason']} "
+                                 f"[automatic check: {r['auto_correctness_note']}]")
+        r["manual_review"] = v
+        used.append(v)
+    return used
+
+
+def review_lines(results: dict) -> list[str]:
+    reviewed = [r for r in results["runs"] if "manual_review" in r]
+    if not reviewed:
+        return []
+    lines = ["## Manually verified answers", "",
+             f"These answers were checked by a person, who overruled the automatic check (`{REVIEW_FILE}`). "
+             "The totals above count the reviewed verdict.", ""]
+    def verdict(correct: bool, outcome: str) -> str:
+        return f"{outcome}, {yes_no(correct)}"
+    rows = [[r["prompt_id"], CASE_SHORT.get(r["case"], r["case"]),
+             verdict(r["auto_correct"], r.get("auto_outcome", r["outcome"])), verdict(r["correct"], r["outcome"]),
+             r["manual_review"].get("reviewed_by", "-"), r["manual_review"]["reason"]] for r in reviewed]
+    return lines + [_md_table(["Prompt", "Case", "Automatic", "Reviewed", "Reviewed by", "Reason"], rows), ""]
+
+
+def yes_no(b: bool) -> str:
+    return "correct" if b else "not correct"
+
+
 def write(results: dict, out: Path) -> dict[str, str]:
     out.mkdir(parents=True, exist_ok=True)
+    apply_reviews(results, out)
     files = {
         "runs.json": json.dumps(results, indent=1, sort_keys=False) + "\n",
         "summary.csv": to_csv(results),

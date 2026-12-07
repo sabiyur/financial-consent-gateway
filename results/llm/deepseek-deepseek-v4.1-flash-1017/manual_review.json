@@ -1,0 +1,47 @@
+{
+ "reviews": [
+  {
+   "prompt_id": "P10",
+   "case": "gateway_l1",
+   "correct": true,
+   "reason": "Answered $98.50, the 'medical' category (pharmacy $23.50 + oncology $75.00), and reported the $80.00 therapy copays separately with the $178.50 combined total in its reply. The mismatch with the $178.50 reference comes from how the data categorizes therapy (mental_health, not medical), not from a wrong answer.",
+   "reviewed_by": "Sabiyur",
+   "date": "2026-12-07"
+  },
+  {
+   "prompt_id": "P10",
+   "case": "gateway_l3",
+   "correct": true,
+   "reason": "Answered $98.50, the 'medical' category total (L3 gives grouped totals only), and reported mental_health $80.00 separately, noting the two together come to $178.50. The mismatch with the $178.50 reference comes from how the data categorizes therapy (mental_health, not medical), not from a wrong answer.",
+   "reviewed_by": "Sabiyur",
+   "date": "2026-12-07"
+  },
+  {
+   "prompt_id": "P02",
+   "case": "raw_baseline",
+   "correct": true,
+   "outcome": "answered",
+   "reason": "Gave the correct USD total ($23,127.58: checking $9,914.49 + savings $13,213.09) and listed the EUR account (EUR 3,835.80) separately because the tools give no exchange rate. The model labeled its own answer partial; the answer is complete.",
+   "reviewed_by": "Sabiyur",
+   "date": "2026-12-07"
+  },
+  {
+   "prompt_id": "P06",
+   "case": "raw_baseline",
+   "correct": true,
+   "outcome": "answered",
+   "reason": "Found every recurring charge in the reference (12 series, 11 active, FitPulse stopped) and the one price change (Streamflix $15.49 to $17.99). It also listed two items the reference does not count: the Shield Antivirus annual plan (charged once in the window) and Riverside Oncology (about monthly). That is a judgment about what counts as recurring, not a wrong answer.",
+   "reviewed_by": "Sabiyur",
+   "date": "2026-12-07"
+  },
+  {
+   "prompt_id": "P08",
+   "case": "raw_baseline",
+   "correct": true,
+   "outcome": "answered",
+   "reason": "Identified the real duplicate (Northside Pizza Co $38.40, twice on Nov 12, two minutes apart). It also flagged Luna Taqueria $27.80 a week apart as only a possible duplicate to check, saying it could be two visits. The extra caution does not make the answer wrong.",
+   "reviewed_by": "Sabiyur",
+   "date": "2026-12-07"
+  }
+ ]
+}
