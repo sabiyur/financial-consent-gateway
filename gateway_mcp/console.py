@@ -56,7 +56,7 @@ def main(argv: list[str] | None = None) -> int:
             rec = json.loads(row["record"])
             state = gw._grant_state(gw._grant(row))
             print(f"{row['consent_id']:24} {state:8} v{row['policy_version']} client={row['client_id']} "
-                  f"task={rec['task']} L{rec['restriction_level']} accounts={sorted(rec['account_labels'].values())} "
+                  f"purposes={','.join(rec['purposes'])} L{rec['restriction_level']} accounts={sorted(rec['account_labels'].values())} "
                   f"window={rec['data_window']['from']}..{rec['data_window']['to_exclusive']}")
     elif a.cmd == "pending":
         rows = [r for r in store.list_approvals() if gw._approval_state(r) == "pending"]

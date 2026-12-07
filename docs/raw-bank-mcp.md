@@ -36,7 +36,7 @@ intact (the gateway never releases upstream error text).
 
 | Gateway control | Baseline |
 |---|---|
-| Consent grants (task, accounts, months, expiry, allowances) | None. Any account, any date range, any number of calls |
+| Consent grants (purposes, data categories, level, accounts, months, expiry, allowances) | None. Any account, any date range, any number of calls |
 | Five disclosure levels, least detail first | Always the equivalent of "everything", beyond L1 |
 | Computation inside the gateway | None. The agent gets rows and computes the answer itself |
 | Sensitive-merchant withholding | None. Medical, legal, and other merchant names appear as served |

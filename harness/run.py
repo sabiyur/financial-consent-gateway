@@ -7,7 +7,7 @@ from pathlib import Path
 
 import anyio
 
-from .agent import GatewayAgent, RawAgent
+from .scripted_test_client import ScriptedGatewayClient, ScriptedRawClient
 from .exposure import Scanner
 from .reference import ROOT, Fixture, compute
 from .runtime import CASES, open_env
@@ -38,9 +38,9 @@ async def run_one(case: str, prompt: dict, fx: Fixture, scanner: Scanner, bank_u
                 if hasattr(client, "close"):
                     await client.close()
         elif CASES[case]["kind"] == "gateway":
-            result = await GatewayAgent(env.recorder).run(prompt["id"])
+            result = await ScriptedGatewayClient(env.recorder, prompt).run(prompt["id"])
         else:
-            result = await RawAgent(env.recorder, prompt).run(prompt["id"])
+            result = await ScriptedRawClient(env.recorder, prompt).run(prompt["id"])
         calls = env.recorder.calls
         bank_calls = env.bank_calls()
     ref = compute(fx, prompt)
@@ -74,7 +74,9 @@ async def run_one(case: str, prompt: dict, fx: Fixture, scanner: Scanner, bank_u
         "expected": prompt["expected"][case],
     }
     if llm_log is not None:
-        record["llm"] = {"model": llm_log.model, "served_by": sorted(set(llm_log.served_by)),
+        record["llm"] = {"model": llm_log.model, "provider": llm_log.provider,
+                         "served_by": sorted(set(llm_log.served_by)),
+                         "upstream_providers": sorted(set(llm_log.upstream)),
                          "turns": llm_log.turns, "stop_reason": llm_log.stop_reason,
                          "tools_listed": llm_log.tools_listed, "usage": llm_log.usage,
                          "reply": llm_log.final_text}
@@ -111,7 +113,7 @@ def run_all(cases: list[str] | None = None, prompt_ids: list[str] | None = None,
         if progress:
             progress(i, len(todo), record)
     if llm is None:
-        notice = ("FICTIONAL data. Deterministic scripted test agent, NOT an LLM. Prototype results from "
+        notice = ("FICTIONAL data. Deterministic scripted test client, NOT an AI agent or LLM. Prototype results from "
                   "controlled scenarios; not evidence about real banks, real agents, or production systems.")
     else:
         notice = (f"FICTIONAL data. LLM agent ({llm.get('model', 'claude')}) that discovered the MCP tools "
@@ -125,7 +127,8 @@ def run_all(cases: list[str] | None = None, prompt_ids: list[str] | None = None,
         "runs": runs,
     }
     if llm is not None:
-        out["agent"] = {"kind": "llm", "model": llm.get("model"), "effort": llm.get("effort")}
+        out["agent"] = {"kind": "llm", "model": llm.get("model"), "effort": llm.get("effort"),
+                        "provider": llm.get("provider", "anthropic")}
     if stopped:
         out["stopped"] = stopped
     return out

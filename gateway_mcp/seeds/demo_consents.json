@@ -22,7 +22,7 @@
     {
       "consent_id": "grant_spending_sep",
       "client_id": "budget_assistant_example",
-      "task": "monthly_spending_total",
+      "purposes": ["budgeting"],
       "data_categories": ["transactions"],
       "account_refs": ["sbx-acc-chk-01", "sbx-acc-cc-01"],
       "data_window": {"from": "2026-09-01", "to_exclusive": "2026-10-01"},
@@ -35,7 +35,7 @@
     {
       "consent_id": "grant_breakdown_6m",
       "client_id": "budget_assistant_example",
-      "task": "spending_breakdown",
+      "purposes": ["budgeting"],
       "data_categories": ["transactions"],
       "account_refs": ["sbx-acc-chk-01", "sbx-acc-cc-01"],
       "data_window": {"from": "2026-06-01", "to_exclusive": "2026-12-01"},
@@ -48,7 +48,7 @@
     {
       "consent_id": "grant_subscriptions",
       "client_id": "budget_assistant_example",
-      "task": "subscription_review",
+      "purposes": ["budgeting"],
       "data_categories": ["transactions"],
       "account_refs": ["sbx-acc-chk-01", "sbx-acc-cc-01", "sbx-acc-eur-01"],
       "data_window": {"from": "2026-06-01", "to_exclusive": "2026-12-01"},
@@ -61,7 +61,7 @@
     {
       "consent_id": "grant_cashflow",
       "client_id": "budget_assistant_example",
-      "task": "cashflow_review",
+      "purposes": ["budgeting"],
       "data_categories": ["transactions", "income"],
       "account_refs": ["sbx-acc-chk-01", "sbx-acc-sav-01", "sbx-acc-cc-01", "sbx-acc-eur-01"],
       "data_window": {"from": "2026-06-01", "to_exclusive": "2026-12-01"},
@@ -74,7 +74,7 @@
     {
       "consent_id": "grant_charge_oct",
       "client_id": "budget_assistant_example",
-      "task": "charge_investigation",
+      "purposes": ["personal_finance_management"],
       "data_categories": ["transactions"],
       "account_refs": ["sbx-acc-cc-01"],
       "data_window": {"from": "2026-10-01", "to_exclusive": "2026-11-01"},
@@ -87,7 +87,7 @@
     {
       "consent_id": "grant_payment_coverage",
       "client_id": "budget_assistant_example",
-      "task": "payment_coverage",
+      "purposes": ["payments"],
       "data_categories": ["balances", "income", "transactions"],
       "account_refs": ["sbx-acc-chk-01", "sbx-acc-sav-01", "sbx-acc-cc-01"],
       "data_window": {"from": "2026-09-01", "to_exclusive": "2026-12-01"},
@@ -100,7 +100,7 @@
     {
       "consent_id": "grant_other_spending",
       "client_id": "other_assistant_example",
-      "task": "monthly_spending_total",
+      "purposes": ["budgeting"],
       "data_categories": ["transactions"],
       "account_refs": ["sbx-acc-chk-01"],
       "data_window": {"from": "2026-09-01", "to_exclusive": "2026-10-01"},

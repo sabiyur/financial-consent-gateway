@@ -1,7 +1,7 @@
-"""What the scripted agent does with raw bank rows (baseline case only).
+"""What the scripted test client does with raw bank rows (baseline case only).
 
 When the agent receives raw FDX records, it has to compute the answer itself.
-The scripted agent is given the same documented calculation rules the gateway
+The scripted test client is given the same documented calculation rules the gateway
 uses (``gateway_mcp.derive`` and ``gateway_mcp.calc``), applied on the agent's
 side. So the baseline's correctness reflects what was disclosed, not a weaker
 or stronger algorithm. A real LLM agent would compute with its own, less
