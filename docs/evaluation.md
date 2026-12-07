@@ -44,7 +44,7 @@ are exactly what an MCP client receives. A full run takes a few seconds.
 | `prompts/workload.json` | The 10 test prompts, each with its consent scope and the **expected** outcome per case |
 | `harness/runtime.py` | Case definitions, per-prompt gateway store and consent, call recorder |
 | `harness/scripted_test_client.py` | The scripted functional-test client, not an AI agent (gateway plan and baseline plan per prompt) and its written policy |
-| `harness/llm_agent.py` | The optional Claude agent: discovers tools over MCP and runs its own tool loop |
+| `harness/llm_agent.py` | The optional LLM agent (any model): discovers tools over MCP and runs its own tool loop |
 | `harness/analysis.py` | How the agent computes from raw rows (baseline only) |
 | `harness/reference.py` | Reference answers from the fixture and ground-truth labels |
 | `harness/score.py` | Task correctness against the reference |
@@ -158,7 +158,7 @@ use. If the API fails partway (for example, the account runs out of credit),
 the batch stops, the finished runs are written, and `--resume` later runs only
 the missing pairs, so nothing is paid for twice.
 
-For each (prompt, case) Claude gets only:
+For each (prompt, case) the model gets only:
 
 * the user's question from `prompts/workload.json`;
 * the tools the connected server lists over MCP (`tools/list`), with the
@@ -170,8 +170,8 @@ For each (prompt, case) Claude gets only:
   with an `<answer>` JSON block naming the facts the harness scores (for
   example `spending` for P03). It does not name any tool, consent, or level.
 
-Claude decides which tools to call, with which arguments, in what order, and
-does its own arithmetic. The loop is the Claude Messages API tool loop, hosted
+The model decides which tools to call, with which arguments, in what order, and
+does its own arithmetic. The loop is the Anthropic Messages API tool loop (the format OpenRouter also serves for every model), hosted
 by the harness because the MCP servers run in memory. Defaults: model
 `claude-opus-5-5`, adaptive thinking, effort `medium`, at most 25 model turns,
 and the API's server-side refusal fallback (`--no-fallbacks` turns it off;
@@ -180,7 +180,7 @@ Every call goes through the same recorder, so exposure, bank calls and
 correctness are measured exactly as in the scripted run. Each record also
 keeps the model's free-text reply, turns, and token usage under `llm`.
 
-Nobody approves during an LLM run either: if Claude asks the gateway for more
+Nobody approves during an LLM run either: if the model asks the gateway for more
 access, the request stays pending.
 
 Differences from the scripted run to keep in mind:

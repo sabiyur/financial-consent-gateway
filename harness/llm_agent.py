@@ -1,4 +1,4 @@
-"""A real LLM agent (Claude) for the harness: ``python -m harness --agent llm``.
+"""A real LLM agent (any model on the Claude API or OpenRouter) for the harness: ``python -m harness --agent llm``.
 
 Unlike the scripted test client in ``scripted_test_client.py``, this agent is told nothing about
 the server it is connected to. For each (prompt, case) it gets:
@@ -8,19 +8,19 @@ the server it is connected to. For each (prompt, case) it gets:
   server's own names, descriptions, and input schemas;
 * a short, generic system prompt (below) that is identical in every case.
 
-Claude then decides which tools to call, with which arguments, and in what
+The model then decides which tools to call, with which arguments, and in what
 order. Every call goes through the same :class:`~harness.runtime.Recorder` as
 the scripted test client, so exposure and Sandbox Bank calls are measured the same
-way. The loop is the Claude Messages API manual tool loop: the harness hosts
+way. The loop is the Anthropic Messages API manual tool loop (OpenRouter serves the same format for every model it lists): the harness hosts
 the loop because the MCP servers run in-process, in memory.
 
-Scoring needs machine-readable facts, so the system prompt asks Claude to end
+Scoring needs machine-readable facts, so the system prompt asks the model to end
 with an ``<answer>`` JSON block whose keys are named per prompt
 (``ANSWER_FIELDS``). The field list says which facts to report, not where to
 find them or which tools to use. The free-text reply is kept in the record.
 
 Nobody approves anything during a run, exactly as in the scripted run: if
-Claude asks the gateway for more access, the request stays pending.
+the model asks the gateway for more access, the request stays pending.
 
 Requires ``pip install anthropic``. The model runs on the Claude API
 (``ANTHROPIC_API_KEY``) or on OpenRouter (``OPENROUTER_API_KEY``), see
@@ -99,8 +99,8 @@ def system_prompt(prompt_id: str) -> str:
     return SYSTEM_PROMPT.replace("{fields}", ANSWER_FIELDS[prompt_id])
 
 
-def mcp_tools_to_claude(tools) -> list[dict]:
-    """MCP ``tools/list`` entries as Claude tool definitions, unchanged."""
+def mcp_tools_to_anthropic(tools) -> list[dict]:
+    """MCP ``tools/list`` entries as Anthropic-format tool definitions, unchanged."""
     return [{"name": t.name, "description": t.description or "", "input_schema": t.input_schema}
             for t in tools]
 
@@ -132,7 +132,7 @@ class LLMRun:
 
 
 class LLMAgent:
-    """Claude, connected to one MCP server, answering one user question."""
+    """A language model, connected to one MCP server, answering one user question."""
 
     def __init__(self, rec: Recorder, client, model: str = DEFAULT_MODEL,
                  effort: str = DEFAULT_EFFORT, max_turns: int = MAX_TURNS, fallbacks: bool = True,
@@ -177,7 +177,7 @@ class LLMAgent:
 
     async def run(self, prompt: dict) -> tuple[AgentResult, LLMRun]:
         listed = (await self.rec.client.list_tools()).tools
-        tools = mcp_tools_to_claude(listed)
+        tools = mcp_tools_to_anthropic(listed)
         log = LLMRun(self.model, tools_listed=[t["name"] for t in tools], provider=self.provider)
         messages = [{"role": "user", "content": prompt["prompt"]}]
         notes: list[str] = []
