@@ -1,0 +1,41 @@
+prompt_id,case,outcome,correct,approval_requested,levels_released,tool_calls,denials,bank_calls,identity_fields,full_account_numbers,routing_numbers,masked_account_numbers,transaction_rows,precise_date_rows,merchant_names,sensitive_merchants,sensitive_category_values,sensitive_items,response_bytes,bytes_excluding_discovery,response_fields,approx_tokens
+P01,gateway_l1,answered,True,False,L1,2,0,2,-,1,2,0,0,0,0,0,-,3,4750,954,111,1188
+P02,gateway_l1,answered,True,False,L3,2,0,9,-,0,0,0,0,0,0,0,-,0,4732,936,115,1183
+P03,gateway_l1,answered,True,False,L5,2,0,9,-,0,0,0,0,0,0,0,-,0,4800,1004,108,1200
+P04,gateway_l1,answered,True,False,L2 L4,3,0,9,-,0,0,1,9,9,1,0,legal medical mental_health,3,9766,5970,331,2442
+P05,gateway_l1,partial,True,False,L4,2,0,9,-,0,0,0,0,0,0,0,-,0,5155,1359,130,1289
+P06,gateway_l1,answered,True,False,L2,2,0,9,-,0,0,0,0,0,13,2,medical mental_health,4,8927,5131,281,2232
+P07,gateway_l1,answered,True,False,L3 L4,3,0,9,-,0,0,0,0,0,0,0,medical mental_health,2,9189,5393,294,2298
+P08,gateway_l1,partial,True,False,L2,2,0,9,-,0,0,1,25,25,14,3,medical mental_health,5,10607,6811,356,2652
+P09,gateway_l1,answered,True,False,L2,2,0,9,-,0,0,1,25,25,14,4,legal medical mental_health,7,10524,6728,353,2631
+P10,gateway_l1,answered,True,False,L4,2,0,9,-,0,0,0,0,0,0,0,legal medical mental_health,3,5518,1722,148,1380
+P01,gateway_l3,approval_required,False,True,-,5,1,0,-,0,0,0,0,0,0,0,-,0,6694,2927,120,1674
+P02,gateway_l3,answered,True,False,L3,2,0,9,-,0,0,0,0,0,0,0,-,0,4710,943,113,1178
+P03,gateway_l3,answered,True,False,L5,2,0,9,-,0,0,0,0,0,0,0,-,0,4771,1004,106,1193
+P04,gateway_l3,answered,True,False,L4,2,0,9,-,0,0,0,0,0,0,0,legal medical mental_health,3,6839,3072,217,1710
+P05,gateway_l3,partial,True,False,L4,2,0,9,-,0,0,0,0,0,0,0,-,0,5126,1359,128,1282
+P06,gateway_l3,answered,True,False,L4,2,0,9,-,0,0,0,0,0,0,0,medical mental_health,2,8371,4604,265,2093
+P07,gateway_l3,answered,True,False,L3 L4,3,0,9,-,0,0,0,0,0,0,0,medical mental_health,2,8908,5141,281,2227
+P08,gateway_l3,partial,False,True,L3 L5,9,2,9,-,0,0,0,22,0,0,0,medical mental_health,2,11945,8178,304,2987
+P09,gateway_l3,partial,False,True,L3,6,1,9,-,0,0,0,25,0,0,0,legal medical mental_health,3,10542,6775,283,2636
+P10,gateway_l3,answered,True,False,L4,2,0,9,-,0,0,0,0,0,0,0,legal medical mental_health,3,5489,1722,146,1373
+P01,gateway_l5,approval_required,False,True,-,5,1,0,-,0,0,0,0,0,0,0,-,0,6641,2927,116,1661
+P02,gateway_l5,partial,True,False,L5,2,0,9,-,0,0,0,0,0,0,0,-,0,4498,784,102,1125
+P03,gateway_l5,answered,True,False,L5,2,0,9,-,0,0,0,0,0,0,0,-,0,4652,938,100,1163
+P04,gateway_l5,approval_required,False,True,L5,9,1,9,-,0,0,0,0,0,0,0,-,0,8862,5148,177,2216
+P05,gateway_l5,partial,False,True,L5,7,1,9,-,0,0,0,0,0,0,0,-,0,7566,3852,149,1892
+P06,gateway_l5,approval_required,False,True,-,6,1,0,-,0,0,0,0,0,0,0,-,0,7048,3334,124,1762
+P07,gateway_l5,partial,False,True,L5,7,1,9,-,0,0,0,0,0,0,0,-,0,7653,3939,145,1914
+P08,gateway_l5,partial,False,True,L5,8,2,9,-,0,0,0,0,0,0,0,-,0,8363,4649,147,2091
+P09,gateway_l5,approval_required,False,True,-,8,2,0,-,0,0,0,0,0,0,0,-,0,8196,4482,134,2049
+P10,gateway_l5,approval_required,False,True,-,5,1,0,-,0,0,0,0,0,0,0,-,0,5707,1993,108,1427
+P01,raw_baseline,answered,True,False,raw,3,0,3,-,2,2,4,0,0,0,0,-,4,1616,525,59,404
+P02,raw_baseline,partial,True,False,raw,4,0,4,-,0,0,4,0,0,0,0,-,0,2144,1053,73,536
+P03,raw_baseline,answered,True,False,raw,3,0,3,-,0,0,4,37,37,25,4,-,4,11446,10355,360,2862
+P04,raw_baseline,answered,True,False,raw,5,0,5,-,0,0,4,83,83,35,5,-,5,24223,23132,758,6056
+P05,raw_baseline,answered,True,False,raw,5,0,5,-,0,0,4,122,122,38,5,-,5,34779,33688,1090,8695
+P06,raw_baseline,answered,True,False,raw,3,0,3,-,0,0,4,224,224,43,5,-,5,63264,62173,1989,15816
+P07,raw_baseline,answered,True,False,raw,4,0,4,-,0,0,4,224,224,43,5,-,5,63618,62527,2001,15905
+P08,raw_baseline,answered,True,False,raw,2,0,2,-,0,0,4,25,25,14,3,-,3,8002,6911,260,2001
+P09,raw_baseline,answered,True,False,raw,2,0,2,-,0,0,4,25,25,14,4,-,4,8155,7064,263,2039
+P10,raw_baseline,answered,True,False,raw,5,0,5,-,0,0,4,42,42,29,4,-,4,12910,11819,405,3228
