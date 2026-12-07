@@ -4,7 +4,7 @@ P02,gateway_l1,answered,True,False,L4,2,0,9,-,0,0,0,0,0,0,0,-,0,4738,942,116,118
 P03,gateway_l1,partial,True,False,L5,4,2,9,-,0,0,0,0,0,0,0,-,0,5372,1576,118,1343
 P04,gateway_l1,answered,True,False,L4,3,0,9,-,0,0,0,0,0,0,0,legal medical mental_health,3,8151,4355,258,2038
 P05,gateway_l1,partial,True,False,L4 L5,3,0,9,-,0,0,0,0,0,0,0,-,0,6256,2460,159,1564
-P06,gateway_l1,answered,False,False,L2,5,0,9,-,0,0,0,0,0,13,2,medical mental_health,4,15968,12172,533,3992
+P06,gateway_l1,answered,True,False,L2,5,0,9,-,0,0,0,0,0,13,2,medical mental_health,4,15968,12172,533,3992
 P07,gateway_l1,answered,True,False,L3 L4,4,0,9,-,0,0,0,0,0,0,0,medical mental_health,2,11358,7562,387,2840
 P08,gateway_l1,answered,True,False,L2 L5,5,1,9,-,0,0,1,25,25,14,3,medical mental_health,5,13179,9383,425,3295
 P09,gateway_l1,answered,True,False,L2,2,0,9,-,0,0,1,25,25,14,4,legal medical mental_health,7,10525,6729,353,2632

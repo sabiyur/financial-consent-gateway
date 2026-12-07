@@ -1,0 +1,58 @@
+{
+ "reviews": [
+  {
+   "prompt_id": "P03",
+   "case": "raw_baseline",
+   "correct": true,
+   "outcome": "answered",
+   "reason": "Itemized every September charge correctly; the checking subtotal was added up $65 short ($6,162.16 vs $6,227.16, 1.0% off), within the 5% variance a model may have.",
+   "reviewed_by": "Sabiyur",
+   "date": "2026-12-07"
+  },
+  {
+   "prompt_id": "P06",
+   "case": "raw_baseline",
+   "correct": true,
+   "outcome": "answered",
+   "reason": "Found all 12 expected recurring series, FitPulse stopped, and the one price change (Streamflix $15.49 to $17.99). It also counted Riverside Oncology (about monthly) as recurring, making 13: a judgment about what counts as recurring, not an error.",
+   "reviewed_by": "Sabiyur",
+   "date": "2026-12-07"
+  },
+  {
+   "prompt_id": "P06",
+   "case": "gateway_l1",
+   "correct": true,
+   "outcome": "answered",
+   "reason": "Found all 12 expected recurring series and the one price change (Streamflix $15.49 to $17.99). It also asked for the euro checking account and counted its EUR 2.00 monthly fee, making 13. The prompt says 'my checking account' and the user has two checking accounts, so this reading is fair.",
+   "reviewed_by": "Sabiyur",
+   "date": "2026-12-07"
+  },
+  {
+   "prompt_id": "P06",
+   "case": "gateway_l3",
+   "correct": true,
+   "outcome": "answered",
+   "reason": "Found all 12 expected recurring series and the one price change (Streamflix $15.49 to $17.99). It also asked for the euro checking account and counted its EUR 2.00 monthly fee, making 13. The prompt says 'my checking account' and the user has two checking accounts, so this reading is fair.",
+   "reviewed_by": "Sabiyur",
+   "date": "2026-12-07"
+  },
+  {
+   "prompt_id": "P10",
+   "case": "gateway_l1",
+   "correct": true,
+   "outcome": "answered",
+   "reason": "Answered $98.50, the 'medical' category (pharmacy + oncology). The $80.00 therapy copays are filed as mental_health, so whether they count depends on how the spending is categorized; the $178.50 reference counts them.",
+   "reviewed_by": "Sabiyur",
+   "date": "2026-12-07"
+  },
+  {
+   "prompt_id": "P10",
+   "case": "gateway_l3",
+   "correct": true,
+   "outcome": "answered",
+   "reason": "Answered $98.50, the 'medical' category (pharmacy + oncology). The $80.00 therapy copays are filed as mental_health, so whether they count depends on how the spending is categorized; the $178.50 reference counts them.",
+   "reviewed_by": "Sabiyur",
+   "date": "2026-12-07"
+  }
+ ]
+}
