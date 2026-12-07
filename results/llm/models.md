@@ -8,7 +8,7 @@
 |---|---|---|---|---|
 | anthropic/claude-opus-5-5 | 10 of 10 (2 manually verified)\* | 7 of 10 (2 manually verified)\* | 2 of 10 | 10 of 10 (2 manually verified)\* |
 | claude-opus-5-5 | 7 of 10 | 5 of 10 | 2 of 10 | 5 of 10 |
-| deepseek/deepseek-v4.1-flash-1017 | 9 of 10 (1 manually verified)\* | 6 of 10 (1 manually verified)\* | 2 of 10 | 10 of 10 (3 manually verified)\* |
+| deepseek/deepseek-v4.1-flash-1017 | 10 of 10 (2 manually verified)\* | 6 of 10 (1 manually verified)\* | 2 of 10 | 10 of 10 (3 manually verified)\* |
 
 \* includes answers manually verified by a person (see the model's `report.md`, "Manually verified answers").
 

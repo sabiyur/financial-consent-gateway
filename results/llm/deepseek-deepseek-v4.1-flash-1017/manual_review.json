@@ -42,6 +42,15 @@
    "reason": "Identified the real duplicate (Northside Pizza Co $38.40, twice on Nov 12, two minutes apart). It also flagged Luna Taqueria $27.80 a week apart as only a possible duplicate to check, saying it could be two visits. The extra caution does not make the answer wrong.",
    "reviewed_by": "Sabiyur",
    "date": "2026-12-07"
+  },
+  {
+   "prompt_id": "P06",
+   "case": "gateway_l1",
+   "correct": true,
+   "outcome": "answered",
+   "reason": "Found all 12 expected recurring series and the one price change (Streamflix $15.49 to $17.99). It also asked for the euro checking account and counted its EUR 2.00 monthly fee, making 13. The prompt says 'my checking account' and the user has two checking accounts, so this reading is fair.",
+   "reviewed_by": "Sabiyur",
+   "date": "2026-12-07"
   }
  ]
 }
