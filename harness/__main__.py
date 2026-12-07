@@ -4,7 +4,7 @@
     python -m harness --check              # re-run and compare with committed results/
     python -m harness --case gateway_l5 --prompt P03 --out /tmp/r
     python -m harness --bank-url http://127.0.0.1:8100   # use a running Sandbox Bank
-    python -m harness --agent llm          # Claude discovers the tools itself -> results/llm/claude-opus-5-5/
+    python -m harness --agent llm          # the model discovers the tools itself -> results/llm/claude-opus-5-5/
     python -m harness --agent llm --resume # keep finished runs in that model's folder, run only the rest
     python -m harness --agent llm --model claude-opus-5-5 --model claude-haiku-5-5   # one folder per model
     python -m harness --agent llm --provider openrouter --models anthropic/claude-opus-5-5,openai/<model>
