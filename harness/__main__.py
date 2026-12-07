@@ -24,7 +24,7 @@ from pathlib import Path
 
 from .models import migrate_legacy, print_summary, write_summary
 from .providers import DEFAULT_MODELS, PROVIDERS, client_factory, model_folder
-from .report import write
+from .report import REVIEW_FILE, write
 from .run import ROOT, run_all
 from .runtime import CASES
 
@@ -108,6 +108,8 @@ def main(argv: list[str] | None = None) -> int:
 def apply_reviews_cmd(llm_root: Path) -> int:
     for path in sorted(llm_root.glob("*/runs.json")):
         results = json.loads(path.read_text())
+        if not (path.parent / REVIEW_FILE).exists() and not any("manual_review" in r for r in results["runs"]):
+            continue  # nothing to apply or undo: leave the folder as the run wrote it
         write(results, path.parent)
         reviewed = [f"{r['prompt_id']}/{r['case']}" for r in results["runs"] if "manual_review" in r]
         print(f"{path.parent.name}: {len(reviewed)} manually verified{': ' + ', '.join(reviewed) if reviewed else ''}")
