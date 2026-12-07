@@ -1,4 +1,4 @@
-"""Disclosure levels, task contracts, operations, and output schemas.
+"""Disclosure levels, purposes, operations, and output schemas.
 
 Levels follow the paper (section 5). L1 permits the most detail, L5 the least.
 A grant's ``restriction_level`` is a ceiling on detail: an operation may run
@@ -27,17 +27,37 @@ DATA_CATEGORIES = ("identity", "account_details", "balances", "transactions", "i
 # Categories this gateway can serve at all. Identity is never released by any
 # operation here (non-overridable); assets/debts/documents have no source.
 # account_details (full account and routing numbers) is served only by
-# get_account_numbers, and only for fields the consent names explicitly.
+# get_account_numbers, and only under an L1 ceiling (or an MFA approval).
 SERVED_CATEGORIES = {"balances", "transactions", "income", "account_details"}
 NON_OVERRIDABLE = (
     "identity fields (name, address, contact details, date of birth, tax ID)",
     "full card numbers",
     "financial actions (payments, transfers)",
 )
-# Field-level permissions for account identifiers (paper section 6: identity and
-# account identifiers are separate from balances and transactions). A consent
-# lists the ones it releases in ``account_number_fields``.
+# Account identifiers (paper section 6: identity and account identifiers are
+# separate from balances and transactions). They count as sensitive data.
 ACCOUNT_NUMBER_FIELDS = ("account_number", "routing_number")
+
+# Sensitive data follows the consent's level ceiling; there is no separate
+# switch. Each level releases sensitive data only in the form that level has:
+#   L1  everything, including full account and routing numbers (account_details
+#       category) and the original records of sensitive transactions
+#   L2  sensitive merchant names, with account numbers masked
+#   L3/L4  sensitive categories under their own names (medical, mental_health,
+#       legal) instead of other_services, with no merchants
+#   L5  no sensitive breakdown: sensitive spending stays inside the totals
+# A ceiling above these needs an approval with MFA, as for any extra detail.
+SENSITIVE_RELEASE_CEILING = 4   # ceilings L1-L4 release sensitive categories
+ACCOUNT_NUMBERS_CEILING = 1     # only an L1 ceiling releases full account numbers
+
+
+def sensitive_released(restriction_level: int, choices) -> set[str]:
+    """Sensitive categories a consent with this ceiling releases."""
+    return set(choices) if restriction_level <= SENSITIVE_RELEASE_CEILING else set()
+
+
+def account_number_fields_released(restriction_level: int) -> list[str]:
+    return list(ACCOUNT_NUMBER_FIELDS) if restriction_level <= ACCOUNT_NUMBERS_CEILING else []
 
 
 @dataclass(frozen=True)
@@ -61,7 +81,8 @@ OPERATIONS: dict[str, Operation] = {op.name: op for op in [
               "group_by='none' is L5; group_by='month' is L4.",
               "payer and merchant names, transaction rows, and identifiers"),
     Operation("find_recurring_charges", ("transactions",), (4, 2),
-              "Recurring charge groups with cadence, typical amount, status, and price changes. "
+              "Recurring charge groups with cadence, typical and latest amount, monthly amount, the month the "
+              "next charge is expected, status, and price changes. "
               "L4 by default (category only); include_merchant=true is L2.",
               "merchant identity (unless L2 is permitted), transaction rows, and identifiers"),
     Operation("get_balance_summary", ("balances",), (5, 4, 3),
@@ -69,46 +90,49 @@ OPERATIONS: dict[str, Operation] = {op.name: op for op in [
               "account numbers and identifiers"),
     Operation("get_account_numbers", ("account_details",), (1,),
               "Full account and routing numbers of consented deposit accounts, for setting up deposits or "
-              "payments. Only the fields the consent names explicitly; otherwise approval with MFA.",
+              "payments. Released under an L1 consent ceiling; otherwise approval with MFA.",
               "card numbers, identity fields, balances, and transactions"),
     Operation("get_permitted_transactions", ("transactions",), (3, 2, 1),
               "Transaction rows. L3: month, category, amount. L2: adds date and merchant with "
-              "identifiers masked and sensitive merchants withheld. L1: original fields of "
+              "identifiers masked (sensitive merchants shown only if the consent ceiling is L2 or "
+              "lower-numbered). L1: original fields of "
               "selected records (refs required).",
               "identity fields and full account numbers at every level"),
 ]}
 
-# Task contracts (paper section 3): which operations a task may use.
-TASKS: dict[str, dict] = {
-    "monthly_spending_total": {
-        "description": "How much did I spend?",
-        "operations": ["compute_spending_total"],
+# Purposes (paper section 3). A consent lists the purposes the user allows
+# (for example budgeting and payments); each purpose permits a set of
+# operations. The consent's data categories, accounts, window and level ceiling
+# still apply to every operation.
+PURPOSES: dict[str, dict] = {
+    "budgeting": {
+        "description": "Budgeting: where money goes, spending totals and categories, cash flow, subscriptions",
+        "operations": ["compute_spending_total", "group_spending", "compute_cashflow", "find_recurring_charges",
+                       "get_balance_summary"],
     },
-    "spending_breakdown": {
-        "description": "Where is my money going?",
-        "operations": ["compute_spending_total", "group_spending"],
+    "personal_finance_management": {
+        "description": "Personal finance management: balances and individual transactions, such as checking a "
+                       "charge or a duplicate",
+        "operations": ["get_balance_summary", "get_permitted_transactions", "compute_spending_total",
+                       "group_spending", "compute_cashflow", "find_recurring_charges"],
     },
-    "cashflow_review": {
-        "description": "How has cash flow changed?",
-        "operations": ["compute_cashflow", "compute_spending_total"],
+    "payments": {
+        "description": "Payments: set up a deposit or payment and check funds for upcoming payments",
+        "operations": ["get_account_numbers", "get_balance_summary", "find_recurring_charges", "compute_cashflow"],
     },
-    "subscription_review": {
-        "description": "Which subscriptions recur?",
-        "operations": ["find_recurring_charges"],
-    },
-    "charge_investigation": {
-        "description": "What is this particular charge?",
-        "operations": ["get_permitted_transactions"],
-    },
-    "account_verification": {
-        "description": "Share my account and routing numbers for a deposit or payment setup",
-        "operations": ["get_account_numbers"],
-    },
-    "payment_coverage": {
-        "description": "Can I cover next month's payments?",
-        "operations": ["get_balance_summary", "compute_cashflow", "find_recurring_charges"],
+    "credit_assessment": {
+        "description": "Credit assessment: income, recurring obligations, cash flow and balances",
+        "operations": ["compute_cashflow", "find_recurring_charges", "get_balance_summary",
+                       "compute_spending_total"],
     },
 }
+
+
+def purpose_operations(purposes) -> list[str]:
+    """Operations allowed by any of the consent's purposes, in a stable order."""
+    allowed = {op for p in purposes for op in PURPOSES[p]["operations"]}
+    return [op for op in OPERATIONS if op in allowed]
+
 
 # Output schemas: (operation, level) -> schema name. Shapes live in release.py.
 OUTPUT_SCHEMAS: dict[tuple[str, int], str] = {
@@ -129,6 +153,14 @@ OUTPUT_SCHEMAS: dict[tuple[str, int], str] = {
 
 # Inference control parameters (paper section 11).
 MIN_GROUP_SIZE = 3          # a released figure must cover >= 3 transactions
+# Small-group suppression protects consents that do not allow row-level data.
+# Under a ceiling of L3 or more detailed, the agent may already see each row's
+# category, so grouped totals are not merged.
+SUPPRESSION_CEILING = 4
+
+
+def min_group_size(restriction_level: int) -> int:
+    return MIN_GROUP_SIZE if restriction_level >= SUPPRESSION_CEILING else 1
 MAX_L1_RECORDS = 10         # L1 is "selected" records only
 
 # MFA is required for approvals that reach merchant-level detail, sensitive

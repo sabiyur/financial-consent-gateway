@@ -32,7 +32,7 @@ def test_l5_answer_has_no_rows_or_merchants(env, source):
 
 
 def test_l3_rows_have_no_merchant_date_or_account_number(env, source):
-    cid = env.add_grant(consent_id="g_l3", task="charge_investigation", account_refs=[CC],
+    cid = env.add_grant(consent_id="g_l3", purposes=["personal_finance_management"], account_refs=[CC],
                         restriction_level=3, data_window={"from": "2026-10-01", "to_exclusive": "2026-11-01"})
     r = env.call("get_permitted_transactions", consent_id=cid)
     assert r["status"] == "ok" and r["level"] == 3
@@ -42,16 +42,27 @@ def test_l3_rows_have_no_merchant_date_or_account_number(env, source):
     assert not any(w in t for w in SENSITIVE_WORDS)
 
 
-def test_l2_masks_identifiers_and_withholds_sensitive_merchants(env):
+def test_l2_ceiling_masks_identifiers_and_shows_sensitive_merchants(env):
+    # The level ceiling alone decides sensitive data: an L2 ceiling releases sensitive merchant names.
     r = env.call("get_permitted_transactions", consent_id="grant_charge_oct", level=2)
     assert r["status"] == "ok" and r["level"] == 2
     rows = r["result"]["rows"]
     assert all(row["account_number_masked"] == "xxxx0042" for row in rows)
-    hidden = [row for row in rows if row["merchant"] is None]
-    assert hidden and r["result"]["merchants_withheld"] == len(hidden)
-    assert {row["category"] for row in hidden} == {"other_services"}
-    assert not any(w in text(r) for w in SENSITIVE_WORDS)
+    assert r["result"]["merchants_withheld"] == 0 and all(row["merchant"] for row in rows)
+    t = text(r)
+    assert "RIVERSIDE ONCOLOGY" in t and "BEHAVIORAL" in t
+    assert {"medical", "mental_health"} <= {row["category"] for row in rows}
+    assert "4000123456789" not in t  # full account numbers stay L1 only
     assert any(row["merchant"] == "ONLINE MART ORDER 88231" for row in rows)
+
+
+def test_l3_ceiling_names_sensitive_categories_without_merchants(env):
+    cid = env.add_grant(consent_id="g_l3_sens", purposes=["personal_finance_management"], account_refs=[CC],
+                        restriction_level=3, data_window={"from": "2026-10-01", "to_exclusive": "2026-11-01"})
+    r = env.call("get_permitted_transactions", consent_id=cid)
+    assert r["status"] == "ok" and r["level"] == 3
+    assert {"medical", "mental_health"} <= {row["category"] for row in r["result"]["rows"]}
+    assert not any(w in text(r) for w in SENSITIVE_WORDS)
 
 
 def test_l1_requires_refs_and_returns_only_selected_records(env):
@@ -81,7 +92,7 @@ def test_operations_default_to_least_detail(env):
 # ------------------------------------------------------------- scope checks
 
 @pytest.mark.parametrize("op,args,reason", [
-    ("group_spending", {}, "approval_required"),                       # operation outside task
+    ("group_spending", {}, "approval_required"),                       # level above the ceiling
     ("compute_spending_total", {"months": ["2026-10"]}, "outside_consent"),
     ("compute_spending_total", {"months": ["2026-9"]}, "invalid_argument"),
     ("compute_spending_total", {"accounts": ["savings-usd"]}, "outside_consent"),
@@ -174,7 +185,7 @@ def test_allowance_rate_limit_and_idempotent_retry(env):
 
 
 def test_concurrent_requests_cannot_share_the_last_release(env):
-    cid = env.add_grant(consent_id="g_one", task="monthly_spending_total", account_refs=[CHK, CC],
+    cid = env.add_grant(consent_id="g_one", purposes=["budgeting"], account_refs=[CHK, CC],
                         max_disclosures=1, data_window={"from": "2026-09-01", "to_exclusive": "2026-10-01"})
     env.gw._load(env.gw._grant(env.store.get_grant(cid)), refresh=False)
     results, barrier = [], threading.Barrier(8)
@@ -251,22 +262,26 @@ def test_complete_example_from_the_paper(env):
     assert env.gw.get_approval_status(env.agent, req["approval_id"])["approval_status"] == "approved"
     cats = env.call("group_spending", consent_id="grant_spending_sep", approval_id=req["approval_id"])
     assert cats["status"] == "ok" and cats["disclosure"]["approval_id"] == req["approval_id"]
+    # The L5 ceiling still releases no sensitive category names, even in approved detail.
+    assert not {g["category"] for g in cats["result"]["groups"]} & {"medical", "mental_health", "legal"}
     # Single use; the default level is unchanged.
     again = env.call("group_spending", consent_id="grant_spending_sep", approval_id=req["approval_id"])
     assert again["reason"] == "approval_used"
     assert env.call("group_spending", consent_id="grant_spending_sep")["status"] == "approval_required"
 
 
-def test_sensitive_merchants_need_mfa_and_release_only_the_approved_category(env):
-    r = env.call("get_permitted_transactions", consent_id="grant_charge_oct", level=2, include_sensitive=["medical"])
+def test_l5_ceiling_sensitive_merchants_need_mfa_and_release_only_the_approved_category(env):
+    # An L5 ceiling releases no sensitive breakdown; an MFA approval can release one category once.
+    cid = env.add_grant(consent_id="g_l5_charge", purposes=["personal_finance_management"], account_refs=[CC],
+                        restriction_level=5, data_window={"from": "2026-10-01", "to_exclusive": "2026-11-01"})
+    r = env.call("get_permitted_transactions", consent_id=cid, level=2, include_sensitive=["medical"])
     assert r["status"] == "approval_required"
-    req = env.gw.request_additional_consent(env.agent, r["suggested_scope"], "Which medical charges?",
-                                            "grant_charge_oct")
+    req = env.gw.request_additional_consent(env.agent, r["suggested_scope"], "Which medical charges?", cid)
     assert req["mfa_required"] is True and "medical" in req["prompt_preview"]
     with pytest.raises(PermissionError):
         env.gw.decide_approval(req["approval_id"], True, "000000")
     env.gw.decide_approval(req["approval_id"], True, MFA)
-    ok = env.call("get_permitted_transactions", consent_id="grant_charge_oct", level=2,
+    ok = env.call("get_permitted_transactions", consent_id=cid, level=2,
                   include_sensitive=["medical"], approval_id=req["approval_id"])
     t = text(ok)
     assert "RIVERSIDE ONCOLOGY" in t and "GREENLEAF PHARMACY" in t
@@ -330,7 +345,7 @@ def test_output_check_blocks_leaked_merchant_text(env, monkeypatch):
 @pytest.mark.parametrize("field,value", [
     ("amount", "4000123456789.00"),   # full account number shape
     ("extra", "x"),                   # field outside the schema
-    ("category", "medical"),          # sensitive category not released
+    ("category", "legal"),            # sensitive category not released
 ])
 def test_output_check_blocks_identifiers_unknown_fields_and_sensitive_labels(env, monkeypatch, field, value):
     from gateway_mcp import calc
@@ -342,7 +357,14 @@ def test_output_check_blocks_identifiers_unknown_fields_and_sensitive_labels(env
         return out
 
     monkeypatch.setattr(calc, "group_spending", bad)
-    assert env.call("group_spending", consent_id="grant_breakdown_6m")["reason"] == "release_blocked"
+    if field == "category":  # an L5 ceiling with approved L4 detail releases no sensitive category
+        held = env.call("group_spending", consent_id="grant_spending_sep")
+        a = env.gw.request_additional_consent(env.agent, held["suggested_scope"], "x", "grant_spending_sep")
+        env.gw.decide_approval(a["approval_id"], True)
+        r = env.call("group_spending", consent_id="grant_spending_sep", approval_id=a["approval_id"])
+    else:
+        r = env.call("group_spending", consent_id="grant_breakdown_6m")
+    assert r["reason"] == "release_blocked"
 
 
 def test_failed_source_account_marks_coverage_incomplete(env, monkeypatch):
@@ -362,20 +384,20 @@ def test_failed_source_account_marks_coverage_incomplete(env, monkeypatch):
 
 
 # ---------------------------------------------------------------------------
-# Account and routing numbers: explicit field-level permission only
+# Account and routing numbers: sensitive, released under an L1 ceiling only
 # ---------------------------------------------------------------------------
 
 FULL_CHK, ROUTING_ACH, FULL_CC = "4000123456789", "990000017", "5999000011110042"
 
 
-def _numbers_grant(env, level=1, fields=("account_number", "routing_number"), accounts=("sbx-acc-chk-01",)):
-    return env.add_grant(consent_id="grant_numbers", task="account_verification",
+def _numbers_grant(env, level=1, accounts=("sbx-acc-chk-01",)):
+    return env.add_grant(consent_id="grant_numbers", purposes=["payments"],
                          data_categories=["account_details"], account_refs=list(accounts),
                          data_window={"from": "2026-06-01", "to_exclusive": "2026-12-01"},
-                         restriction_level=level, account_number_fields=list(fields))
+                         restriction_level=level)
 
 
-def test_account_numbers_released_when_consent_names_the_fields(env):
+def test_account_numbers_released_under_an_l1_ceiling(env):
     cid = _numbers_grant(env)
     r = env.call("get_account_numbers", consent_id=cid)
     assert r["status"] == "ok" and r["level"] == 1 and r["output_schema"] == "account_numbers_v1"
@@ -385,17 +407,15 @@ def test_account_numbers_released_when_consent_names_the_fields(env):
     assert r["disclosure"]["releases_used"] == 1
 
 
-def test_only_named_fields_are_released(env):
-    cid = _numbers_grant(env, fields=("routing_number",))
+def test_only_requested_fields_are_released(env):
+    cid = _numbers_grant(env)
     r = env.call("get_account_numbers", consent_id=cid, fields=["routing_number"])
     assert r["status"] == "ok"
     assert FULL_CHK not in json.dumps(r) and ROUTING_ACH in json.dumps(r)
-    r = env.call("get_account_numbers", consent_id=cid)  # asks for both
-    assert r["status"] == "approval_required" and r["suggested_scope"]["fields"] == ["account_number"]
 
 
-def test_account_numbers_without_field_permission_need_mfa_approval(env):
-    cid = _numbers_grant(env, fields=())
+def test_account_numbers_above_the_ceiling_need_mfa_approval(env):
+    cid = _numbers_grant(env, level=3)
     r = env.call("get_account_numbers", consent_id=cid)
     assert r["status"] == "approval_required"
     appr = env.gw.request_additional_consent(env.agent, r["suggested_scope"], "direct deposit form", cid)
@@ -424,9 +444,9 @@ def test_card_numbers_are_never_released(env):
     assert r["coverage"]["accounts_unavailable"] == 1
 
 
-def test_account_numbers_need_the_account_details_task(env):
+def test_account_numbers_need_the_payments_purpose_and_account_details(env):
     r = env.call("get_account_numbers", consent_id="grant_spending_sep")
-    # Outside the task contract and without the account_details category: nothing released.
+    # A budgeting consent without the account_details category: nothing released.
     assert r["status"] == "approval_required"
     assert r["suggested_scope"]["data_categories"] == ["account_details"]
     assert FULL_CHK not in json.dumps(r)
@@ -438,3 +458,36 @@ def test_other_operations_cannot_release_account_numbers():
     with pytest.raises(ReleaseBlocked):
         check_release(env, level=3, schema="transactions_l3_v1", txns=[], sensitive_allowed=set(),
                       protected_terms=[], allowed_numbers={FULL_CHK})
+
+
+# ---------------------------------------------------------------------------
+# One consent: data types, purposes, and one level
+# ---------------------------------------------------------------------------
+
+def test_purposes_decide_which_operations_a_consent_allows(env):
+    cid = env.add_grant(consent_id="g_credit", purposes=["credit_assessment"], account_refs=[CHK, CC],
+                        data_categories=["transactions", "income", "balances"], restriction_level=1,
+                        data_window={"from": "2026-09-01", "to_exclusive": "2026-11-01"})
+    caps = env.gw.describe_capabilities(env.agent)
+    g = next(x for x in caps["grants"] if x["consent_id"] == cid)
+    assert g["purposes"] == ["credit_assessment"] and "credit_assessment" in g["purpose_descriptions"]
+    assert "compute_cashflow" in g["operations"] and "get_permitted_transactions" not in g["operations"]
+    assert env.call("compute_cashflow", consent_id=cid)["status"] == "ok"
+    # Reading individual transactions is not a credit-assessment purpose, even under an L1 ceiling.
+    r = env.call("get_permitted_transactions", consent_id=cid)
+    assert r["status"] == "approval_required" and r["suggested_scope"]["operation"] == "get_permitted_transactions"
+
+
+def test_one_consent_can_allow_several_purposes(env):
+    cid = env.add_grant(consent_id="g_many", purposes=["budgeting", "payments"], account_refs=[CHK],
+                        data_categories=["transactions", "balances", "account_details"], restriction_level=1,
+                        data_window={"from": "2026-06-01", "to_exclusive": "2026-12-01"})
+    assert env.call("get_balance_summary", consent_id=cid)["status"] == "ok"
+    assert env.call("get_account_numbers", consent_id=cid)["status"] == "ok"
+
+
+def test_consent_needs_known_purposes_not_a_task(env):
+    window = {"from": "2026-06-01", "to_exclusive": "2026-12-01"}
+    for bad in ({"task": "spending_breakdown"}, {"purposes": []}, {"purposes": ["marketing"]}):
+        with pytest.raises(ValueError):
+            env.add_grant(consent_id="g_bad", account_refs=[CHK], data_window=window, **bad)

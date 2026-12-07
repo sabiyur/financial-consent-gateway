@@ -1,8 +1,7 @@
 """Privacy exposure, measured on the structured data actually returned to the
 agent (FICTIONAL data).
 
-Every tool response of a run is scanned. Exposure is reported by category,
-never as one combined score:
+Every tool response of a run is scanned. Exposure is reported by category:
 
 * direct identifiers: name, date of birth, tax ID, email, phone, street address
 * full account numbers and routing numbers; masked account/card numbers separately
@@ -11,6 +10,11 @@ never as one combined score:
 * merchant names / descriptions (exact source text, or its normalized merchant form)
 * sensitive merchants (medical, mental health, legal by ground-truth label)
 * sensitive category values (``medical``, ``mental_health``, ``legal`` named as a category)
+
+``sensitive_items`` adds up the sensitive kinds: direct identifier fields,
+full account numbers, routing numbers, sensitive merchants, and sensitive
+category values. Account and routing numbers count as sensitive data. The
+categories are still reported one by one next to it.
 """
 
 from __future__ import annotations
@@ -40,6 +44,7 @@ class Exposure:
     sensitive_merchants: int = 0
     sensitive_merchant_names: list[str] = field(default_factory=list)
     sensitive_category_values: list[str] = field(default_factory=list)
+    sensitive_items: int = 0
     response_bytes: int = 0
     response_fields: int = 0
     approx_tokens: int = 0
@@ -105,6 +110,8 @@ class Scanner:
         e.sensitive_merchants = len(sens_merchants)
         e.sensitive_merchant_names = sorted(sens_merchants)
         e.sensitive_category_values = sorted(sens_cats)
+        e.sensitive_items = (len(e.identity_fields) + e.full_account_numbers + e.routing_numbers
+                             + e.sensitive_merchants + len(e.sensitive_category_values))
         e.approx_tokens = math.ceil(e.response_bytes / 4)
         return e
 

@@ -18,10 +18,11 @@ are merged or suppressed here (MIN_GROUP_SIZE); release.py checks the result.
 
 from __future__ import annotations
 
+import datetime as dt
 from collections import defaultdict
 from decimal import Decimal
 
-from .derive import OTHER_SERVICES, RecurringGroup, Txn
+from .derive import CADENCE_DAYS, CADENCE_PER_MONTH, OTHER_SERVICES, RecurringGroup, Txn
 from .policy import MIN_GROUP_SIZE
 
 CENT = Decimal("0.01")
@@ -75,7 +76,7 @@ def spending_total(txns: list[Txn], exclude_possible_duplicates: bool) -> dict:
 
 
 def group_spending(txns: list[Txn], group_by: str, sensitive_allowed: set[str],
-                   category_filter: set[str] | None = None) -> dict:
+                   category_filter: set[str] | None = None, min_group: int = MIN_GROUP_SIZE) -> dict:
     """Totals by category, month, or both. Groups under MIN_GROUP_SIZE are
     merged into a residual group per partition, and the residual itself is
     kept at or above MIN_GROUP_SIZE (complementary suppression) so that
@@ -95,15 +96,15 @@ def group_spending(txns: list[Txn], group_by: str, sensitive_allowed: set[str],
 
     groups, merged, dropped = [], 0, 0
     for (month, cur), cats in sorted(partitions.items()):
-        small = {c for c, a in cats.items() if len(a) < MIN_GROUP_SIZE}
+        small = {c for c, a in cats.items() if len(a) < min_group}
         if small and group_by != "month":
             residual = sum((len(cats[c]) for c in small), 0)
             visible = sorted((c for c in cats if c not in small), key=lambda c: (len(cats[c]), c))
-            while residual < MIN_GROUP_SIZE and visible:
+            while residual < min_group and visible:
                 c = visible.pop(0)
                 small.add(c)
                 residual += len(cats[c])
-        if sum(len(a) for a in cats.values()) < MIN_GROUP_SIZE or (group_by == "month" and small):
+        if sum(len(a) for a in cats.values()) < min_group or (group_by == "month" and small):
             dropped += 1
             continue
         if small:
@@ -114,7 +115,7 @@ def group_spending(txns: list[Txn], group_by: str, sensitive_allowed: set[str],
             groups.append(_group_row(month, cur, SUPPRESSED_LABEL,
                                      sum((sum(cats[c], Decimal(0)) for c in small), Decimal(0)), group_by))
     return {"group_by": group_by, "groups": groups,
-            "suppression": {"min_group_size": MIN_GROUP_SIZE, "merged_groups": merged,
+            "suppression": {"min_group_size": min_group, "merged_groups": merged,
                             "suppressed_partitions": dropped}}
 
 
@@ -157,6 +158,14 @@ def cashflow(txns: list[Txn], by_month: bool) -> list[dict]:
     return out
 
 
+def next_month_due(g: RecurringGroup) -> str | None:
+    """Month the next charge is expected (last charge + cadence); None once a series has ended."""
+    if g.status != "active":
+        return None
+    nxt = g.txns[-1].date + dt.timedelta(days=CADENCE_DAYS[g.cadence])
+    return f"{nxt.year:04d}-{nxt.month:02d}"
+
+
 def recurring_rows(groups: list[RecurringGroup], include_merchant: bool, sensitive_allowed: set[str],
                    ref_fn) -> tuple[list[dict], int]:
     rows, withheld = [], 0
@@ -167,7 +176,9 @@ def recurring_rows(groups: list[RecurringGroup], include_merchant: bool, sensiti
         row = {"group_ref": ref_fn(g.key), "category": cat, "cadence": g.cadence, "currency": g.currency,
                "typical_amount": money(typical), "latest_amount": money(amts[-1]),
                "first_month": g.txns[0].month, "last_month": g.txns[-1].month,
-               "occurrences": len(g.txns), "status": g.status}
+               "occurrences": len(g.txns), "status": g.status,
+               "monthly_amount": money(amts[-1] * CADENCE_PER_MONTH[g.cadence]),
+               "next_expected_month": next_month_due(g)}
         if g.price_change:
             row["price_change"] = {"from": money(g.price_change["from"]), "to": money(g.price_change["to"]),
                                    "effective_month": g.price_change["effective_month"]}

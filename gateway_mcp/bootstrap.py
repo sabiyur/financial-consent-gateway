@@ -6,6 +6,7 @@ import json
 import os
 from pathlib import Path
 
+from .policy import PURPOSES
 from .store import Store
 
 DEFAULT_SEED = Path(__file__).resolve().parent / "seeds" / "demo_consents.json"
@@ -19,8 +20,6 @@ GRANT_DEFAULTS = {
     "minimum_interval_seconds": 300,
     "max_source_refreshes": 1,
     "financial_actions": [],
-    "sensitive_categories": [],
-    "account_number_fields": [],
     "status": "active",
 }
 
@@ -31,6 +30,11 @@ def build_grant(spec: dict, user_id: str, account_labels: dict[str, str]) -> dic
     rec["account_labels"] = {r: account_labels[r] for r in rec["account_refs"]}
     if rec["financial_actions"]:
         raise ValueError("financial actions are not supported by this gateway")
+    if "task" in rec:
+        raise ValueError("consents list purposes, not a task (see policy.PURPOSES)")
+    unknown = set(rec.get("purposes") or []) - set(PURPOSES)
+    if not rec.get("purposes") or unknown:
+        raise ValueError(f"a consent needs one or more purposes from {sorted(PURPOSES)}")
     return rec
 
 

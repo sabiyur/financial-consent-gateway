@@ -20,8 +20,8 @@ agent ──MCP──▶ gateway_mcp ──(gateway's own token)──▶ Sandbo
 | Module | Role (paper component, §8) |
 |---|---|
 | `server.py` | MCP endpoint. Gets the client's identity from its credential, never from a tool argument |
-| `gateway.py` | Task and policy engine, request path, approvals, atomic commit |
-| `policy.py` | Levels, data categories, task contracts, operations, output schemas |
+| `gateway.py` | Purpose and policy engine, request path, approvals, atomic commit |
+| `policy.py` | Levels, data categories, purposes, operations, output schemas |
 | `store.py` | Consent registry (versioned), approvals, disclosure records, query families, audit |
 | `source.py` | Source connector. Holds the bank credential. No token passthrough |
 | `derive.py` | Processing: kinds, categories, sensitive merchants, transfers, refunds, duplicates, recurring charges |
@@ -75,7 +75,7 @@ the least detailed supported answer").
 | L1 selected raw records | Original source fields of 1 to 10 records chosen by ref; full account and routing numbers for fields the consent names | `get_permitted_transactions(level=1, refs=[...])`, `get_account_numbers` |
 | L2 identity-masked records | Date, merchant, amount, masked account number. Possibly sensitive or unclassified merchants are withheld unless approved | `get_permitted_transactions(level=2)`, `find_recurring_charges(include_merchant=true)` |
 | L3 categorized transactions | Month, broad category, direction, amount, currency, account type | `get_permitted_transactions` (default), `get_balance_summary(level=3)` |
-| L4 grouped summaries | Totals by category and/or month, with small groups merged | `group_spending`, `compute_cashflow(group_by="month")`, `find_recurring_charges`, `get_balance_summary(level=4)` |
+| L4 grouped summaries | Totals by category and/or month, with small groups merged under an L4 or L5 ceiling | `group_spending`, `compute_cashflow(group_by="month")`, `find_recurring_charges`, `get_balance_summary(level=4)` |
 | L5 task-specific answer | One figure per currency, with period and coverage | `compute_spending_total`, `compute_cashflow`, `get_balance_summary` |
 
 Each (operation, level) pair has a named output schema (`spending_total_v1`,
@@ -86,38 +86,58 @@ the level number alone never decides what is released (§5).
 details, date of birth, tax ID), full card numbers, and financial actions. No
 operation reads the bank's `/customers/current` or `/contact` endpoints.
 
+**Sensitive data follows the level ceiling.** There is no separate switch for
+sensitive data: the grant's `restriction_level` alone decides how much of it
+can be shared, in the form each level has (`policy.sensitive_released`).
+
+| Ceiling | Sensitive data released |
+|---|---|
+| L1 | Everything below, plus full account and routing numbers and the original records of sensitive transactions |
+| L2 | Sensitive merchant names (medical, mental health, legal, and unclassified merchants); account numbers masked |
+| L3, L4 | Sensitive categories under their own names (`medical`, `mental_health`, `legal`) instead of `other_services`; no merchants |
+| L5 | No sensitive breakdown: sensitive spending stays inside totals |
+
+Anything beyond the ceiling needs an approval with MFA for one retrieval
+(`include_sensitive`, or a lower level). Under an L5 ceiling, approved extra
+detail still folds sensitive spending into `other_services` unless the approval
+names the category. Small-group suppression (groups under 3 items merged)
+applies under L4 and L5 ceilings only: under L3 or more detailed, the agent may
+already see each row's category, so merging protects nothing.
+
 **Account and routing numbers (§6: account identifiers are their own
-category).** Only `get_account_numbers` releases them, and only when all of
-these hold: the grant's task is `account_verification`, it includes the
-`account_details` data category, its `account_number_fields` names the field
-(`account_number`, `routing_number`, or both), and its ceiling is L1. A field
-the grant does not name, or a ceiling above L1, returns `approval_required`;
-the approval needs MFA and covers one retrieval. The operation reads only
+category; they count as sensitive data).** Only `get_account_numbers` releases
+them, and only when all of these hold: the grant allows the `payments`
+purpose, it includes the `account_details` data category, and
+its ceiling is L1. A ceiling above L1 returns `approval_required`; the approval
+needs MFA and covers one retrieval. The agent may ask for only one field
+(`fields=["routing_number"]`). The operation reads only
 `/accounts/{id}` and `/payment-networks` for consented deposit accounts (no
 transactions or balances), never card numbers, and the output check allows
 exactly the released numbers and blocks every other long digit run.
 
 **Sensitive categories (§5, §13).** Medical, mental health, and legal spending
-appear as `other_services` at L3 and L4. A grant can name sensitive categories
-it releases separately (`sensitive_categories`), or the agent can ask for one
-retrieval through an approval with MFA. An unknown merchant is treated as
-possibly sensitive and withheld at L2.
+are released as described above. An unknown merchant is treated as possibly
+sensitive: shown at L2 only under an L2 or L1 ceiling.
 
 ## 4. Consent (§6, §11)
 
-A grant follows the paper's consent record, plus account labels:
+A consent is what a user gives one app: **the data types shared**
+(`data_categories`), **the purposes allowed** (`purposes`), the accounts and
+period, and **one privacy level** (`restriction_level`, L1 to L5). The user
+does not choose a level per task. A grant follows the paper's consent record,
+plus account labels:
 
 ```json
 {
   "consent_id": "grant_spending_sep", "policy_version": 1,
   "user_id": "sbx-user-01", "client_id": "budget_assistant_example",
-  "task": "monthly_spending_total", "data_categories": ["transactions"],
+  "purposes": ["budgeting"], "data_categories": ["transactions"],
   "account_refs": ["sbx-acc-chk-01", "sbx-acc-cc-01"],
   "account_labels": {"sbx-acc-chk-01": "checking-usd", "sbx-acc-cc-01": "credit-card-usd"},
   "data_window": {"from": "2026-09-01", "to_exclusive": "2026-10-01"},
   "restriction_level": 5, "valid_for_seconds": 86400, "max_disclosures": 3,
   "minimum_interval_seconds": 300, "max_source_refreshes": 1,
-  "financial_actions": [], "sensitive_categories": [], "status": "active"
+  "financial_actions": [], "status": "active"
 }
 ```
 
@@ -129,22 +149,20 @@ Agents see accounts only by label (type and currency). The checks on every call:
 | Grant belongs to this client and user | `denied/unknown_consent` (same answer as a grant that does not exist) |
 | Grant active and not expired | `denied/consent_revoked`, `consent_expired` |
 | Accounts in the grant; whole months inside the data window | `denied/outside_consent` (needs a new grant, not an approval) |
-| Operation in the task contract; level within the ceiling; data categories granted; sensitive categories granted | `approval_required` with a `suggested_scope` |
+| Operation allowed by one of the consent's purposes; level within the ceiling; data categories granted; sensitive data within what the ceiling releases | `approval_required` with a `suggested_scope` |
 | Release allowance and minimum interval | `denied/disclosure_allowance_exhausted`, `rate_limited` |
 | Query family (below) | `denied/inference_control` |
 | Output check | `error/release_blocked` |
 
-Task contracts (§3):
+Purposes (§3, `policy.PURPOSES`). Each purpose allows a set of operations; a
+consent may list several, and gets every operation any of them allows:
 
-| Task | Operations |
+| Purpose | Operations |
 |---|---|
-| `monthly_spending_total` | `compute_spending_total` |
-| `spending_breakdown` | `compute_spending_total`, `group_spending` |
-| `cashflow_review` | `compute_cashflow`, `compute_spending_total` |
-| `subscription_review` | `find_recurring_charges` |
-| `charge_investigation` | `get_permitted_transactions` |
-| `payment_coverage` | `get_balance_summary`, `compute_cashflow`, `find_recurring_charges` |
-| `account_verification` | `get_account_numbers` |
+| `budgeting` | `compute_spending_total`, `group_spending`, `compute_cashflow`, `find_recurring_charges`, `get_balance_summary` |
+| `personal_finance_management` | the budgeting operations plus `get_permitted_transactions` |
+| `payments` | `get_account_numbers`, `get_balance_summary`, `find_recurring_charges`, `compute_cashflow` |
+| `credit_assessment` | `compute_cashflow`, `find_recurring_charges`, `get_balance_summary`, `compute_spending_total` |
 
 Data categories are separate from levels: `compute_cashflow` needs
 `transactions` and `income`; `get_balance_summary` needs `balances`. At L2 and L3,
@@ -152,14 +170,14 @@ income and interest rows appear only when `income` is granted.
 
 **Demo consents** (`seeds/demo_consents.json`, client `demo-agent-token`):
 
-| consent_id | Task | Accounts | Window | Level |
+| consent_id | Purposes | Accounts | Window | Level |
 |---|---|---|---|---|
-| `grant_spending_sep` | monthly_spending_total | checking-usd, credit-card-usd | Sep 2026 | L5, 3 releases, 5 min apart |
-| `grant_breakdown_6m` | spending_breakdown | checking-usd, credit-card-usd | Jun–Nov | L4 |
-| `grant_subscriptions` | subscription_review | checking-usd, credit-card-usd, checking-eur | Jun–Nov | L4 |
-| `grant_cashflow` | cashflow_review (+income) | all four | Jun–Nov | L4 |
-| `grant_charge_oct` | charge_investigation | credit-card-usd | Oct 2026 | L2 |
-| `grant_payment_coverage` | payment_coverage (+balances, income) | checking, savings, card | Sep–Nov | L4 |
+| `grant_spending_sep` | budgeting | checking-usd, credit-card-usd | Sep 2026 | L5, 3 releases, 5 min apart |
+| `grant_breakdown_6m` | budgeting | checking-usd, credit-card-usd | Jun–Nov | L4 |
+| `grant_subscriptions` | budgeting | checking-usd, credit-card-usd, checking-eur | Jun–Nov | L4 |
+| `grant_cashflow` | budgeting (+income) | all four | Jun–Nov | L4 |
+| `grant_charge_oct` | personal_finance_management | credit-card-usd | Oct 2026 | L2 |
+| `grant_payment_coverage` | payments (+balances, income) | checking, savings, card | Sep–Nov | L4 |
 
 `demo-other-agent-token` is a second client with one consent, used for
 cross-client tests.
@@ -246,10 +264,15 @@ These build on [sandbox-bank.md §3](sandbox-bank.md#3-calculation-rules).
 6. **Recurring charges**: posted expenses and fees grouped by normalized
    merchant; cadence biweekly, semimonthly, monthly, quarterly, or annual with
    regular intervals and stable amounts (utilities may vary). Weekly habits,
-   cash, and checks are not recurring charges. A single charge counts only if
-   its description says it is annual. `ended` = the next charge is overdue by
-   more than a grace period at the end of the data. Price change = one step
-   between two stable amounts. Matches all 14 ground-truth charge series.
+   cash, and checks are not recurring charges. A charge must appear at least
+   twice: one charge in the window cannot show that it repeats, even if its
+   description says annual. `ended` = the next charge is overdue by more than a
+   grace period at the end of the data. Price change = one step between two
+   stable amounts. Each group also gives `monthly_amount` (latest amount times
+   charges per month: biweekly 26/12, semimonthly 2, monthly 1, quarterly 1/3,
+   annual 1/12) and `next_expected_month` (last charge plus one cadence; `null`
+   once ended). Matches the 13 ground-truth charge series that occur at least
+   twice.
 7. **Coverage**: `partial` if a consented account could not be retrieved,
    the period starts before the source's history (2026-06-01), or ends after the
    data runs out (2026-11-28). `pending_excluded_count` counts pending items and

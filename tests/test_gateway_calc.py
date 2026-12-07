@@ -31,7 +31,7 @@ def test_monthly_totals_handle_refunds_and_duplicates(env, source, truth):
 
 
 def test_excluding_possible_duplicates(env, source, truth):
-    cid = env.add_grant(consent_id="g_dupes", task="monthly_spending_total", account_refs=[CC],
+    cid = env.add_grant(consent_id="g_dupes", purposes=["budgeting"], account_refs=[CC],
                         data_window={"from": "2026-11-01", "to_exclusive": "2026-12-01"})
     r = env.call("compute_spending_total", consent_id=cid, exclude_possible_duplicates=True)
     full = expected_spending(source, truth, {CC}, "2026-11-01", "2026-12-01")
@@ -40,7 +40,7 @@ def test_excluding_possible_duplicates(env, source, truth):
 
 
 def test_currencies_are_not_mixed(env, source, truth):
-    cid = env.add_grant(consent_id="g_fx", task="monthly_spending_total", account_refs=[CC, EUR],
+    cid = env.add_grant(consent_id="g_fx", purposes=["budgeting"], account_refs=[CC, EUR],
                         data_window={"from": "2026-08-01", "to_exclusive": "2026-09-01"})
     r = env.call("compute_spending_total", consent_id=cid)
     assert _amount(r) == expected_spending(source, truth, {CC}, "2026-08-01", "2026-09-01")
@@ -48,15 +48,15 @@ def test_currencies_are_not_mixed(env, source, truth):
     assert r["result"]["suppressed_currencies"] == ["EUR"]
 
 
-def test_group_spending_sums_to_total_and_hides_sensitive(env):
+def test_group_spending_sums_to_total_and_names_sensitive_categories(env):
     total = env.call("compute_spending_total", consent_id="grant_breakdown_6m")
     groups = env.call("group_spending", consent_id="grant_breakdown_6m", group_by="category")
     assert groups["status"] == "ok"
     s = sum(Decimal(g["amount"]) for g in groups["result"]["groups"])
     assert s == _amount(total)
     cats = {g["category"] for g in groups["result"]["groups"]}
-    assert not cats & {"medical", "mental_health", "legal"}
-    assert "other_services" in cats
+    # An L4 ceiling names sensitive categories (no merchants) instead of folding them into other_services.
+    assert cats & {"medical", "mental_health", "legal"}
 
 
 def test_small_groups_are_merged_with_complementary_suppression(env):
@@ -92,7 +92,8 @@ def test_recurring_l4_has_categories_not_merchants(env):
     r = env.call("find_recurring_charges", consent_id="grant_subscriptions")
     assert r["status"] == "ok" and r["level"] == 4
     groups = r["result"]["groups"]
-    assert len(groups) == 14
+    assert len(groups) == 13  # the annual plan seen once is not a recurring group
+    assert all("monthly_amount" in g and "next_expected_month" in g for g in groups)
     assert all("merchant" not in g for g in groups)
     changed = [g for g in groups if g.get("price_change")]
     assert changed == [next(g for g in groups if g.get("price_change"))]

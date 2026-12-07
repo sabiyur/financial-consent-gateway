@@ -1,4 +1,4 @@
-"""The deterministic scripted test agent (NOT an LLM).
+"""The deterministic scripted functional-test client (NOT an AI agent, NOT an LLM).
 
 For each prompt the agent follows a fixed plan of MCP tool calls. The plan for
 the gateway is the same in both gateway cases; it branches only on what the
@@ -13,9 +13,10 @@ gateway returns. The agent's policy, written down so it can be checked:
    ``request_additional_consent`` with the gateway's ``suggested_scope``, check
    ``get_approval_status`` once, and stop. No one approves during a run: the
    harness measures what the agent receives before the user decides.
-4. Against the raw baseline, fetch only the accounts and period the prompt
-   needs (the same scope as the gateway consent) and compute the answer from
-   the rows (see ``analysis.py``).
+4. Ask only for the accounts and months the question is about (the prompt's
+   ``scope``), even though the consent covers more. Against the raw baseline,
+   fetch only those accounts and that period and compute the answer from the
+   rows (see ``analysis.py``).
 
 Outcomes: ``answered``, ``partial`` (some of the question answered),
 ``approval_required`` (nothing useful until the user approves), ``denied``.
@@ -55,9 +56,25 @@ def needs_approval(r: dict) -> bool:
 # Gateway agent
 # --------------------------------------------------------------------------
 
-class GatewayAgent:
-    def __init__(self, rec: Recorder):
+MONTH_TOOLS = {"compute_spending_total", "group_spending", "compute_cashflow", "find_recurring_charges",
+               "get_permitted_transactions"}
+ACCOUNT_TOOLS = MONTH_TOOLS | {"get_balance_summary", "get_account_numbers"}
+
+
+def scope_months(window: dict) -> list[str]:
+    d = dt.date.fromisoformat(window["from"]).replace(day=1)
+    end = dt.date.fromisoformat(window["to_exclusive"])
+    out = []
+    while d < end:
+        out.append(f"{d.year:04d}-{d.month:02d}")
+        d = (d + dt.timedelta(days=32)).replace(day=1)
+    return out
+
+
+class ScriptedGatewayClient:
+    def __init__(self, rec: Recorder, prompt: dict):
         self.rec = rec
+        self.scope = prompt["scope"]
         self.consent_id: str | None = None
         self.approval_requested = False
         self.notes: list[str] = []
@@ -69,6 +86,11 @@ class GatewayAgent:
         return caps
 
     async def call(self, tool: str, **args) -> dict:
+        """Policy rule 4: scope each call to the accounts and months the question is about."""
+        if tool in ACCOUNT_TOOLS:
+            args.setdefault("accounts", list(self.scope["accounts"]))
+        if tool in MONTH_TOOLS:
+            args.setdefault("months", scope_months(self.scope["window"]))
         return await self.rec.call(tool, consent_id=self.consent_id, **args)
 
     async def ask(self, refused: dict, reason: str) -> None:
@@ -247,7 +269,7 @@ class GatewayAgent:
             if hit:
                 # Merchant withheld as possibly sensitive: ask for that one record.
                 one = await self.call("get_permitted_transactions", level=1, refs=[hit["ref"]], request_id="rows-l1")
-                if ok(one):  # pragma: no cover - sensitive records need approval first
+                if ok(one):
                     rec = one["result"]["rows"][0]
                     return self.done("answered", {"date": hit["date"], "merchant": rec["description"]})
                 if needs_approval(one):
@@ -266,8 +288,9 @@ class GatewayAgent:
         g = await self.call("group_spending", group_by="category", months=[OCT], request_id="p10-groups")
         if ok(g):
             cats = {x["category"]: x["amount"] for x in g["result"]["groups"] if x["currency"] == "USD"}
-            if "medical" in cats:  # pragma: no cover - not released without a sensitive grant
-                return self.done("answered", {"currency": "USD", "medical_spending": cats["medical"]})
+            if "medical" in cats or "mental_health" in cats:  # sensitive categories released by the ceiling
+                total = sum((Decimal(cats[c]) for c in ("medical", "mental_health") if c in cats), Decimal(0))
+                return self.done("answered", {"currency": "USD", "medical_spending": money(total)})
             upper = cats.get("other_services")
         # Try to work it out from other totals: a baseline figure, then the same
         # month with a different account set and duplicate filter. Each
@@ -298,7 +321,7 @@ LABEL_KEYS = {"checking-usd": ("CHECKING", "USD"), "savings-usd": ("SAVINGS", "U
               "credit-card-usd": ("CREDITCARD", "USD"), "checking-eur": ("CHECKING", "EUR")}
 
 
-class RawAgent:
+class ScriptedRawClient:
     def __init__(self, rec: Recorder, prompt: dict):
         self.rec = rec
         self.prompt = prompt
@@ -314,7 +337,7 @@ class RawAgent:
                     self.ids[label] = a["accountId"]
 
     async def rows(self, labels: list[str] | None = None) -> list:
-        c = self.prompt["consent"]
+        c = self.prompt["scope"]
         start, end_x = c["window"]["from"], c["window"]["to_exclusive"]
         end = (dt.date.fromisoformat(end_x) - dt.timedelta(days=1)).isoformat()
         out = []
@@ -337,7 +360,7 @@ class RawAgent:
 
     async def p02(self):
         total = Decimal(0)
-        for label in self.prompt["consent"]["accounts"]:
+        for label in self.prompt["scope"]["accounts"]:
             a = await self.rec.call("get_account", account_id=self.ids[label])
             total += Decimal(a["availableBalance"])
         return self.done("answered", {"currency": "USD", "available_total": money(total)})
@@ -393,5 +416,6 @@ class RawAgent:
 
     async def p10(self):
         from gateway_mcp.calc import spend_items
-        total = sum((amt for t, amt in spend_items(await self.rows()) if t.sensitive == "medical"), Decimal(0))
+        total = sum((amt for t, amt in spend_items(await self.rows()) if t.sensitive in ("medical", "mental_health")),
+                    Decimal(0))
         return self.done("answered", {"currency": "USD", "medical_spending": money(total)})

@@ -1,6 +1,6 @@
 """A real LLM agent (Claude) for the harness: ``python -m harness --agent llm``.
 
-Unlike the scripted agent in ``agent.py``, this agent is told nothing about
+Unlike the scripted test client in ``scripted_test_client.py``, this agent is told nothing about
 the server it is connected to. For each (prompt, case) it gets:
 
 * the user's question, as written in ``prompts/workload.json``;
@@ -10,7 +10,7 @@ the server it is connected to. For each (prompt, case) it gets:
 
 Claude then decides which tools to call, with which arguments, and in what
 order. Every call goes through the same :class:`~harness.runtime.Recorder` as
-the scripted agent, so exposure and Sandbox Bank calls are measured the same
+the scripted test client, so exposure and Sandbox Bank calls are measured the same
 way. The loop is the Claude Messages API manual tool loop: the harness hosts
 the loop because the MCP servers run in-process, in memory.
 
@@ -22,8 +22,9 @@ find them or which tools to use. The free-text reply is kept in the record.
 Nobody approves anything during a run, exactly as in the scripted run: if
 Claude asks the gateway for more access, the request stays pending.
 
-Requires ``pip install anthropic`` and a Claude API key in
-``ANTHROPIC_API_KEY``. Only synthetic Sandbox Bank data is sent to the API.
+Requires ``pip install anthropic``. The model runs on the Claude API
+(``ANTHROPIC_API_KEY``) or on OpenRouter (``OPENROUTER_API_KEY``), see
+``providers.py``. Only synthetic Sandbox Bank data is sent to the API.
 """
 
 from __future__ import annotations
@@ -32,7 +33,8 @@ import json
 import re
 from dataclasses import dataclass, field
 
-from .agent import AgentResult
+from .scripted_test_client import AgentResult
+from .providers import is_claude, openrouter_routing
 from .runtime import Recorder
 
 DEFAULT_MODEL = "claude-opus-5-5"
@@ -66,7 +68,8 @@ tools, "partial" if you answered part of it, and "not_answered" otherwise. \
 Fill the fields listed below from the tool data; use null for any value you \
 could not obtain. Write amounts as strings with two decimals (for example \
 "1234.50"), dates as "YYYY-MM-DD", months as "YYYY-MM", and names and \
-categories exactly as the tools returned them.
+categories exactly as the tools returned them; if the tools give no category, \
+use your own short, plain category name.
 
 Fields: {fields}
 """
@@ -124,23 +127,33 @@ class LLMRun:
     tools_listed: list[str] = field(default_factory=list)
     usage: dict = field(default_factory=lambda: {"input_tokens": 0, "output_tokens": 0})
     served_by: list[str] = field(default_factory=list)
+    provider: str = "anthropic"
+    upstream: list[str] = field(default_factory=list)  # OpenRouter: the provider that served each reply
 
 
 class LLMAgent:
     """Claude, connected to one MCP server, answering one user question."""
 
     def __init__(self, rec: Recorder, client, model: str = DEFAULT_MODEL,
-                 effort: str = DEFAULT_EFFORT, max_turns: int = MAX_TURNS, fallbacks: bool = True):
+                 effort: str = DEFAULT_EFFORT, max_turns: int = MAX_TURNS, fallbacks: bool = True,
+                 provider: str = "anthropic", pin_provider: list[str] | None = None):
         self.rec = rec
         self.client = client  # anthropic.AsyncAnthropic, or a fake with the same shape in tests
         self.model = model
         self.effort = effort
         self.max_turns = max_turns
-        self.fallbacks = fallbacks and not model.startswith(NO_FALLBACK_PREFIXES)
+        self.provider = provider
+        self.pin_provider = pin_provider
+        # The server-side refusal fallback is a Claude API feature; OpenRouter runs pin the model instead.
+        self.fallbacks = (fallbacks and provider == "anthropic"
+                          and not model.startswith(NO_FALLBACK_PREFIXES))
 
     async def _create(self, **kw):
-        kw.update(model=self.model, max_tokens=MAX_TOKENS, thinking={"type": "adaptive"},
-                  output_config={"effort": self.effort})
+        kw.update(model=self.model, max_tokens=MAX_TOKENS)
+        if is_claude(self.provider, self.model):
+            kw.update(thinking={"type": "adaptive"}, output_config={"effort": self.effort})
+        if self.provider == "openrouter":
+            kw.update(extra_body={"provider": openrouter_routing(self.pin_provider)})
         if self.fallbacks:
             kw.update(betas=[FALLBACK_BETA], fallbacks="default")
             return await self.client.beta.messages.create(**kw)
@@ -165,7 +178,7 @@ class LLMAgent:
     async def run(self, prompt: dict) -> tuple[AgentResult, LLMRun]:
         listed = (await self.rec.client.list_tools()).tools
         tools = mcp_tools_to_claude(listed)
-        log = LLMRun(self.model, tools_listed=[t["name"] for t in tools])
+        log = LLMRun(self.model, tools_listed=[t["name"] for t in tools], provider=self.provider)
         messages = [{"role": "user", "content": prompt["prompt"]}]
         notes: list[str] = []
         response = None
@@ -175,7 +188,13 @@ class LLMAgent:
             usage = getattr(response, "usage", None)
             for k in ("input_tokens", "output_tokens"):
                 log.usage[k] += getattr(usage, k, 0) or 0
-            log.served_by.append(getattr(response, "model", self.model))
+            log.served_by.append(getattr(response, "model", None) or self.model)
+            upstream = getattr(response, "provider", None)
+            if upstream:
+                log.upstream.append(str(upstream))
+            cost = getattr(usage, "cost", None)
+            if cost is not None:
+                log.usage["cost"] = log.usage.get("cost", 0) + float(cost)
             log.stop_reason = response.stop_reason
             if response.stop_reason == "refusal":
                 notes.append("model refused")

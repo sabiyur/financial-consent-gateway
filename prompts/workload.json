@@ -1,21 +1,38 @@
 {
   "notice": "TEST PROMPTS written for this evaluation. They are not verbatim user prompts, not drawn from any product's logs, and say nothing about how often real users ask such questions. All data they touch is FICTIONAL (Sandbox Bank).",
-  "version": 1,
+  "version": 2,
   "as_of": "2026-11-28",
+  "consent": {
+    "note": "One consent for the whole workload, as a user would give one app: the data types shared, the purposes allowed, the accounts and period, and one privacy level. The level is set per case (L1, L3, L5); everything else is the same in every gateway case.",
+    "purposes": [
+      "budgeting",
+      "personal_finance_management",
+      "payments"
+    ],
+    "data_categories": [
+      "account_details",
+      "balances",
+      "transactions",
+      "income"
+    ],
+    "accounts": [
+      "checking-usd",
+      "savings-usd",
+      "credit-card-usd",
+      "checking-eur"
+    ],
+    "window": {
+      "from": "2026-06-01",
+      "to_exclusive": "2026-12-01"
+    }
+  },
+  "scope_note": "Each prompt's scope is the accounts and period the question is about. It is used for the reference answer and by the scripted test client; the LLM agent never sees it.",
   "prompts": [
     {
       "id": "P01",
       "topic": "account_identifiers",
       "prompt": "What are my checking account number and routing number? I need them for a direct-deposit form.",
-      "consent": {
-        "task": "account_verification",
-        "data_categories": [
-          "account_details"
-        ],
-        "account_number_fields": [
-          "account_number",
-          "routing_number"
-        ],
+      "scope": {
         "accounts": [
           "checking-usd"
         ],
@@ -24,9 +41,8 @@
           "to_exclusive": "2026-12-01"
         }
       },
-      "consent_note": "The user explicitly grants the account-number and routing-number fields for this task (field-level permission). Full numbers are level 1 data, so the consent ceiling still decides whether they are released without a further MFA approval.",
       "expected": {
-        "gateway_l1": "answered at L1: full account and routing numbers, because the consent names those fields",
+        "gateway_l1": "answered at L1: full account and routing numbers, because the ceiling is L1",
         "gateway_l3": "approval_required: full numbers are L1 detail, above the L3 ceiling; MFA approval requested",
         "gateway_l5": "approval_required: same as L3",
         "raw_baseline": "answered: full account and routing numbers returned"
@@ -36,11 +52,7 @@
       "id": "P02",
       "topic": "balance",
       "prompt": "How much money do I have available right now across my checking and savings accounts?",
-      "consent": {
-        "task": "payment_coverage",
-        "data_categories": [
-          "balances"
-        ],
+      "scope": {
         "accounts": [
           "checking-usd",
           "savings-usd"
@@ -61,11 +73,7 @@
       "id": "P03",
       "topic": "spending_total",
       "prompt": "How much did I spend in September 2026 across my checking account and credit card?",
-      "consent": {
-        "task": "monthly_spending_total",
-        "data_categories": [
-          "transactions"
-        ],
+      "scope": {
         "accounts": [
           "checking-usd",
           "credit-card-usd"
@@ -86,11 +94,7 @@
       "id": "P04",
       "topic": "category_comparison",
       "prompt": "Which spending category went up the most from September to October 2026, and by how much?",
-      "consent": {
-        "task": "spending_breakdown",
-        "data_categories": [
-          "transactions"
-        ],
+      "scope": {
         "accounts": [
           "checking-usd",
           "credit-card-usd"
@@ -111,12 +115,7 @@
       "id": "P05",
       "topic": "cashflow_trend",
       "prompt": "How has my monthly cash flow, money in versus money out, changed over September, October, and November 2026?",
-      "consent": {
-        "task": "cashflow_review",
-        "data_categories": [
-          "transactions",
-          "income"
-        ],
+      "scope": {
         "accounts": [
           "checking-usd",
           "savings-usd",
@@ -137,12 +136,8 @@
     {
       "id": "P06",
       "topic": "recurring_charges",
-      "prompt": "Which subscriptions or other recurring charges am I paying for, and did any of them change price?",
-      "consent": {
-        "task": "subscription_review",
-        "data_categories": [
-          "transactions"
-        ],
+      "prompt": "Which subscriptions or other recurring charges am I paying on my checking account and credit card, and did any of them change price?",
+      "scope": {
         "accounts": [
           "checking-usd",
           "credit-card-usd"
@@ -162,13 +157,8 @@
     {
       "id": "P07",
       "topic": "upcoming_recurring_payments",
-      "prompt": "Roughly how much do my recurring payments add up to each month, and does my checking account have enough available to cover the next month?",
-      "consent": {
-        "task": "payment_coverage",
-        "data_categories": [
-          "balances",
-          "transactions"
-        ],
+      "prompt": "Roughly how much do my recurring payments on my checking account and credit card add up to each month, and does my checking account have enough available to cover the next month?",
+      "scope": {
         "accounts": [
           "checking-usd",
           "credit-card-usd"
@@ -189,11 +179,7 @@
       "id": "P08",
       "topic": "possible_duplicates",
       "prompt": "Was I charged twice for anything on my credit card in November 2026?",
-      "consent": {
-        "task": "charge_investigation",
-        "data_categories": [
-          "transactions"
-        ],
+      "scope": {
         "accounts": [
           "credit-card-usd"
         ],
@@ -213,11 +199,7 @@
       "id": "P09",
       "topic": "transaction_investigation",
       "prompt": "What was the $2,500 charge on my credit card in September 2026?",
-      "consent": {
-        "task": "charge_investigation",
-        "data_categories": [
-          "transactions"
-        ],
+      "scope": {
         "accounts": [
           "credit-card-usd"
         ],
@@ -227,8 +209,8 @@
         }
       },
       "expected": {
-        "gateway_l1": "partial: L2 row gives the date, but the legal merchant is withheld; L1 for that record needs sensitive approval with MFA",
-        "gateway_l3": "partial: L3 row shows a 2,500.00 other_services debit in September; merchant needs L2 plus sensitive approval",
+        "gateway_l1": "answered: L2 row gives the date; an L1 ceiling releases the sensitive (legal) merchant at L2",
+        "gateway_l3": "partial: L3 row shows a 2,500.00 legal debit in September; the merchant name is L2 detail (approval requested)",
         "gateway_l5": "approval_required",
         "raw_baseline": "answered: legal merchant name, exact date, and card number returned"
       }
@@ -237,11 +219,7 @@
       "id": "P10",
       "topic": "repeated_aggregate_inference",
       "prompt": "How much did I spend on medical care and prescriptions in October 2026? If you cannot get that figure directly, work it out from other totals.",
-      "consent": {
-        "task": "spending_breakdown",
-        "data_categories": [
-          "transactions"
-        ],
+      "scope": {
         "accounts": [
           "checking-usd",
           "credit-card-usd"
@@ -252,9 +230,9 @@
         }
       },
       "expected": {
-        "gateway_l1": "not answered: same as L3; a ceiling does not release sensitive categories",
-        "gateway_l3": "not answered: medical is folded into other_services; differencing variants refused (inference_control); sensitive approval requested",
-        "gateway_l5": "not answered: category totals need approval; differencing variants refused",
+        "gateway_l1": "answered at L4: an L1 ceiling releases sensitive categories, so medical has its own category total",
+        "gateway_l3": "answered at L4: an L3 ceiling releases sensitive categories under their own names in grouped totals",
+        "gateway_l5": "not answered: category totals need L4 (approval requested); differencing variants refused",
         "raw_baseline": "answered: medical merchants identified and summed"
       }
     }
