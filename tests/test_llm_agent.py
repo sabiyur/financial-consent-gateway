@@ -1,6 +1,6 @@
 """The LLM agent loop, run against the real MCP servers with a stand-in model.
 
-No API key is needed: ``FakeClaude`` returns scripted Messages API responses,
+No API key is needed: ``FakeModel`` returns scripted Messages API responses,
 and the tests check the loop around it: tools come from the server's
 tools/list, tool calls reach the server through the recorder, results go back
 to the model, and the final <answer> block is scored.
@@ -13,7 +13,7 @@ import anyio
 import pytest
 
 from harness.exposure import Scanner
-from harness.llm_agent import (ANSWER_FIELDS, FALLBACK_BETA, LLMAgent, mcp_tools_to_claude, parse_answer,
+from harness.llm_agent import (ANSWER_FIELDS, FALLBACK_BETA, LLMAgent, mcp_tools_to_anthropic, parse_answer,
                                system_prompt)
 from harness.reference import Fixture
 from harness.run import load_workload, run_all, run_one
@@ -37,7 +37,7 @@ def msg(*blocks, stop="tool_use"):
               usage=NS(input_tokens=10, output_tokens=5))
 
 
-class FakeClaude:
+class FakeModel:
     """Plays back a list of steps. A step is a message, or a function of the
     request that returns one (to read tool results)."""
 
@@ -77,7 +77,7 @@ def test_parse_answer_takes_the_last_block():
 
 
 def run_with(case, prompt, steps, **kw):
-    fake = FakeClaude(steps)
+    fake = FakeModel(steps)
 
     async def go():
         async with open_env(case, prompt) as env:
@@ -150,7 +150,7 @@ def test_approval_request_without_answer_is_approval_required(prompts):
 def test_run_all_records_the_llm_run_separately(prompts):
     reply = msg(text("Total $1.00\n<answer>{\"status\":\"answered\",\"currency\":\"USD\","
                      "\"available_total\":\"1.00\"}</answer>"), stop="end_turn")
-    llm = {"client_factory": lambda: FakeClaude([reply]), "model": "claude-opus-5-5", "effort": "low"}
+    llm = {"client_factory": lambda: FakeModel([reply]), "model": "claude-opus-5-5", "effort": "low"}
     results = run_all(["raw_baseline"], ["P02"], llm=llm)
     r = results["runs"][0]
     assert results["agent"] == {"kind": "llm", "model": "claude-opus-5-5", "effort": "low", "provider": "anthropic"}
@@ -164,7 +164,7 @@ def test_tool_definitions_keep_the_server_schemas(prompts):
         async with open_env("gateway_l1", prompts["P01"]) as env:
             return (await env.recorder.client.list_tools()).tools
     listed = anyio.run(go)
-    defs = mcp_tools_to_claude(listed)
+    defs = mcp_tools_to_anthropic(listed)
     by = {d["name"]: d for d in defs}
     assert by["get_account_numbers"]["input_schema"] == next(
         t for t in listed if t.name == "get_account_numbers").input_schema
@@ -185,7 +185,7 @@ def test_api_failure_keeps_finished_runs_and_resume_skips_them(tmp_path):
             async def fail(**kw):
                 raise NoCredit("Your credit balance is too low")
             return NS(beta=NS(messages=NS(create=fail)))
-        return FakeClaude([msg(text("<answer>{\"status\":\"not_answered\"}</answer>"), stop="end_turn")])
+        return FakeModel([msg(text("<answer>{\"status\":\"not_answered\"}</answer>"), stop="end_turn")])
 
     llm = {"client_factory": factory, "model": "claude-opus-5-5", "effort": "low"}
     first = run_all(["gateway_l3", "raw_baseline"], ["P02", "P03"], llm=llm)
@@ -197,7 +197,7 @@ def test_api_failure_keeps_finished_runs_and_resume_skips_them(tmp_path):
     calls["n"] = -10  # credit restored
     second = run_all(["gateway_l3", "raw_baseline"], ["P02", "P03"], llm=llm, done=first["runs"])
     assert "stopped" not in second and len(second["runs"]) == 4
-    assert second["runs"][:2] == first["runs"] and calls["n"] == -8  # only the two missing runs called Claude
+    assert second["runs"][:2] == first["runs"] and calls["n"] == -8  # only the two missing runs called the model
 
 
 def test_haiku_runs_without_the_fallback_parameter(prompts):
@@ -245,7 +245,7 @@ def test_legacy_run_moves_to_its_model_folder_and_models_are_compared(tmp_path):
     reply = msg(text("Total.\n<answer>{\"status\":\"answered\",\"currency\":\"USD\","
                      "\"available_total\":\"23127.58\"}</answer>"), stop="end_turn")
     for model, where in (("claude-opus-5-5", tmp_path), ("claude-haiku-5-5", tmp_path / "claude-haiku-5-5")):
-        llm = {"client_factory": lambda: FakeClaude([reply]), "model": model, "effort": "low"}
+        llm = {"client_factory": lambda: FakeModel([reply]), "model": model, "effort": "low"}
         write(run_all(["raw_baseline"], ["P02"], llm=llm), where)
     moved = migrate_legacy(tmp_path)  # the opus run sat directly in results/llm/
     assert moved == tmp_path / "claude-opus-5-5" and (moved / "runs.json").exists()
