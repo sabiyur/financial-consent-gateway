@@ -19,8 +19,6 @@ GRANT_DEFAULTS = {
     "minimum_interval_seconds": 300,
     "max_source_refreshes": 1,
     "financial_actions": [],
-    "sensitive_categories": [],
-    "account_number_fields": [],
     "status": "active",
 }
 

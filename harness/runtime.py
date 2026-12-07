@@ -55,7 +55,7 @@ CASES = {
 
 # Consent limits are the same in both gateway cases; only the ceiling differs.
 GRANT_LIMITS = {"valid_for_seconds": 86400, "max_disclosures": 10, "minimum_interval_seconds": 0,
-                "max_source_refreshes": 2, "sensitive_categories": []}
+                "max_source_refreshes": 2}
 
 
 class _FixedClock:
@@ -70,8 +70,7 @@ def grant_for(prompt: dict, restriction_level: int) -> dict:
     return {"consent_id": f"grant_{prompt['id'].lower()}", "client_id": "budget_assistant_example",
             "task": c["task"], "data_categories": c["data_categories"],
             "account_refs": [by_label[a] for a in c["accounts"]], "data_window": c["window"],
-            "restriction_level": restriction_level, **GRANT_LIMITS,
-            "account_number_fields": c.get("account_number_fields", [])}
+            "restriction_level": restriction_level, **GRANT_LIMITS}
 
 
 @dataclass

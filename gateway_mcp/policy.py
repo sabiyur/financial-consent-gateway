@@ -27,17 +27,37 @@ DATA_CATEGORIES = ("identity", "account_details", "balances", "transactions", "i
 # Categories this gateway can serve at all. Identity is never released by any
 # operation here (non-overridable); assets/debts/documents have no source.
 # account_details (full account and routing numbers) is served only by
-# get_account_numbers, and only for fields the consent names explicitly.
+# get_account_numbers, and only under an L1 ceiling (or an MFA approval).
 SERVED_CATEGORIES = {"balances", "transactions", "income", "account_details"}
 NON_OVERRIDABLE = (
     "identity fields (name, address, contact details, date of birth, tax ID)",
     "full card numbers",
     "financial actions (payments, transfers)",
 )
-# Field-level permissions for account identifiers (paper section 6: identity and
-# account identifiers are separate from balances and transactions). A consent
-# lists the ones it releases in ``account_number_fields``.
+# Account identifiers (paper section 6: identity and account identifiers are
+# separate from balances and transactions). They count as sensitive data.
 ACCOUNT_NUMBER_FIELDS = ("account_number", "routing_number")
+
+# Sensitive data follows the consent's level ceiling; there is no separate
+# switch. Each level releases sensitive data only in the form that level has:
+#   L1  everything, including full account and routing numbers (account_details
+#       category) and the original records of sensitive transactions
+#   L2  sensitive merchant names, with account numbers masked
+#   L3/L4  sensitive categories under their own names (medical, mental_health,
+#       legal) instead of other_services, with no merchants
+#   L5  no sensitive breakdown: sensitive spending stays inside the totals
+# A ceiling above these needs an approval with MFA, as for any extra detail.
+SENSITIVE_RELEASE_CEILING = 4   # ceilings L1-L4 release sensitive categories
+ACCOUNT_NUMBERS_CEILING = 1     # only an L1 ceiling releases full account numbers
+
+
+def sensitive_released(restriction_level: int, choices) -> set[str]:
+    """Sensitive categories a consent with this ceiling releases."""
+    return set(choices) if restriction_level <= SENSITIVE_RELEASE_CEILING else set()
+
+
+def account_number_fields_released(restriction_level: int) -> list[str]:
+    return list(ACCOUNT_NUMBER_FIELDS) if restriction_level <= ACCOUNT_NUMBERS_CEILING else []
 
 
 @dataclass(frozen=True)
@@ -61,7 +81,8 @@ OPERATIONS: dict[str, Operation] = {op.name: op for op in [
               "group_by='none' is L5; group_by='month' is L4.",
               "payer and merchant names, transaction rows, and identifiers"),
     Operation("find_recurring_charges", ("transactions",), (4, 2),
-              "Recurring charge groups with cadence, typical amount, status, and price changes. "
+              "Recurring charge groups with cadence, typical and latest amount, monthly amount, the month the "
+              "next charge is expected, status, and price changes. "
               "L4 by default (category only); include_merchant=true is L2.",
               "merchant identity (unless L2 is permitted), transaction rows, and identifiers"),
     Operation("get_balance_summary", ("balances",), (5, 4, 3),
@@ -69,11 +90,12 @@ OPERATIONS: dict[str, Operation] = {op.name: op for op in [
               "account numbers and identifiers"),
     Operation("get_account_numbers", ("account_details",), (1,),
               "Full account and routing numbers of consented deposit accounts, for setting up deposits or "
-              "payments. Only the fields the consent names explicitly; otherwise approval with MFA.",
+              "payments. Released under an L1 consent ceiling; otherwise approval with MFA.",
               "card numbers, identity fields, balances, and transactions"),
     Operation("get_permitted_transactions", ("transactions",), (3, 2, 1),
               "Transaction rows. L3: month, category, amount. L2: adds date and merchant with "
-              "identifiers masked and sensitive merchants withheld. L1: original fields of "
+              "identifiers masked (sensitive merchants shown only if the consent ceiling is L2 or "
+              "lower-numbered). L1: original fields of "
               "selected records (refs required).",
               "identity fields and full account numbers at every level"),
 ]}
@@ -129,6 +151,14 @@ OUTPUT_SCHEMAS: dict[tuple[str, int], str] = {
 
 # Inference control parameters (paper section 11).
 MIN_GROUP_SIZE = 3          # a released figure must cover >= 3 transactions
+# Small-group suppression protects consents that do not allow row-level data.
+# Under a ceiling of L3 or more detailed, the agent may already see each row's
+# category, so grouped totals are not merged.
+SUPPRESSION_CEILING = 4
+
+
+def min_group_size(restriction_level: int) -> int:
+    return MIN_GROUP_SIZE if restriction_level >= SUPPRESSION_CEILING else 1
 MAX_L1_RECORDS = 10         # L1 is "selected" records only
 
 # MFA is required for approvals that reach merchant-level detail, sensitive

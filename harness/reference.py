@@ -34,6 +34,7 @@ LABEL_TO_ACCOUNT = {
 CADENCE_PER_MONTH = {"monthly": Decimal(1), "semimonthly": Decimal(2), "biweekly": Decimal(26) / 12,
                      "quarterly": Decimal(1) / 3, "annual": Decimal(1) / 12}
 CENT = Decimal("0.01")
+MEDICAL_CARE = {"medical", "mental_health"}  # ground-truth labels counted as "medical care" (P10)
 
 
 def money(d: Decimal) -> str:
@@ -121,6 +122,9 @@ def compute(fx: Fixture, prompt: dict) -> dict:
             s = fx.labels[t["transactionId"]].get("recurring")
             if s and fx.kind(t) in ("expense", "fee"):
                 series[s].append(t)
+        # A charge seen once in the window cannot be shown to repeat (the annual
+        # plan charged once in August), so it is not counted.
+        series = {s: ts for s, ts in series.items() if len(ts) >= 2}
         active = {s: ts for s, ts in series.items() if not s.endswith("-ended")}
         price_changes = sorted(s for s, ts in series.items()
                                if len({x["amount"] for x in ts}) == 2 and "utility" not in s)
@@ -153,8 +157,9 @@ def compute(fx: Fixture, prompt: dict) -> dict:
                 "sensitive": fx.labels[t["transactionId"]].get("sensitive")}
 
     if pid == "P10":
+        # Medical care includes mental health care (therapy copays) and prescriptions.
         total = sum(fx.spend(t) for t in fx.txns(labels, a, b)
-                    if fx.labels[t["transactionId"]].get("sensitive") == "medical")
+                    if fx.labels[t["transactionId"]].get("sensitive") in MEDICAL_CARE)
         return {"currency": "USD", "medical_spending": money(total)}
 
     raise KeyError(pid)

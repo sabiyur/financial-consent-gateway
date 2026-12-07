@@ -220,6 +220,9 @@ CADENCES = [  # name, min median days, max median days, tolerance per interval, 
     ("annual", 350, 380, 20, 45),
 ]
 CADENCE_DAYS = {"biweekly": 14, "semimonthly": 15, "monthly": 30, "quarterly": 91, "annual": 365}
+# Average charges per month, to state a recurring charge as a monthly amount.
+CADENCE_PER_MONTH = {"biweekly": Decimal(26) / 12, "semimonthly": Decimal(2), "monthly": Decimal(1),
+                     "quarterly": Decimal(1) / 3, "annual": Decimal(1) / 12}
 NOT_RECURRING_CATEGORIES = {"cash", "checks"}
 
 
@@ -253,8 +256,8 @@ def find_recurring(txns: list[Txn], data_end: dt.date) -> list[RecurringGroup]:
 
     Weekly-or-faster habits (groceries, coffee, fuel) are spending patterns,
     not recurring charges, so cadences start at biweekly. Cash and checks are
-    excluded. A single charge counts only when its description says it is an
-    annual plan.
+    excluded. A charge must appear at least twice: one charge in the data
+    window cannot show that it repeats, even if its description says annual.
     """
     groups: dict[tuple, list[Txn]] = defaultdict(list)
     for t in txns:
@@ -266,10 +269,7 @@ def find_recurring(txns: list[Txn], data_end: dt.date) -> list[RecurringGroup]:
         g.sort(key=lambda t: t.src.timestamp)
         first = g[0]
         cadence = None
-        if len(g) == 1:
-            if re.search(r"\bANNUAL\b|\bYEARLY\b", first.src.description.upper()):
-                cadence = "annual"
-        else:
+        if len(g) >= 2:
             intervals = [(b.date - a.date).days for a, b in zip(g, g[1:])]
             med = statistics.median(intervals)
             for name, lo, hi, tol, _ in CADENCES:

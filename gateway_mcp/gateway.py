@@ -33,7 +33,7 @@ from . import calc
 from .derive import SENSITIVE_CATEGORIES, RecurringGroup, Txn, enrich, find_recurring
 from .policy import (ACCOUNT_NUMBER_FIELDS, APPROVAL_GRANT_TTL, APPROVAL_PENDING_TTL, LEVEL_NAMES, MAX_L1_RECORDS,
                      NON_OVERRIDABLE, OPERATIONS, OUTPUT_SCHEMAS, SERVED_CATEGORIES, TASKS,
-                     approval_needs_mfa)
+                     account_number_fields_released, approval_needs_mfa, min_group_size, sensitive_released)
 from .release import ReleaseBlocked, check_error, check_release
 from .source import SandboxBankConnector, SourceAccount, SourceError
 from .store import Store, letters, new_id, sha256
@@ -90,7 +90,12 @@ class Grant:
 
     @property
     def sensitive_allowed(self) -> set[str]:
-        return set(self.record.get("sensitive_categories", []))
+        """Decided by the level ceiling alone (policy.sensitive_released)."""
+        return sensitive_released(self.restriction_level, SENSITIVE_CHOICES)
+
+    @property
+    def account_number_fields(self) -> list[str]:
+        return account_number_fields_released(self.restriction_level)
 
 
 @dataclass
@@ -204,7 +209,7 @@ class Gateway:
             "restriction_level": g.restriction_level,
             "restriction_level_name": LEVEL_NAMES[g.restriction_level],
             "sensitive_categories_released": sorted(g.sensitive_allowed),
-            "account_number_fields_released": list(g.record.get("account_number_fields", [])),
+            "account_number_fields_released": g.account_number_fields,
             "expires_in_seconds": max(0, int(g.expires_at - now)),
             "releases_used": used, "releases_remaining": max(0, g.max_disclosures - used),
             "minimum_interval_seconds": g.minimum_interval_seconds,
@@ -381,7 +386,7 @@ class Gateway:
             if not isinstance(fields, list) or set(fields) - set(ACCOUNT_NUMBER_FIELDS):
                 raise Denied("invalid_argument", f"fields accepts {list(ACCOUNT_NUMBER_FIELDS)}.")
             args["fields"] = sorted(set(fields))
-            extra_fields = sorted(set(fields) - set(grant.record.get("account_number_fields", [])))
+            extra_fields = sorted(set(fields) - set(grant.account_number_fields))
             if extra_fields:
                 missing["fields"] = extra_fields
 
@@ -720,7 +725,8 @@ class Gateway:
             if gb not in ("category", "month", "category_month"):
                 raise Denied("invalid_argument", "group_by must be category, month, or category_month.")
             cats = set(plan.args.get("categories") or []) or None
-            result = {"period": period, **calc.group_spending(scoped, gb, sens, cats), "basis": SPENDING_BASIS}
+            result = {"period": period, **calc.group_spending(scoped, gb, sens, cats, min_group_size(plan.grant.restriction_level)),
+                      "basis": SPENDING_BASIS}
             if any(g.get("category") == "other_services" for g in result["groups"]):
                 notes.append("other_services combines medical, mental health, and legal spending unless the "
                              "consent releases those categories separately.")

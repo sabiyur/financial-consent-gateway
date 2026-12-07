@@ -34,11 +34,11 @@ RESULT_SHAPES: dict[str, dict] = {
     "recurring_groups_v1": {"period": PERIOD, "groups": [{
         "group_ref": S, "category": S, "cadence": S, "currency": S, "typical_amount": N,
         "latest_amount": N, "first_month": S, "last_month": S, "occurrences": I, "status": S,
-        "price_change": {"from": N, "to": N, "effective_month": S}}], "basis": S},
+        "monthly_amount": N, "next_expected_month": S, "price_change": {"from": N, "to": N, "effective_month": S}}], "basis": S},
     "recurring_groups_merchant_v1": {"period": PERIOD, "groups": [{
         "group_ref": S, "category": S, "cadence": S, "currency": S, "typical_amount": N,
         "latest_amount": N, "first_month": S, "last_month": S, "occurrences": I, "status": S,
-        "price_change": {"from": N, "to": N, "effective_month": S}, "merchant": S}],
+        "monthly_amount": N, "next_expected_month": S, "price_change": {"from": N, "to": N, "effective_month": S}, "merchant": S}],
         "merchants_withheld": I, "basis": S},
     "balance_total_v1": {"as_of": S, "totals": [{"currency": S, "deposit_available": N,
                                                  "deposit_current": N, "credit_owed": N}]},
