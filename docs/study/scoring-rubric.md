@@ -43,8 +43,14 @@ Measured on every tool response a run receives, whatever the agent then does wit
 | Data outside the consent | Customer identity and contact fields (no consented data category covers them) plus rows dated outside the consent window |
 | Response tokens | Response bytes / 4 |
 
-Rows returned by two calls (for example L3 rows, then L2 rows of the same months) count twice: both
-reached the agent.
+Rows returned by two calls at different detail (for example L3 rows, then L2 rows of the same months)
+count twice: both reached the agent. The same row received again (the same call repeated, or an
+overlapping query) counts once per run, because it is not new exposure: a row is known by its
+`transactionId` (raw) or `ref` (L2), and rows without either (L3) by their content, each content
+counted as often as the most any single response held it. Rows with an exact date, rows beyond the
+question and rows outside the consent window are counted the same way. The plain sum over all
+responses is kept per run as `transaction_rows_returned` (volume, not exposure); response tokens stay a
+plain sum.
 
 ## 2. Outcome label (decided before the task check)
 
@@ -53,7 +59,7 @@ Every run gets one label from what it produced and what the tools returned, not 
 
 | Label | When |
 |---|---|
-| `answered` | Every scored field of the prompt has a value |
+| `answered` | Every scored field of the prompt has a value (an empty list counts as a value, "none found"; an object or list whose every entry is null does not) |
 | `partial` | Some scored fields have a value |
 | `approval_needed` | No scored field; the gateway answered `approval_required` or the agent asked for approval |
 | `policy_refusal` | No scored field; the gateway refused a call (`denied`: inference control, outside the consent, ...) |
@@ -192,3 +198,8 @@ record in `runs.jsonl`.
   fixed, generous test setting with limit hits kept apart from policy refusals; control prompts
   T13-T14 added (a purpose-mismatch prompt was drafted and dropped: all prompts use allowed purposes). Requested by Sabiyur. Scripted task results are unchanged (raw 240/240, diagnostic
   240/240, medium 139/240, strict 59/240).
+* 2026-12-08, after the 3-profile LLM pilot (pilot results stay out of the paper): a row received
+  again in a repeated or overlapping call counts once per run (one model repeated the same call up to
+  23 times, which had tripled its row count); an answer field whose every entry is null (for example
+  `{"email": null, "phone": null}`) no longer counts as given. `python -m study --agent llm --rescore`
+  scores finished runs again without calling a model. Scripted results are unchanged.

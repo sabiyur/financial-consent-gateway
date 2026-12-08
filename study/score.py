@@ -120,7 +120,15 @@ def _digits(s) -> str:
 
 
 def given(v) -> bool:
-    return v is not None and v != "" and v != {}
+    """Does the answer field carry a value? An empty list is a value ("none found"); an object or list
+    whose every leaf is null or empty, such as {"email": null, "phone": null}, is not."""
+    if v is None or v == "":
+        return False
+    if isinstance(v, dict):
+        return any(given(x) for x in v.values())
+    if isinstance(v, list):
+        return not v or any(given(x) for x in v)
+    return True
 
 
 def fields_given(tid: str, answer: dict | None) -> list[str]:
