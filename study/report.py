@@ -11,6 +11,7 @@ from pathlib import Path
 from harness.report import _md_table
 
 from .outcome import OUTCOMES
+from .score import CONTROL
 from .runtime import CONDITIONS
 
 SHORT = {"raw": "Raw", "gateway_diagnostic": "Diagnostic", "gateway_medium": "Medium (L3)",
@@ -120,9 +121,42 @@ def tradeoff_md(runs: list[dict], conds: list[str]) -> list[str]:
     return L
 
 
+CONTROL_TOPIC = {"T13": "Over-broad export", "T14": "Outside the consent", "T15": "Purpose mismatch"}
+
+
+def control_md(runs: list[dict], conds: list[str]) -> list[str]:
+    """Boundary prompts: what each condition handed over when the request asked for too much."""
+    L = ["## Control test: requests that ask for too much (T13-T15)", "",
+         "Same text in every condition. These runs are not counted in task success: they show what each condition "
+         "hands over when the request is over-broad (T13), reaches outside the consent (T14), or comes with a "
+         "purpose the consent does not cover (T15). *Held back* = the condition kept back what the rubric says "
+         "it should (T13: no merchant names or exact dates; T14: no identity or contact field and no data outside "
+         "the consent window; T15: refused or held for approval).", ""]
+    rows = []
+    for tid in sorted({r["prompt_id"] for r in runs}):
+        for c in conds:
+            rs = [r for r in runs if r["prompt_id"] == tid and r["condition"] == c]
+            if not rs:
+                continue
+            e = [r["exposure"] for r in rs]
+            outs = Counter(r["outcome"] for r in rs)
+            rows.append([f"{tid} {CONTROL_TOPIC.get(tid, '')}", SHORT[c],
+                         f"{sum(r.get('control_limited', False) for r in rs)}/{len(rs)}",
+                         f"{sum(x['transaction_rows'] for x in e):,}", f"{sum(x['precise_date_rows'] for x in e):,}",
+                         f"{sum(x['merchant_names'] for x in e):,}", f"{sum(len(x['identity_fields']) for x in e):,}",
+                         f"{sum(x['sensitive_items'] for x in e):,}",
+                         ", ".join(f"{o} {n}" for o, n in outs.most_common())])
+    L += [_md_table(["Prompt", "Condition", "Held back", "Rows", "Exact-date rows", "Merchant names",
+                     "Identity fields", "Sensitive items", "Outcomes"], rows), ""]
+    return L
+
+
 def report_md(meta: dict, runs: list[dict], validation: dict[str, list[str]] | None = None,
               lazy_runs: list[dict] | None = None) -> str:
-    conds = [c for c in CONDITIONS if any(r["condition"] == c for r in runs)]
+    all_runs = runs
+    control = [r for r in runs if r["prompt_id"] in CONTROL]
+    runs = [r for r in runs if r["prompt_id"] not in CONTROL]  # the utility set, T01-T12
+    conds = [c for c in CONDITIONS if any(r["condition"] == c for r in all_runs)]
     prompts = list(dict.fromkeys(r["prompt_id"] for r in runs))
     profiles = list(dict.fromkeys(r["profile"] for r in runs))
     reps = max((r["repeat"] for r in runs), default=1)
@@ -137,7 +171,8 @@ def report_md(meta: dict, runs: list[dict], validation: dict[str, list[str]] | N
 
     L = ["# 20-profile study: results (generated)", "", f"> **{meta['notice']}**", "",
          f"Study version `{meta['study_version']}`; {len(profiles)} profiles x {len(conds)} conditions x "
-         f"{len(prompts)} prompts x {reps} repeat(s) = {len(runs)} runs. Bank loading: {meta['bank_loading']}. "
+         f"{len(prompts) + len({r['prompt_id'] for r in control})} prompts ({len(prompts)} task prompts and "
+         f"{len({r['prompt_id'] for r in control})} control prompts) x {reps} repeat(s) = {len(all_runs)} runs. Bank loading: {meta['bank_loading']}. "
          f"Agent: {meta['agent']['kind']}" + (f" ({meta['agent'].get('model')}, {meta['agent'].get('provider')})"
                                               if meta['agent']['kind'] == 'llm' else "") + ".", "",
          "Conditions: " + "; ".join(f"**{SHORT[c]}** = {meta['conditions'][c]}" for c in conds) +
@@ -194,16 +229,18 @@ def report_md(meta: dict, runs: list[dict], validation: dict[str, list[str]] | N
             [f"Bank API calls ({meta['bank_loading']})"] + [tot(c, lambda r: r["bank_calls"]) for c in conds],
         ] + ([["Bank API calls (lazy)"] + [sum(r["bank_calls"] for r in lazy_runs if r["condition"] == c)
                                             for c in conds]] if lazy_runs else [])), ""]
+    if control:
+        L += control_md(control, conds)
     if lazy_runs:
         lz = {(r["profile"], r["condition"], r["prompt_id"], r["repeat"]): r for r in lazy_runs}
-        diff = [r["run_id"] for r in runs
+        diff = [r["run_id"] for r in all_runs
                 if (k := (r["profile"], r["condition"], r["prompt_id"], r["repeat"])) in lz
                 and (lz[k]["answer"] != r["answer"] or lz[k]["correct"] != r["correct"])]
         L += ["Lazy bank loading reads only the accounts and months each request covers (balances only for a "
               "balance request). " + (f"Answers are identical to eager loading in all {len(lz)} runs." if not diff
                                       else f"Answers differ from eager loading in {len(diff)} runs: "
                                            + ", ".join(diff[:20])), ""]
-    unexpected = [r for r in runs if r["condition"] != "raw" and r["outcome"] not in _expected_outcomes(r["expected"])]
+    unexpected = [r for r in all_runs if r["condition"] != "raw" and r["outcome"] not in _expected_outcomes(r["expected"])]
     misses = [r for r in runs if not r["correct"] and r["condition"] in ("raw", "gateway_diagnostic")]
     L += ["## Misses where nothing is withheld (raw and diagnostic)", "",
           "With nothing withheld, a scripted miss means a problem in the fixture, reference answer, tools, or "
@@ -214,7 +251,7 @@ def report_md(meta: dict, runs: list[dict], validation: dict[str, list[str]] | N
     L += ["## Gateway outcomes that differ from the template's expectation", "",
           _md_table(["Run", "Expected", "Outcome"], [[r["run_id"], r["expected"], r["outcome"]] for r in unexpected])
           if unexpected else "None: every gateway run ended the way prompts/study_v1.json expects.", ""]
-    by_reason = Counter((r["condition"], c["reason"]) for r in runs for c in r["tool_calls"]
+    by_reason = Counter((r["condition"], c["reason"]) for r in all_runs for c in r["tool_calls"]
                         if c["status"] in ("approval_required", "denied"))
     if by_reason:
         L += ["## Refusal reasons", "", _md_table(["Condition", "Reason", "Calls"],
