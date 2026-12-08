@@ -209,5 +209,5 @@ record in `runs.jsonl`.
   intervals" (irregular repeat charges are not a series; the reference is unchanged) and T05 says
   "Count posted transactions only" (the reference already excluded pending items). The gateway now
   refuses a tool call that names an argument the tool does not have (`denied/invalid_argument`),
-  instead of dropping it silently; study LLM runs on OpenRouter are pinned to the model maker's own
-  endpoint (`harness/providers.py` `DEFAULT_PINS`). Scripted task results are unchanged.
+  instead of dropping it silently; study LLM runs on OpenRouter are pinned to one host each
+  (`harness/providers.py` `DEFAULT_PINS`: Kimi on Moonshot AI, DeepSeek on DeepInfra). Scripted task results are unchanged.
