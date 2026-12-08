@@ -300,3 +300,12 @@ def test_manual_review_overrules_the_automatic_check_and_can_be_undone(tmp_path)
     write(json.loads((out / "runs.json").read_text()), out)
     r = json.loads((out / "runs.json").read_text())["runs"][0]
     assert r["correct"] is False and "auto_correct" not in r and "manual_review" not in r and "auto_outcome" not in r
+
+
+def test_study_models_pinned_to_their_maker_on_openrouter():
+    from harness.providers import default_pin, openrouter_routing
+    assert default_pin("openrouter", "moonshotai/kimi-k3") == ["moonshotai"]
+    assert default_pin("openrouter", "deepseek/deepseek-v4.1-flash-1017") == ["deepseek"]
+    assert default_pin("anthropic", "claude-opus-5-5") is None and default_pin("openrouter", "x/y") is None
+    assert openrouter_routing(["deepseek"]) == {"require_parameters": True, "only": ["deepseek"],
+                                                "allow_fallbacks": False}

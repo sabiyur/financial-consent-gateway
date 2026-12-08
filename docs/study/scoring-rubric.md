@@ -183,6 +183,8 @@ record in `runs.jsonl`.
 | P06/P10 "my checking account" while a euro checking account also exists | Account lists in every prompt are explicit, with "US-dollar" added when a profile has a non-USD account. |
 | P10 therapy filed as mental health, not medical | The prompt says "including therapy and prescriptions"; other stated definitions are accepted. |
 | P06 annual plan seen once | The prompt says "charged at least twice". |
+| Irregular repeat charges (pilot: $75 oncology copays five times at uneven gaps) counted as a series | The prompt says "charged at least twice, at regular intervals" (T06); the reference keeps them out. |
+| Pending items counted in cash flow (pilot T05) | The prompt says "Count posted transactions only" (T05), matching the reference. |
 | P04 correct in prose, null summary fields | Flagged for review; the reply text is scored by the same rules. |
 | Model quality mixed into a study about the gateway | Exposure is the primary result; task success is a lenient utility check; outcome labels come from what the tools returned. |
 
@@ -203,3 +205,9 @@ record in `runs.jsonl`.
   23 times, which had tripled its row count); an answer field whose every entry is null (for example
   `{"email": null, "phone": null}`) no longer counts as given. `python -m study --agent llm --rescore`
   scores finished runs again without calling a model. Scripted results are unchanged.
+* 2026-12-08, decided by Sabiyur after the pilot: T06 now says "charged at least twice, at regular
+  intervals" (irregular repeat charges are not a series; the reference is unchanged) and T05 says
+  "Count posted transactions only" (the reference already excluded pending items). The gateway now
+  refuses a tool call that names an argument the tool does not have (`denied/invalid_argument`),
+  instead of dropping it silently; study LLM runs on OpenRouter are pinned to the model maker's own
+  endpoint (`harness/providers.py` `DEFAULT_PINS`). Scripted task results are unchanged.

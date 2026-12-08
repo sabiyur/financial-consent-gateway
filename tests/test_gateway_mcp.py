@@ -54,3 +54,14 @@ def test_unauthenticated_session_gets_nothing(env, token):
 
     r = run(env.gw, token, fn)
     assert r["status"] == "denied" and r["reason"] == "unauthenticated"
+
+
+def test_unknown_argument_is_refused_not_dropped(env):
+    async def fn(c):
+        bad = await c.call_tool("compute_spending_total", {"consent_id": "grant_spending_sep", "months'": ["2026-09"]})
+        good = await c.call_tool("compute_spending_total", {"consent_id": "grant_spending_sep"})
+        return bad.structured_content, good.structured_content
+
+    bad, good = run(env.gw, AGENT, fn)
+    assert bad["status"] == "denied" and bad["reason"] == "invalid_argument" and "months'" in bad["message"]
+    assert good["status"] == "ok"

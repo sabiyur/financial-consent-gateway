@@ -145,6 +145,7 @@ Agents see accounts only by label (type and currency). The checks on every call:
 
 | Check | Outcome when it fails |
 |---|---|
+| Every argument name is one the tool declares (checked by the MCP binding before the gateway runs; a misspelt filter must not widen the answer) | `denied/invalid_argument` |
 | Credential maps to a registered client | `denied/unauthenticated` |
 | Grant belongs to this client and user | `denied/unknown_consent` (same answer as a grant that does not exist) |
 | Grant active and not expired | `denied/consent_revoked`, `consent_expired` |
