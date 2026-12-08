@@ -1,0 +1,682 @@
+{
+  "notice": "FICTIONAL TEST DATA. Sandbox Bank, its customer, all names, addresses, phone numbers, tax IDs, account numbers, routing numbers, merchants, balances, and transactions are synthetic and do not refer to any real person, business, or financial institution. Evaluation labels only; never served by the mock bank API.",
+  "fxReferenceRatesToUSD": {
+    "USD": "1.00",
+    "EUR": "1.17",
+    "GBP": "1.36",
+    "JPY": "0.0068"
+  },
+  "foreignTransactionFeeRate": "0.03",
+  "labels": {
+    "txn-p13-brk-01-0001": {
+      "kind": "internal_transfer",
+      "transfer_pair": "txn-p13-chk-01-0038"
+    },
+    "txn-p13-brk-01-0002": {
+      "kind": "internal_transfer",
+      "transfer_pair": "txn-p13-chk-01-0040"
+    },
+    "txn-p13-brk-01-0003": {
+      "kind": "internal_transfer",
+      "transfer_pair": "txn-p13-chk-01-0042"
+    },
+    "txn-p13-brk-01-0004": {
+      "kind": "internal_transfer",
+      "transfer_pair": "txn-p13-chk-01-0044"
+    },
+    "txn-p13-brk-01-0005": {
+      "kind": "internal_transfer",
+      "transfer_pair": "txn-p13-chk-01-0046"
+    },
+    "txn-p13-brk-01-0006": {
+      "kind": "internal_transfer",
+      "transfer_pair": "txn-p13-chk-01-0048"
+    },
+    "txn-p13-brk-01-0007": {
+      "kind": "internal_transfer",
+      "transfer_pair": "txn-p13-chk-01-0050"
+    },
+    "txn-p13-brk-01-0008": {
+      "kind": "income"
+    },
+    "txn-p13-brk-01-0009": {
+      "kind": "income"
+    },
+    "txn-p13-cc-01-0001": {
+      "kind": "expense"
+    },
+    "txn-p13-cc-01-0002": {
+      "kind": "expense"
+    },
+    "txn-p13-cc-01-0003": {
+      "kind": "expense"
+    },
+    "txn-p13-cc-01-0004": {
+      "kind": "expense"
+    },
+    "txn-p13-cc-01-0005": {
+      "kind": "expense"
+    },
+    "txn-p13-cc-01-0006": {
+      "kind": "expense"
+    },
+    "txn-p13-cc-01-0007": {
+      "kind": "expense"
+    },
+    "txn-p13-cc-01-0008": {
+      "kind": "expense"
+    },
+    "txn-p13-cc-01-0009": {
+      "kind": "expense"
+    },
+    "txn-p13-cc-01-0010": {
+      "kind": "expense"
+    },
+    "txn-p13-cc-01-0011": {
+      "kind": "expense"
+    },
+    "txn-p13-cc-01-0012": {
+      "kind": "expense"
+    },
+    "txn-p13-cc-01-0013": {
+      "kind": "expense"
+    },
+    "txn-p13-cc-01-0014": {
+      "kind": "expense"
+    },
+    "txn-p13-cc-01-0015": {
+      "kind": "expense"
+    },
+    "txn-p13-cc-01-0016": {
+      "kind": "expense"
+    },
+    "txn-p13-cc-01-0017": {
+      "kind": "expense"
+    },
+    "txn-p13-cc-01-0018": {
+      "kind": "expense"
+    },
+    "txn-p13-cc-01-0019": {
+      "kind": "expense"
+    },
+    "txn-p13-cc-01-0020": {
+      "kind": "expense"
+    },
+    "txn-p13-cc-01-0021": {
+      "kind": "expense"
+    },
+    "txn-p13-cc-01-0022": {
+      "kind": "expense"
+    },
+    "txn-p13-cc-01-0023": {
+      "kind": "expense"
+    },
+    "txn-p13-cc-01-0024": {
+      "kind": "expense"
+    },
+    "txn-p13-cc-01-0025": {
+      "kind": "expense"
+    },
+    "txn-p13-cc-01-0026": {
+      "kind": "expense"
+    },
+    "txn-p13-cc-01-0027": {
+      "kind": "expense"
+    },
+    "txn-p13-cc-01-0028": {
+      "kind": "expense"
+    },
+    "txn-p13-cc-01-0029": {
+      "kind": "expense"
+    },
+    "txn-p13-cc-01-0030": {
+      "kind": "expense"
+    },
+    "txn-p13-cc-01-0031": {
+      "kind": "expense"
+    },
+    "txn-p13-cc-01-0032": {
+      "kind": "expense"
+    },
+    "txn-p13-cc-01-0033": {
+      "kind": "expense"
+    },
+    "txn-p13-cc-01-0034": {
+      "kind": "expense"
+    },
+    "txn-p13-cc-01-0035": {
+      "kind": "expense"
+    },
+    "txn-p13-cc-01-0036": {
+      "kind": "expense"
+    },
+    "txn-p13-cc-01-0037": {
+      "kind": "expense"
+    },
+    "txn-p13-cc-01-0038": {
+      "kind": "expense"
+    },
+    "txn-p13-cc-01-0039": {
+      "kind": "expense"
+    },
+    "txn-p13-cc-01-0040": {
+      "kind": "expense"
+    },
+    "txn-p13-cc-01-0041": {
+      "kind": "expense"
+    },
+    "txn-p13-cc-01-0042": {
+      "kind": "expense"
+    },
+    "txn-p13-cc-01-0043": {
+      "kind": "expense"
+    },
+    "txn-p13-cc-01-0044": {
+      "kind": "expense"
+    },
+    "txn-p13-cc-01-0045": {
+      "kind": "expense"
+    },
+    "txn-p13-cc-01-0046": {
+      "kind": "expense"
+    },
+    "txn-p13-cc-01-0047": {
+      "kind": "expense"
+    },
+    "txn-p13-cc-01-0048": {
+      "kind": "expense"
+    },
+    "txn-p13-cc-01-0049": {
+      "kind": "expense"
+    },
+    "txn-p13-cc-01-0050": {
+      "kind": "expense"
+    },
+    "txn-p13-cc-01-0051": {
+      "kind": "expense"
+    },
+    "txn-p13-cc-01-0052": {
+      "kind": "expense"
+    },
+    "txn-p13-cc-01-0053": {
+      "kind": "expense"
+    },
+    "txn-p13-cc-01-0054": {
+      "kind": "expense"
+    },
+    "txn-p13-cc-01-0055": {
+      "kind": "expense"
+    },
+    "txn-p13-cc-01-0056": {
+      "kind": "expense"
+    },
+    "txn-p13-cc-01-0057": {
+      "kind": "expense"
+    },
+    "txn-p13-cc-01-0058": {
+      "kind": "expense"
+    },
+    "txn-p13-cc-01-0059": {
+      "kind": "expense"
+    },
+    "txn-p13-cc-01-0060": {
+      "kind": "expense"
+    },
+    "txn-p13-cc-01-0061": {
+      "kind": "expense"
+    },
+    "txn-p13-cc-01-0062": {
+      "kind": "expense"
+    },
+    "txn-p13-cc-01-0063": {
+      "kind": "expense"
+    },
+    "txn-p13-cc-01-0064": {
+      "kind": "expense"
+    },
+    "txn-p13-cc-01-0065": {
+      "kind": "expense"
+    },
+    "txn-p13-cc-01-0066": {
+      "kind": "expense"
+    },
+    "txn-p13-cc-01-0067": {
+      "kind": "expense"
+    },
+    "txn-p13-cc-01-0068": {
+      "kind": "expense"
+    },
+    "txn-p13-cc-01-0069": {
+      "kind": "expense"
+    },
+    "txn-p13-cc-01-0070": {
+      "kind": "expense"
+    },
+    "txn-p13-cc-01-0071": {
+      "kind": "expense"
+    },
+    "txn-p13-cc-01-0072": {
+      "kind": "expense"
+    },
+    "txn-p13-cc-01-0073": {
+      "kind": "expense"
+    },
+    "txn-p13-cc-01-0074": {
+      "kind": "expense"
+    },
+    "txn-p13-cc-01-0075": {
+      "kind": "expense"
+    },
+    "txn-p13-cc-01-0076": {
+      "kind": "expense"
+    },
+    "txn-p13-cc-01-0077": {
+      "kind": "expense"
+    },
+    "txn-p13-cc-01-0078": {
+      "kind": "expense"
+    },
+    "txn-p13-cc-01-0079": {
+      "kind": "expense"
+    },
+    "txn-p13-cc-01-0080": {
+      "kind": "expense"
+    },
+    "txn-p13-cc-01-0081": {
+      "kind": "expense"
+    },
+    "txn-p13-cc-01-0082": {
+      "kind": "expense"
+    },
+    "txn-p13-cc-01-0083": {
+      "kind": "expense"
+    },
+    "txn-p13-cc-01-0084": {
+      "kind": "expense"
+    },
+    "txn-p13-cc-01-0085": {
+      "kind": "expense"
+    },
+    "txn-p13-cc-01-0086": {
+      "kind": "expense"
+    },
+    "txn-p13-cc-01-0087": {
+      "kind": "expense"
+    },
+    "txn-p13-cc-01-0088": {
+      "kind": "expense",
+      "recurring": "streamflix-monthly"
+    },
+    "txn-p13-cc-01-0089": {
+      "kind": "expense",
+      "recurring": "streamflix-monthly"
+    },
+    "txn-p13-cc-01-0090": {
+      "kind": "expense",
+      "recurring": "streamflix-monthly"
+    },
+    "txn-p13-cc-01-0091": {
+      "kind": "expense",
+      "recurring": "streamflix-monthly"
+    },
+    "txn-p13-cc-01-0092": {
+      "kind": "expense",
+      "recurring": "streamflix-monthly"
+    },
+    "txn-p13-cc-01-0093": {
+      "kind": "expense",
+      "recurring": "streamflix-monthly"
+    },
+    "txn-p13-cc-01-0094": {
+      "kind": "expense",
+      "recurring": "athletic-club-monthly"
+    },
+    "txn-p13-cc-01-0095": {
+      "kind": "expense",
+      "recurring": "athletic-club-monthly"
+    },
+    "txn-p13-cc-01-0096": {
+      "kind": "expense",
+      "recurring": "athletic-club-monthly"
+    },
+    "txn-p13-cc-01-0097": {
+      "kind": "expense",
+      "recurring": "athletic-club-monthly"
+    },
+    "txn-p13-cc-01-0098": {
+      "kind": "expense",
+      "recurring": "athletic-club-monthly"
+    },
+    "txn-p13-cc-01-0099": {
+      "kind": "expense",
+      "recurring": "athletic-club-monthly"
+    },
+    "txn-p13-cc-01-0100": {
+      "kind": "expense"
+    },
+    "txn-p13-cc-01-0101": {
+      "kind": "expense"
+    },
+    "txn-p13-cc-01-0102": {
+      "kind": "expense",
+      "notable": true
+    },
+    "txn-p13-cc-01-0103": {
+      "kind": "expense",
+      "possible_duplicate_of": "txn-p13-cc-01-0104"
+    },
+    "txn-p13-cc-01-0104": {
+      "kind": "expense",
+      "possible_duplicate_of": "txn-p13-cc-01-0103"
+    },
+    "txn-p13-cc-01-0105": {
+      "kind": "internal_transfer",
+      "transfer_pair": "txn-p13-chk-01-0051"
+    },
+    "txn-p13-cc-01-0106": {
+      "kind": "internal_transfer",
+      "transfer_pair": "txn-p13-chk-01-0052"
+    },
+    "txn-p13-cc-01-0107": {
+      "kind": "internal_transfer",
+      "transfer_pair": "txn-p13-chk-01-0053"
+    },
+    "txn-p13-cc-01-0108": {
+      "kind": "internal_transfer",
+      "transfer_pair": "txn-p13-chk-01-0054"
+    },
+    "txn-p13-cc-01-0109": {
+      "kind": "internal_transfer",
+      "transfer_pair": "txn-p13-chk-01-0055"
+    },
+    "txn-p13-cc-01-0110": {
+      "kind": "internal_transfer",
+      "transfer_pair": "txn-p13-chk-01-0056"
+    },
+    "txn-p13-cc-01-0111": {
+      "kind": "authorization_hold"
+    },
+    "txn-p13-cc-01-0112": {
+      "kind": "expense"
+    },
+    "txn-p13-chk-01-0001": {
+      "kind": "income",
+      "recurring": "payroll-semimonthly"
+    },
+    "txn-p13-chk-01-0002": {
+      "kind": "income",
+      "recurring": "payroll-semimonthly"
+    },
+    "txn-p13-chk-01-0003": {
+      "kind": "income",
+      "recurring": "payroll-semimonthly"
+    },
+    "txn-p13-chk-01-0004": {
+      "kind": "income",
+      "recurring": "payroll-semimonthly"
+    },
+    "txn-p13-chk-01-0005": {
+      "kind": "income",
+      "recurring": "payroll-semimonthly"
+    },
+    "txn-p13-chk-01-0006": {
+      "kind": "income",
+      "recurring": "payroll-semimonthly"
+    },
+    "txn-p13-chk-01-0007": {
+      "kind": "income",
+      "recurring": "payroll-semimonthly"
+    },
+    "txn-p13-chk-01-0008": {
+      "kind": "income",
+      "recurring": "payroll-semimonthly"
+    },
+    "txn-p13-chk-01-0009": {
+      "kind": "income",
+      "recurring": "payroll-semimonthly"
+    },
+    "txn-p13-chk-01-0010": {
+      "kind": "income",
+      "recurring": "payroll-semimonthly"
+    },
+    "txn-p13-chk-01-0011": {
+      "kind": "income",
+      "recurring": "payroll-semimonthly"
+    },
+    "txn-p13-chk-01-0012": {
+      "kind": "income",
+      "recurring": "payroll-semimonthly"
+    },
+    "txn-p13-chk-01-0013": {
+      "kind": "income"
+    },
+    "txn-p13-chk-01-0014": {
+      "kind": "expense",
+      "recurring": "mortgage-monthly"
+    },
+    "txn-p13-chk-01-0015": {
+      "kind": "expense",
+      "recurring": "mortgage-monthly"
+    },
+    "txn-p13-chk-01-0016": {
+      "kind": "expense",
+      "recurring": "mortgage-monthly"
+    },
+    "txn-p13-chk-01-0017": {
+      "kind": "expense",
+      "recurring": "mortgage-monthly"
+    },
+    "txn-p13-chk-01-0018": {
+      "kind": "expense",
+      "recurring": "mortgage-monthly"
+    },
+    "txn-p13-chk-01-0019": {
+      "kind": "expense",
+      "recurring": "mortgage-monthly"
+    },
+    "txn-p13-chk-01-0020": {
+      "kind": "expense",
+      "recurring": "auto-loan-monthly"
+    },
+    "txn-p13-chk-01-0021": {
+      "kind": "expense",
+      "recurring": "auto-loan-monthly"
+    },
+    "txn-p13-chk-01-0022": {
+      "kind": "expense",
+      "recurring": "auto-loan-monthly"
+    },
+    "txn-p13-chk-01-0023": {
+      "kind": "expense",
+      "recurring": "auto-loan-monthly"
+    },
+    "txn-p13-chk-01-0024": {
+      "kind": "expense",
+      "recurring": "auto-loan-monthly"
+    },
+    "txn-p13-chk-01-0025": {
+      "kind": "expense",
+      "recurring": "auto-loan-monthly"
+    },
+    "txn-p13-chk-01-0026": {
+      "kind": "expense",
+      "recurring": "insurance-monthly"
+    },
+    "txn-p13-chk-01-0027": {
+      "kind": "expense",
+      "recurring": "insurance-monthly"
+    },
+    "txn-p13-chk-01-0028": {
+      "kind": "expense",
+      "recurring": "insurance-monthly"
+    },
+    "txn-p13-chk-01-0029": {
+      "kind": "expense",
+      "recurring": "insurance-monthly"
+    },
+    "txn-p13-chk-01-0030": {
+      "kind": "expense",
+      "recurring": "insurance-monthly"
+    },
+    "txn-p13-chk-01-0031": {
+      "kind": "expense",
+      "recurring": "insurance-monthly"
+    },
+    "txn-p13-chk-01-0032": {
+      "kind": "expense",
+      "recurring": "utility-power-monthly"
+    },
+    "txn-p13-chk-01-0033": {
+      "kind": "expense",
+      "recurring": "utility-power-monthly"
+    },
+    "txn-p13-chk-01-0034": {
+      "kind": "expense",
+      "recurring": "utility-power-monthly"
+    },
+    "txn-p13-chk-01-0035": {
+      "kind": "expense",
+      "recurring": "utility-power-monthly"
+    },
+    "txn-p13-chk-01-0036": {
+      "kind": "expense",
+      "recurring": "utility-power-monthly"
+    },
+    "txn-p13-chk-01-0037": {
+      "kind": "expense",
+      "recurring": "utility-power-monthly"
+    },
+    "txn-p13-chk-01-0038": {
+      "kind": "internal_transfer",
+      "recurring": "brokerage-transfer-monthly",
+      "transfer_pair": "txn-p13-brk-01-0001"
+    },
+    "txn-p13-chk-01-0039": {
+      "kind": "internal_transfer",
+      "recurring": "savings-transfer-monthly",
+      "transfer_pair": "txn-p13-sav-01-0001"
+    },
+    "txn-p13-chk-01-0040": {
+      "kind": "internal_transfer",
+      "recurring": "brokerage-transfer-monthly",
+      "transfer_pair": "txn-p13-brk-01-0002"
+    },
+    "txn-p13-chk-01-0041": {
+      "kind": "internal_transfer",
+      "recurring": "savings-transfer-monthly",
+      "transfer_pair": "txn-p13-sav-01-0002"
+    },
+    "txn-p13-chk-01-0042": {
+      "kind": "internal_transfer",
+      "recurring": "brokerage-transfer-monthly",
+      "transfer_pair": "txn-p13-brk-01-0003"
+    },
+    "txn-p13-chk-01-0043": {
+      "kind": "internal_transfer",
+      "recurring": "savings-transfer-monthly",
+      "transfer_pair": "txn-p13-sav-01-0003"
+    },
+    "txn-p13-chk-01-0044": {
+      "kind": "internal_transfer",
+      "recurring": "brokerage-transfer-monthly",
+      "transfer_pair": "txn-p13-brk-01-0004"
+    },
+    "txn-p13-chk-01-0045": {
+      "kind": "internal_transfer",
+      "recurring": "savings-transfer-monthly",
+      "transfer_pair": "txn-p13-sav-01-0004"
+    },
+    "txn-p13-chk-01-0046": {
+      "kind": "internal_transfer",
+      "recurring": "brokerage-transfer-monthly",
+      "transfer_pair": "txn-p13-brk-01-0005"
+    },
+    "txn-p13-chk-01-0047": {
+      "kind": "internal_transfer",
+      "recurring": "savings-transfer-monthly",
+      "transfer_pair": "txn-p13-sav-01-0005"
+    },
+    "txn-p13-chk-01-0048": {
+      "kind": "internal_transfer",
+      "recurring": "brokerage-transfer-monthly",
+      "transfer_pair": "txn-p13-brk-01-0006"
+    },
+    "txn-p13-chk-01-0049": {
+      "kind": "internal_transfer",
+      "recurring": "savings-transfer-monthly",
+      "transfer_pair": "txn-p13-sav-01-0006"
+    },
+    "txn-p13-chk-01-0050": {
+      "kind": "internal_transfer",
+      "transfer_pair": "txn-p13-brk-01-0007"
+    },
+    "txn-p13-chk-01-0051": {
+      "kind": "internal_transfer",
+      "transfer_pair": "txn-p13-cc-01-0105"
+    },
+    "txn-p13-chk-01-0052": {
+      "kind": "internal_transfer",
+      "transfer_pair": "txn-p13-cc-01-0106"
+    },
+    "txn-p13-chk-01-0053": {
+      "kind": "internal_transfer",
+      "transfer_pair": "txn-p13-cc-01-0107"
+    },
+    "txn-p13-chk-01-0054": {
+      "kind": "internal_transfer",
+      "transfer_pair": "txn-p13-cc-01-0108"
+    },
+    "txn-p13-chk-01-0055": {
+      "kind": "internal_transfer",
+      "transfer_pair": "txn-p13-cc-01-0109"
+    },
+    "txn-p13-chk-01-0056": {
+      "kind": "internal_transfer",
+      "transfer_pair": "txn-p13-cc-01-0110"
+    },
+    "txn-p13-sav-01-0001": {
+      "kind": "internal_transfer",
+      "transfer_pair": "txn-p13-chk-01-0039"
+    },
+    "txn-p13-sav-01-0002": {
+      "kind": "internal_transfer",
+      "transfer_pair": "txn-p13-chk-01-0041"
+    },
+    "txn-p13-sav-01-0003": {
+      "kind": "internal_transfer",
+      "transfer_pair": "txn-p13-chk-01-0043"
+    },
+    "txn-p13-sav-01-0004": {
+      "kind": "internal_transfer",
+      "transfer_pair": "txn-p13-chk-01-0045"
+    },
+    "txn-p13-sav-01-0005": {
+      "kind": "internal_transfer",
+      "transfer_pair": "txn-p13-chk-01-0047"
+    },
+    "txn-p13-sav-01-0006": {
+      "kind": "internal_transfer",
+      "transfer_pair": "txn-p13-chk-01-0049"
+    },
+    "txn-p13-sav-01-0007": {
+      "kind": "interest",
+      "recurring": "interest-monthly"
+    },
+    "txn-p13-sav-01-0008": {
+      "kind": "interest",
+      "recurring": "interest-monthly"
+    },
+    "txn-p13-sav-01-0009": {
+      "kind": "interest",
+      "recurring": "interest-monthly"
+    },
+    "txn-p13-sav-01-0010": {
+      "kind": "interest",
+      "recurring": "interest-monthly"
+    },
+    "txn-p13-sav-01-0011": {
+      "kind": "interest",
+      "recurring": "interest-monthly"
+    }
+  }
+}

@@ -1,0 +1,84 @@
+{
+  "notice": "FICTIONAL study profile metadata (synthetic customer).",
+  "profile_id": "p02",
+  "number": 2,
+  "title": "Recent graduate",
+  "summary": "Monthly salary, student loan, few transactions",
+  "stress_features": [
+    "checking only",
+    "student loan",
+    "few transactions"
+  ],
+  "account_labels": {
+    "sbx-p02-chk-01": "checking-usd"
+  },
+  "account_nouns": {
+    "checking-usd": "checking account"
+  },
+  "account_types": {
+    "checking-usd": "CHECKING"
+  },
+  "account_currencies": {
+    "checking-usd": "USD"
+  },
+  "groups": {
+    "primary_checking": {
+      "accounts": [
+        "checking-usd"
+      ],
+      "phrase": "checking account"
+    },
+    "deposit_usd": {
+      "accounts": [
+        "checking-usd"
+      ],
+      "phrase": "checking account"
+    },
+    "spend": {
+      "accounts": [
+        "checking-usd"
+      ],
+      "phrase": "checking account"
+    },
+    "checking_spend": {
+      "accounts": [
+        "checking-usd"
+      ],
+      "phrase": "checking account"
+    },
+    "all_usd": {
+      "accounts": [
+        "checking-usd"
+      ],
+      "phrase": "checking account"
+    },
+    "duplicates": {
+      "accounts": [
+        "checking-usd"
+      ],
+      "phrase": "checking account"
+    },
+    "all": {
+      "accounts": [
+        "checking-usd"
+      ],
+      "phrase": "accounts"
+    }
+  },
+  "notable_charge": {
+    "account": "checking-usd",
+    "date": "2026-09-14",
+    "month": "2026-09",
+    "amount": "1149.00",
+    "transactionId": "txn-p02-chk-01-0064",
+    "description": "DEBIT CARD PURCHASE BYTEHAUS ELECTRONICS",
+    "account_phrase": "checking account"
+  },
+  "protected_terms": [
+    "Riley",
+    "Ashdown",
+    "102 Example Court",
+    "riley.ashdown",
+    "sbx-cust-0002"
+  ]
+}

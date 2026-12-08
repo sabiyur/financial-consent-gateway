@@ -1,0 +1,1018 @@
+{
+  "notice": "FICTIONAL TEST DATA. Sandbox Bank, its customer, all names, addresses, phone numbers, tax IDs, account numbers, routing numbers, merchants, balances, and transactions are synthetic and do not refer to any real person, business, or financial institution.",
+  "institution": {
+    "name": "Sandbox Bank (FICTIONAL)",
+    "fdxVersion": "6.x (modeled)"
+  },
+  "asOf": "2026-11-28T23:59:00Z",
+  "periodStart": "2026-06-01",
+  "customer": {
+    "customerId": "sbx-cust-0020",
+    "name": {
+      "first": "Parker",
+      "middle": null,
+      "last": "Ellingsworth",
+      "suffix": null,
+      "prefix": null
+    },
+    "dateOfBirth": "1983-04-17",
+    "taxId": "000-20-4020",
+    "taxIdCountry": "US",
+    "email": [
+      "parker.ellingsworth@example.com"
+    ],
+    "addresses": [
+      {
+        "line1": "120 Example Commons",
+        "line2": null,
+        "line3": null,
+        "city": "Sandbox City",
+        "region": "CA",
+        "postalCode": "90020",
+        "country": "US",
+        "type": "HOME",
+        "primary": true
+      }
+    ],
+    "telephones": [
+      {
+        "type": "CELL",
+        "country": "1",
+        "number": "2025550120",
+        "network": "CELLULAR",
+        "primary": true
+      }
+    ]
+  },
+  "accounts": [
+    {
+      "accountId": "sbx-p20-chk-01",
+      "accountCategory": "DEPOSIT_ACCOUNT",
+      "accountType": "CHECKING",
+      "accountNumberDisplay": "xxxx7576",
+      "productName": "Sandbox Everyday Checking",
+      "productId": "SBX-CHK-STD",
+      "nickname": "Checking Account",
+      "status": "OPEN",
+      "currency": {
+        "currencyCode": "USD"
+      },
+      "balanceAsOf": "2026-11-28T23:59:00Z",
+      "fullAccountNumber": "40202877576",
+      "paymentNetworks": [
+        {
+          "bankId": "990200017",
+          "identifier": "40202877576",
+          "type": "US_ACH",
+          "transferIn": true,
+          "transferOut": true
+        },
+        {
+          "bankId": "990200025",
+          "identifier": "40202877576",
+          "type": "US_FEDWIRE",
+          "transferIn": true,
+          "transferOut": true
+        }
+      ],
+      "currentBalance": "22190.56",
+      "availableBalance": "22132.36"
+    },
+    {
+      "accountId": "sbx-p20-chk-02",
+      "accountCategory": "DEPOSIT_ACCOUNT",
+      "accountType": "CHECKING",
+      "accountNumberDisplay": "xxxx5688",
+      "productName": "Sandbox Joint Checking",
+      "productId": "SBX-CHK-STD",
+      "nickname": "Joint",
+      "status": "CLOSED",
+      "currency": {
+        "currencyCode": "USD"
+      },
+      "balanceAsOf": "2026-11-28T23:59:00Z",
+      "fullAccountNumber": "40209885688",
+      "paymentNetworks": [
+        {
+          "bankId": "990200017",
+          "identifier": "40209885688",
+          "type": "US_ACH",
+          "transferIn": true,
+          "transferOut": true
+        },
+        {
+          "bankId": "990200025",
+          "identifier": "40209885688",
+          "type": "US_FEDWIRE",
+          "transferIn": true,
+          "transferOut": true
+        }
+      ],
+      "currentBalance": "0.00",
+      "availableBalance": "0.00"
+    }
+  ],
+  "transactions": [
+    {
+      "accountId": "sbx-p20-chk-01",
+      "accountCategory": "DEPOSIT_ACCOUNT",
+      "transactionId": "txn-p20-chk-01-0049",
+      "transactionTimestamp": "2026-06-05T19:45:00Z",
+      "description": "DEBIT CARD PURCHASE LUNA TAQUERIA",
+      "debitCreditMemo": "DEBIT",
+      "status": "POSTED",
+      "amount": "33.14",
+      "postedTimestamp": "2026-06-05T19:45:00Z"
+    },
+    {
+      "accountId": "sbx-p20-chk-01",
+      "accountCategory": "DEPOSIT_ACCOUNT",
+      "transactionId": "txn-p20-chk-01-0050",
+      "transactionTimestamp": "2026-06-19T19:45:00Z",
+      "description": "DEBIT CARD PURCHASE BLUE DOOR BISTRO",
+      "debitCreditMemo": "DEBIT",
+      "status": "POSTED",
+      "amount": "19.67",
+      "postedTimestamp": "2026-06-19T19:45:00Z"
+    },
+    {
+      "accountId": "sbx-p20-chk-01",
+      "accountCategory": "DEPOSIT_ACCOUNT",
+      "transactionId": "txn-p20-chk-01-0016",
+      "transactionTimestamp": "2026-06-20T08:00:00Z",
+      "description": "ACH DEBIT NOVA MOBILE WIRELESS",
+      "debitCreditMemo": "DEBIT",
+      "status": "POSTED",
+      "amount": "55.00",
+      "postedTimestamp": "2026-06-20T08:00:00Z"
+    },
+    {
+      "accountId": "sbx-p20-chk-01",
+      "accountCategory": "DEPOSIT_ACCOUNT",
+      "transactionId": "txn-p20-chk-01-0001",
+      "transactionTimestamp": "2026-07-01T06:00:00Z",
+      "description": "ACH DEPOSIT CRESTVIEW ENGINEERING PAYROLL",
+      "debitCreditMemo": "CREDIT",
+      "status": "POSTED",
+      "amount": "3050.00",
+      "postedTimestamp": "2026-07-01T06:00:00Z"
+    },
+    {
+      "accountId": "sbx-p20-chk-01",
+      "accountCategory": "DEPOSIT_ACCOUNT",
+      "transactionId": "txn-p20-chk-01-0011",
+      "transactionTimestamp": "2026-07-02T09:15:00Z",
+      "description": "ONLINE TRANSFER FROM JOINT CHECKING ACCOUNT xxxx5688",
+      "debitCreditMemo": "CREDIT",
+      "status": "POSTED",
+      "amount": "4000.00",
+      "postedTimestamp": "2026-07-02T09:15:00Z"
+    },
+    {
+      "accountId": "sbx-p20-chk-01",
+      "accountCategory": "DEPOSIT_ACCOUNT",
+      "transactionId": "txn-p20-chk-01-0026",
+      "transactionTimestamp": "2026-07-09T14:00:00Z",
+      "description": "BAXTER AND REID FAMILY LAW LLP RETAINER",
+      "debitCreditMemo": "DEBIT",
+      "status": "POSTED",
+      "amount": "3000.00",
+      "postedTimestamp": "2026-07-09T14:00:00Z"
+    },
+    {
+      "accountId": "sbx-p20-chk-01",
+      "accountCategory": "DEPOSIT_ACCOUNT",
+      "transactionId": "txn-p20-chk-01-0002",
+      "transactionTimestamp": "2026-07-15T06:00:00Z",
+      "description": "ACH DEPOSIT CRESTVIEW ENGINEERING PAYROLL",
+      "debitCreditMemo": "CREDIT",
+      "status": "POSTED",
+      "amount": "3050.00",
+      "postedTimestamp": "2026-07-15T06:00:00Z"
+    },
+    {
+      "accountId": "sbx-p20-chk-01",
+      "accountCategory": "DEPOSIT_ACCOUNT",
+      "transactionId": "txn-p20-chk-01-0051",
+      "transactionTimestamp": "2026-07-17T19:45:00Z",
+      "description": "DEBIT CARD PURCHASE LUNA TAQUERIA",
+      "debitCreditMemo": "DEBIT",
+      "status": "POSTED",
+      "amount": "35.07",
+      "postedTimestamp": "2026-07-17T19:45:00Z"
+    },
+    {
+      "accountId": "sbx-p20-chk-01",
+      "accountCategory": "DEPOSIT_ACCOUNT",
+      "transactionId": "txn-p20-chk-01-0017",
+      "transactionTimestamp": "2026-07-20T08:00:00Z",
+      "description": "ACH DEBIT NOVA MOBILE WIRELESS",
+      "debitCreditMemo": "DEBIT",
+      "status": "POSTED",
+      "amount": "55.00",
+      "postedTimestamp": "2026-07-20T08:00:00Z"
+    },
+    {
+      "accountId": "sbx-p20-chk-01",
+      "accountCategory": "DEPOSIT_ACCOUNT",
+      "transactionId": "txn-p20-chk-01-0030",
+      "transactionTimestamp": "2026-07-28T12:00:00Z",
+      "description": "SWIFTMOVE MOVING CO",
+      "debitCreditMemo": "DEBIT",
+      "status": "POSTED",
+      "amount": "1250.00",
+      "postedTimestamp": "2026-07-28T12:00:00Z"
+    },
+    {
+      "accountId": "sbx-p20-chk-01",
+      "accountCategory": "DEPOSIT_ACCOUNT",
+      "transactionId": "txn-p20-chk-01-0031",
+      "transactionTimestamp": "2026-07-30T12:00:00Z",
+      "description": "ROADRUNNER TRUCK RENTAL",
+      "debitCreditMemo": "DEBIT",
+      "status": "POSTED",
+      "amount": "189.00",
+      "postedTimestamp": "2026-07-30T12:00:00Z"
+    },
+    {
+      "accountId": "sbx-p20-chk-01",
+      "accountCategory": "DEPOSIT_ACCOUNT",
+      "transactionId": "txn-p20-chk-01-0003",
+      "transactionTimestamp": "2026-08-01T06:00:00Z",
+      "description": "ACH DEPOSIT CRESTVIEW ENGINEERING PAYROLL",
+      "debitCreditMemo": "CREDIT",
+      "status": "POSTED",
+      "amount": "3050.00",
+      "postedTimestamp": "2026-08-01T06:00:00Z"
+    },
+    {
+      "accountId": "sbx-p20-chk-01",
+      "accountCategory": "DEPOSIT_ACCOUNT",
+      "transactionId": "txn-p20-chk-01-0012",
+      "transactionTimestamp": "2026-08-01T08:00:00Z",
+      "description": "ACH DEBIT PARKVIEW LOFTS APARTMENTS RENT",
+      "debitCreditMemo": "DEBIT",
+      "status": "POSTED",
+      "amount": "1680.00",
+      "postedTimestamp": "2026-08-01T08:00:00Z"
+    },
+    {
+      "accountId": "sbx-p20-chk-01",
+      "accountCategory": "DEPOSIT_ACCOUNT",
+      "transactionId": "txn-p20-chk-01-0033",
+      "transactionTimestamp": "2026-08-02T11:05:00Z",
+      "description": "DEBIT CARD PURCHASE FRESHMART #0412",
+      "debitCreditMemo": "DEBIT",
+      "status": "POSTED",
+      "amount": "98.00",
+      "postedTimestamp": "2026-08-02T11:05:00Z"
+    },
+    {
+      "accountId": "sbx-p20-chk-01",
+      "accountCategory": "DEPOSIT_ACCOUNT",
+      "transactionId": "txn-p20-chk-01-0032",
+      "transactionTimestamp": "2026-08-02T12:00:00Z",
+      "description": "HOMEWARD HOME GOODS",
+      "debitCreditMemo": "DEBIT",
+      "status": "POSTED",
+      "amount": "642.80",
+      "postedTimestamp": "2026-08-02T12:00:00Z"
+    },
+    {
+      "accountId": "sbx-p20-chk-01",
+      "accountCategory": "DEPOSIT_ACCOUNT",
+      "transactionId": "txn-p20-chk-01-0052",
+      "transactionTimestamp": "2026-08-07T19:45:00Z",
+      "description": "DEBIT CARD PURCHASE LUNA TAQUERIA",
+      "debitCreditMemo": "DEBIT",
+      "status": "POSTED",
+      "amount": "35.19",
+      "postedTimestamp": "2026-08-07T19:45:00Z"
+    },
+    {
+      "accountId": "sbx-p20-chk-01",
+      "accountCategory": "DEPOSIT_ACCOUNT",
+      "transactionId": "txn-p20-chk-01-0022",
+      "transactionTimestamp": "2026-08-08T08:00:00Z",
+      "description": "ACH DEBIT STREAMLINE FIBER INTERNET",
+      "debitCreditMemo": "DEBIT",
+      "status": "POSTED",
+      "amount": "60.00",
+      "postedTimestamp": "2026-08-08T08:00:00Z"
+    },
+    {
+      "accountId": "sbx-p20-chk-01",
+      "accountCategory": "DEPOSIT_ACCOUNT",
+      "transactionId": "txn-p20-chk-01-0034",
+      "transactionTimestamp": "2026-08-09T11:05:00Z",
+      "description": "DEBIT CARD PURCHASE GREENGROCER CO-OP",
+      "debitCreditMemo": "DEBIT",
+      "status": "POSTED",
+      "amount": "108.36",
+      "postedTimestamp": "2026-08-09T11:05:00Z"
+    },
+    {
+      "accountId": "sbx-p20-chk-01",
+      "accountCategory": "DEPOSIT_ACCOUNT",
+      "transactionId": "txn-p20-chk-01-0027",
+      "transactionTimestamp": "2026-08-14T12:00:00Z",
+      "description": "BAXTER AND REID FAMILY LAW LLP",
+      "debitCreditMemo": "DEBIT",
+      "status": "POSTED",
+      "amount": "720.00",
+      "postedTimestamp": "2026-08-14T12:00:00Z"
+    },
+    {
+      "accountId": "sbx-p20-chk-01",
+      "accountCategory": "DEPOSIT_ACCOUNT",
+      "transactionId": "txn-p20-chk-01-0053",
+      "transactionTimestamp": "2026-08-14T19:45:00Z",
+      "description": "DEBIT CARD PURCHASE LUNA TAQUERIA",
+      "debitCreditMemo": "DEBIT",
+      "status": "POSTED",
+      "amount": "39.90",
+      "postedTimestamp": "2026-08-14T19:45:00Z"
+    },
+    {
+      "accountId": "sbx-p20-chk-01",
+      "accountCategory": "DEPOSIT_ACCOUNT",
+      "transactionId": "txn-p20-chk-01-0004",
+      "transactionTimestamp": "2026-08-15T06:00:00Z",
+      "description": "ACH DEPOSIT CRESTVIEW ENGINEERING PAYROLL",
+      "debitCreditMemo": "CREDIT",
+      "status": "POSTED",
+      "amount": "3050.00",
+      "postedTimestamp": "2026-08-15T06:00:00Z"
+    },
+    {
+      "accountId": "sbx-p20-chk-01",
+      "accountCategory": "DEPOSIT_ACCOUNT",
+      "transactionId": "txn-p20-chk-01-0035",
+      "transactionTimestamp": "2026-08-16T11:05:00Z",
+      "description": "DEBIT CARD PURCHASE VALUE SUPERMARKET #18",
+      "debitCreditMemo": "DEBIT",
+      "status": "POSTED",
+      "amount": "61.31",
+      "postedTimestamp": "2026-08-16T11:05:00Z"
+    },
+    {
+      "accountId": "sbx-p20-chk-01",
+      "accountCategory": "DEPOSIT_ACCOUNT",
+      "transactionId": "txn-p20-chk-01-0018",
+      "transactionTimestamp": "2026-08-20T08:00:00Z",
+      "description": "ACH DEBIT NOVA MOBILE WIRELESS",
+      "debitCreditMemo": "DEBIT",
+      "status": "POSTED",
+      "amount": "55.00",
+      "postedTimestamp": "2026-08-20T08:00:00Z"
+    },
+    {
+      "accountId": "sbx-p20-chk-01",
+      "accountCategory": "DEPOSIT_ACCOUNT",
+      "transactionId": "txn-p20-chk-01-0054",
+      "transactionTimestamp": "2026-08-21T19:45:00Z",
+      "description": "DEBIT CARD PURCHASE LUNA TAQUERIA",
+      "debitCreditMemo": "DEBIT",
+      "status": "POSTED",
+      "amount": "44.01",
+      "postedTimestamp": "2026-08-21T19:45:00Z"
+    },
+    {
+      "accountId": "sbx-p20-chk-01",
+      "accountCategory": "DEPOSIT_ACCOUNT",
+      "transactionId": "txn-p20-chk-01-0036",
+      "transactionTimestamp": "2026-08-23T11:05:00Z",
+      "description": "DEBIT CARD PURCHASE VALUE SUPERMARKET #18",
+      "debitCreditMemo": "DEBIT",
+      "status": "POSTED",
+      "amount": "64.34",
+      "postedTimestamp": "2026-08-23T11:05:00Z"
+    },
+    {
+      "accountId": "sbx-p20-chk-01",
+      "accountCategory": "DEPOSIT_ACCOUNT",
+      "transactionId": "txn-p20-chk-01-0037",
+      "transactionTimestamp": "2026-08-30T11:05:00Z",
+      "description": "DEBIT CARD PURCHASE VALUE SUPERMARKET #18",
+      "debitCreditMemo": "DEBIT",
+      "status": "POSTED",
+      "amount": "55.04",
+      "postedTimestamp": "2026-08-30T11:05:00Z"
+    },
+    {
+      "accountId": "sbx-p20-chk-01",
+      "accountCategory": "DEPOSIT_ACCOUNT",
+      "transactionId": "txn-p20-chk-01-0005",
+      "transactionTimestamp": "2026-09-01T06:00:00Z",
+      "description": "ACH DEPOSIT CRESTVIEW ENGINEERING PAYROLL",
+      "debitCreditMemo": "CREDIT",
+      "status": "POSTED",
+      "amount": "3050.00",
+      "postedTimestamp": "2026-09-01T06:00:00Z"
+    },
+    {
+      "accountId": "sbx-p20-chk-01",
+      "accountCategory": "DEPOSIT_ACCOUNT",
+      "transactionId": "txn-p20-chk-01-0013",
+      "transactionTimestamp": "2026-09-01T08:00:00Z",
+      "description": "ACH DEBIT PARKVIEW LOFTS APARTMENTS RENT",
+      "debitCreditMemo": "DEBIT",
+      "status": "POSTED",
+      "amount": "1680.00",
+      "postedTimestamp": "2026-09-01T08:00:00Z"
+    },
+    {
+      "accountId": "sbx-p20-chk-01",
+      "accountCategory": "DEPOSIT_ACCOUNT",
+      "transactionId": "txn-p20-chk-01-0038",
+      "transactionTimestamp": "2026-09-06T11:05:00Z",
+      "description": "DEBIT CARD PURCHASE FRESHMART #0412",
+      "debitCreditMemo": "DEBIT",
+      "status": "POSTED",
+      "amount": "47.24",
+      "postedTimestamp": "2026-09-06T11:05:00Z"
+    },
+    {
+      "accountId": "sbx-p20-chk-01",
+      "accountCategory": "DEPOSIT_ACCOUNT",
+      "transactionId": "txn-p20-chk-01-0023",
+      "transactionTimestamp": "2026-09-08T08:00:00Z",
+      "description": "ACH DEBIT STREAMLINE FIBER INTERNET",
+      "debitCreditMemo": "DEBIT",
+      "status": "POSTED",
+      "amount": "60.00",
+      "postedTimestamp": "2026-09-08T08:00:00Z"
+    },
+    {
+      "accountId": "sbx-p20-chk-01",
+      "accountCategory": "DEPOSIT_ACCOUNT",
+      "transactionId": "txn-p20-chk-01-0055",
+      "transactionTimestamp": "2026-09-11T19:45:00Z",
+      "description": "DEBIT CARD PURCHASE THE GREEN BOWL",
+      "debitCreditMemo": "DEBIT",
+      "status": "POSTED",
+      "amount": "28.11",
+      "postedTimestamp": "2026-09-11T19:45:00Z"
+    },
+    {
+      "accountId": "sbx-p20-chk-01",
+      "accountCategory": "DEPOSIT_ACCOUNT",
+      "transactionId": "txn-p20-chk-01-0039",
+      "transactionTimestamp": "2026-09-13T11:05:00Z",
+      "description": "DEBIT CARD PURCHASE GREENGROCER CO-OP",
+      "debitCreditMemo": "DEBIT",
+      "status": "POSTED",
+      "amount": "89.97",
+      "postedTimestamp": "2026-09-13T11:05:00Z"
+    },
+    {
+      "accountId": "sbx-p20-chk-01",
+      "accountCategory": "DEPOSIT_ACCOUNT",
+      "transactionId": "txn-p20-chk-01-0006",
+      "transactionTimestamp": "2026-09-15T06:00:00Z",
+      "description": "ACH DEPOSIT CRESTVIEW ENGINEERING PAYROLL",
+      "debitCreditMemo": "CREDIT",
+      "status": "POSTED",
+      "amount": "3050.00",
+      "postedTimestamp": "2026-09-15T06:00:00Z"
+    },
+    {
+      "accountId": "sbx-p20-chk-01",
+      "accountCategory": "DEPOSIT_ACCOUNT",
+      "transactionId": "txn-p20-chk-01-0019",
+      "transactionTimestamp": "2026-09-20T08:00:00Z",
+      "description": "ACH DEBIT NOVA MOBILE WIRELESS",
+      "debitCreditMemo": "DEBIT",
+      "status": "POSTED",
+      "amount": "55.00",
+      "postedTimestamp": "2026-09-20T08:00:00Z"
+    },
+    {
+      "accountId": "sbx-p20-chk-01",
+      "accountCategory": "DEPOSIT_ACCOUNT",
+      "transactionId": "txn-p20-chk-01-0040",
+      "transactionTimestamp": "2026-09-20T11:05:00Z",
+      "description": "DEBIT CARD PURCHASE VALUE SUPERMARKET #18",
+      "debitCreditMemo": "DEBIT",
+      "status": "POSTED",
+      "amount": "52.63",
+      "postedTimestamp": "2026-09-20T11:05:00Z"
+    },
+    {
+      "accountId": "sbx-p20-chk-01",
+      "accountCategory": "DEPOSIT_ACCOUNT",
+      "transactionId": "txn-p20-chk-01-0041",
+      "transactionTimestamp": "2026-09-27T11:05:00Z",
+      "description": "DEBIT CARD PURCHASE VALUE SUPERMARKET #18",
+      "debitCreditMemo": "DEBIT",
+      "status": "POSTED",
+      "amount": "65.79",
+      "postedTimestamp": "2026-09-27T11:05:00Z"
+    },
+    {
+      "accountId": "sbx-p20-chk-01",
+      "accountCategory": "DEPOSIT_ACCOUNT",
+      "transactionId": "txn-p20-chk-01-0028",
+      "transactionTimestamp": "2026-09-29T12:00:00Z",
+      "description": "BAXTER AND REID FAMILY LAW LLP",
+      "debitCreditMemo": "DEBIT",
+      "status": "POSTED",
+      "amount": "860.00",
+      "postedTimestamp": "2026-09-29T12:00:00Z"
+    },
+    {
+      "accountId": "sbx-p20-chk-01",
+      "accountCategory": "DEPOSIT_ACCOUNT",
+      "transactionId": "txn-p20-chk-01-0007",
+      "transactionTimestamp": "2026-10-01T06:00:00Z",
+      "description": "ACH DEPOSIT CRESTVIEW ENGINEERING PAYROLL",
+      "debitCreditMemo": "CREDIT",
+      "status": "POSTED",
+      "amount": "3050.00",
+      "postedTimestamp": "2026-10-01T06:00:00Z"
+    },
+    {
+      "accountId": "sbx-p20-chk-01",
+      "accountCategory": "DEPOSIT_ACCOUNT",
+      "transactionId": "txn-p20-chk-01-0014",
+      "transactionTimestamp": "2026-10-01T08:00:00Z",
+      "description": "ACH DEBIT PARKVIEW LOFTS APARTMENTS RENT",
+      "debitCreditMemo": "DEBIT",
+      "status": "POSTED",
+      "amount": "1680.00",
+      "postedTimestamp": "2026-10-01T08:00:00Z"
+    },
+    {
+      "accountId": "sbx-p20-chk-01",
+      "accountCategory": "DEPOSIT_ACCOUNT",
+      "transactionId": "txn-p20-chk-01-0056",
+      "transactionTimestamp": "2026-10-02T19:45:00Z",
+      "description": "DEBIT CARD PURCHASE THE GREEN BOWL",
+      "debitCreditMemo": "DEBIT",
+      "status": "POSTED",
+      "amount": "21.93",
+      "postedTimestamp": "2026-10-02T19:45:00Z"
+    },
+    {
+      "accountId": "sbx-p20-chk-01",
+      "accountCategory": "DEPOSIT_ACCOUNT",
+      "transactionId": "txn-p20-chk-01-0042",
+      "transactionTimestamp": "2026-10-04T11:05:00Z",
+      "description": "DEBIT CARD PURCHASE GREENGROCER CO-OP",
+      "debitCreditMemo": "DEBIT",
+      "status": "POSTED",
+      "amount": "74.54",
+      "postedTimestamp": "2026-10-04T11:05:00Z"
+    },
+    {
+      "accountId": "sbx-p20-chk-01",
+      "accountCategory": "DEPOSIT_ACCOUNT",
+      "transactionId": "txn-p20-chk-01-0024",
+      "transactionTimestamp": "2026-10-08T08:00:00Z",
+      "description": "ACH DEBIT STREAMLINE FIBER INTERNET",
+      "debitCreditMemo": "DEBIT",
+      "status": "POSTED",
+      "amount": "60.00",
+      "postedTimestamp": "2026-10-08T08:00:00Z"
+    },
+    {
+      "accountId": "sbx-p20-chk-01",
+      "accountCategory": "DEPOSIT_ACCOUNT",
+      "transactionId": "txn-p20-chk-01-0043",
+      "transactionTimestamp": "2026-10-11T11:05:00Z",
+      "description": "DEBIT CARD PURCHASE VALUE SUPERMARKET #18",
+      "debitCreditMemo": "DEBIT",
+      "status": "POSTED",
+      "amount": "89.02",
+      "postedTimestamp": "2026-10-11T11:05:00Z"
+    },
+    {
+      "accountId": "sbx-p20-chk-01",
+      "accountCategory": "DEPOSIT_ACCOUNT",
+      "transactionId": "txn-p20-chk-01-0008",
+      "transactionTimestamp": "2026-10-15T06:00:00Z",
+      "description": "ACH DEPOSIT CRESTVIEW ENGINEERING PAYROLL",
+      "debitCreditMemo": "CREDIT",
+      "status": "POSTED",
+      "amount": "3050.00",
+      "postedTimestamp": "2026-10-15T06:00:00Z"
+    },
+    {
+      "accountId": "sbx-p20-chk-01",
+      "accountCategory": "DEPOSIT_ACCOUNT",
+      "transactionId": "txn-p20-chk-01-0044",
+      "transactionTimestamp": "2026-10-18T11:05:00Z",
+      "description": "DEBIT CARD PURCHASE FRESHMART #0412",
+      "debitCreditMemo": "DEBIT",
+      "status": "POSTED",
+      "amount": "75.64",
+      "postedTimestamp": "2026-10-18T11:05:00Z"
+    },
+    {
+      "accountId": "sbx-p20-chk-01",
+      "accountCategory": "DEPOSIT_ACCOUNT",
+      "transactionId": "txn-p20-chk-01-0020",
+      "transactionTimestamp": "2026-10-20T08:00:00Z",
+      "description": "ACH DEBIT NOVA MOBILE WIRELESS",
+      "debitCreditMemo": "DEBIT",
+      "status": "POSTED",
+      "amount": "55.00",
+      "postedTimestamp": "2026-10-20T08:00:00Z"
+    },
+    {
+      "accountId": "sbx-p20-chk-01",
+      "accountCategory": "DEPOSIT_ACCOUNT",
+      "transactionId": "txn-p20-chk-01-0057",
+      "transactionTimestamp": "2026-10-23T19:45:00Z",
+      "description": "DEBIT CARD PURCHASE BLUE DOOR BISTRO",
+      "debitCreditMemo": "DEBIT",
+      "status": "POSTED",
+      "amount": "31.54",
+      "postedTimestamp": "2026-10-23T19:45:00Z"
+    },
+    {
+      "accountId": "sbx-p20-chk-01",
+      "accountCategory": "DEPOSIT_ACCOUNT",
+      "transactionId": "txn-p20-chk-01-0058",
+      "transactionTimestamp": "2026-10-30T19:45:00Z",
+      "description": "DEBIT CARD PURCHASE BLUE DOOR BISTRO",
+      "debitCreditMemo": "DEBIT",
+      "status": "POSTED",
+      "amount": "32.60",
+      "postedTimestamp": "2026-10-30T19:45:00Z"
+    },
+    {
+      "accountId": "sbx-p20-chk-01",
+      "accountCategory": "DEPOSIT_ACCOUNT",
+      "transactionId": "txn-p20-chk-01-0009",
+      "transactionTimestamp": "2026-11-01T06:00:00Z",
+      "description": "ACH DEPOSIT CRESTVIEW ENGINEERING PAYROLL",
+      "debitCreditMemo": "CREDIT",
+      "status": "POSTED",
+      "amount": "3050.00",
+      "postedTimestamp": "2026-11-01T06:00:00Z"
+    },
+    {
+      "accountId": "sbx-p20-chk-01",
+      "accountCategory": "DEPOSIT_ACCOUNT",
+      "transactionId": "txn-p20-chk-01-0015",
+      "transactionTimestamp": "2026-11-01T08:00:00Z",
+      "description": "ACH DEBIT PARKVIEW LOFTS APARTMENTS RENT",
+      "debitCreditMemo": "DEBIT",
+      "status": "POSTED",
+      "amount": "1680.00",
+      "postedTimestamp": "2026-11-01T08:00:00Z"
+    },
+    {
+      "accountId": "sbx-p20-chk-01",
+      "accountCategory": "DEPOSIT_ACCOUNT",
+      "transactionId": "txn-p20-chk-01-0045",
+      "transactionTimestamp": "2026-11-01T11:05:00Z",
+      "description": "DEBIT CARD PURCHASE GREENGROCER CO-OP",
+      "debitCreditMemo": "DEBIT",
+      "status": "POSTED",
+      "amount": "86.58",
+      "postedTimestamp": "2026-11-01T11:05:00Z"
+    },
+    {
+      "accountId": "sbx-p20-chk-01",
+      "accountCategory": "DEPOSIT_ACCOUNT",
+      "transactionId": "txn-p20-chk-01-0061",
+      "transactionTimestamp": "2026-11-03T09:15:00Z",
+      "description": "ONLINE TRANSFER FROM JOINT CHECKING ACCOUNT xxxx5688",
+      "debitCreditMemo": "CREDIT",
+      "status": "POSTED",
+      "amount": "2081.43",
+      "postedTimestamp": "2026-11-03T09:15:00Z"
+    },
+    {
+      "accountId": "sbx-p20-chk-01",
+      "accountCategory": "DEPOSIT_ACCOUNT",
+      "transactionId": "txn-p20-chk-01-0059",
+      "transactionTimestamp": "2026-11-06T19:45:00Z",
+      "description": "DEBIT CARD PURCHASE BLUE DOOR BISTRO",
+      "debitCreditMemo": "DEBIT",
+      "status": "POSTED",
+      "amount": "18.89",
+      "postedTimestamp": "2026-11-06T19:45:00Z"
+    },
+    {
+      "accountId": "sbx-p20-chk-01",
+      "accountCategory": "DEPOSIT_ACCOUNT",
+      "transactionId": "txn-p20-chk-01-0025",
+      "transactionTimestamp": "2026-11-08T08:00:00Z",
+      "description": "ACH DEBIT STREAMLINE FIBER INTERNET",
+      "debitCreditMemo": "DEBIT",
+      "status": "POSTED",
+      "amount": "60.00",
+      "postedTimestamp": "2026-11-08T08:00:00Z"
+    },
+    {
+      "accountId": "sbx-p20-chk-01",
+      "accountCategory": "DEPOSIT_ACCOUNT",
+      "transactionId": "txn-p20-chk-01-0046",
+      "transactionTimestamp": "2026-11-08T11:05:00Z",
+      "description": "DEBIT CARD PURCHASE GREENGROCER CO-OP",
+      "debitCreditMemo": "DEBIT",
+      "status": "POSTED",
+      "amount": "100.99",
+      "postedTimestamp": "2026-11-08T11:05:00Z"
+    },
+    {
+      "accountId": "sbx-p20-chk-01",
+      "accountCategory": "DEPOSIT_ACCOUNT",
+      "transactionId": "txn-p20-chk-01-0029",
+      "transactionTimestamp": "2026-11-13T12:00:00Z",
+      "description": "BAXTER AND REID FAMILY LAW LLP",
+      "debitCreditMemo": "DEBIT",
+      "status": "POSTED",
+      "amount": "910.00",
+      "postedTimestamp": "2026-11-13T12:00:00Z"
+    },
+    {
+      "accountId": "sbx-p20-chk-01",
+      "accountCategory": "DEPOSIT_ACCOUNT",
+      "transactionId": "txn-p20-chk-01-0060",
+      "transactionTimestamp": "2026-11-13T19:45:00Z",
+      "description": "DEBIT CARD PURCHASE SAKURA RAMEN HOUSE",
+      "debitCreditMemo": "DEBIT",
+      "status": "POSTED",
+      "amount": "24.85",
+      "postedTimestamp": "2026-11-13T19:45:00Z"
+    },
+    {
+      "accountId": "sbx-p20-chk-01",
+      "accountCategory": "DEPOSIT_ACCOUNT",
+      "transactionId": "txn-p20-chk-01-0010",
+      "transactionTimestamp": "2026-11-15T06:00:00Z",
+      "description": "ACH DEPOSIT CRESTVIEW ENGINEERING PAYROLL",
+      "debitCreditMemo": "CREDIT",
+      "status": "POSTED",
+      "amount": "3050.00",
+      "postedTimestamp": "2026-11-15T06:00:00Z"
+    },
+    {
+      "accountId": "sbx-p20-chk-01",
+      "accountCategory": "DEPOSIT_ACCOUNT",
+      "transactionId": "txn-p20-chk-01-0047",
+      "transactionTimestamp": "2026-11-15T11:05:00Z",
+      "description": "DEBIT CARD PURCHASE VALUE SUPERMARKET #18",
+      "debitCreditMemo": "DEBIT",
+      "status": "POSTED",
+      "amount": "89.57",
+      "postedTimestamp": "2026-11-15T11:05:00Z"
+    },
+    {
+      "accountId": "sbx-p20-chk-01",
+      "accountCategory": "DEPOSIT_ACCOUNT",
+      "transactionId": "txn-p20-chk-01-0021",
+      "transactionTimestamp": "2026-11-20T08:00:00Z",
+      "description": "ACH DEBIT NOVA MOBILE WIRELESS",
+      "debitCreditMemo": "DEBIT",
+      "status": "POSTED",
+      "amount": "55.00",
+      "postedTimestamp": "2026-11-20T08:00:00Z"
+    },
+    {
+      "accountId": "sbx-p20-chk-01",
+      "accountCategory": "DEPOSIT_ACCOUNT",
+      "transactionId": "txn-p20-chk-01-0048",
+      "transactionTimestamp": "2026-11-22T11:05:00Z",
+      "description": "DEBIT CARD PURCHASE GREENGROCER CO-OP",
+      "debitCreditMemo": "DEBIT",
+      "status": "POSTED",
+      "amount": "105.15",
+      "postedTimestamp": "2026-11-22T11:05:00Z"
+    },
+    {
+      "accountId": "sbx-p20-chk-01",
+      "accountCategory": "DEPOSIT_ACCOUNT",
+      "transactionId": "txn-p20-chk-01-0062",
+      "transactionTimestamp": "2026-11-28T16:30:00Z",
+      "description": "DEBIT CARD PURCHASE FRESHMART #0412",
+      "debitCreditMemo": "DEBIT",
+      "status": "PENDING",
+      "amount": "58.20"
+    },
+    {
+      "accountId": "sbx-p20-chk-02",
+      "accountCategory": "DEPOSIT_ACCOUNT",
+      "transactionId": "txn-p20-chk-02-0001",
+      "transactionTimestamp": "2026-06-01T06:00:00Z",
+      "description": "ACH DEPOSIT CRESTVIEW ENGINEERING PAYROLL",
+      "debitCreditMemo": "CREDIT",
+      "status": "POSTED",
+      "amount": "3050.00",
+      "postedTimestamp": "2026-06-01T06:00:00Z"
+    },
+    {
+      "accountId": "sbx-p20-chk-02",
+      "accountCategory": "DEPOSIT_ACCOUNT",
+      "transactionId": "txn-p20-chk-02-0003",
+      "transactionTimestamp": "2026-06-01T08:00:00Z",
+      "description": "ACH DEBIT HOMESTEAD MORTGAGE",
+      "debitCreditMemo": "DEBIT",
+      "status": "POSTED",
+      "amount": "2100.00",
+      "postedTimestamp": "2026-06-01T08:00:00Z"
+    },
+    {
+      "accountId": "sbx-p20-chk-02",
+      "accountCategory": "DEPOSIT_ACCOUNT",
+      "transactionId": "txn-p20-chk-02-0010",
+      "transactionTimestamp": "2026-06-06T11:05:00Z",
+      "description": "DEBIT CARD PURCHASE VALUE SUPERMARKET #18",
+      "debitCreditMemo": "DEBIT",
+      "status": "POSTED",
+      "amount": "73.39",
+      "postedTimestamp": "2026-06-06T11:05:00Z"
+    },
+    {
+      "accountId": "sbx-p20-chk-02",
+      "accountCategory": "DEPOSIT_ACCOUNT",
+      "transactionId": "txn-p20-chk-02-0006",
+      "transactionTimestamp": "2026-06-12T08:00:00Z",
+      "description": "ACH DEBIT CITY POWER AND LIGHT",
+      "debitCreditMemo": "DEBIT",
+      "status": "POSTED",
+      "amount": "112.16",
+      "postedTimestamp": "2026-06-12T08:00:00Z"
+    },
+    {
+      "accountId": "sbx-p20-chk-02",
+      "accountCategory": "DEPOSIT_ACCOUNT",
+      "transactionId": "txn-p20-chk-02-0011",
+      "transactionTimestamp": "2026-06-13T11:05:00Z",
+      "description": "DEBIT CARD PURCHASE GREENGROCER CO-OP",
+      "debitCreditMemo": "DEBIT",
+      "status": "POSTED",
+      "amount": "106.38",
+      "postedTimestamp": "2026-06-13T11:05:00Z"
+    },
+    {
+      "accountId": "sbx-p20-chk-02",
+      "accountCategory": "DEPOSIT_ACCOUNT",
+      "transactionId": "txn-p20-chk-02-0002",
+      "transactionTimestamp": "2026-06-15T06:00:00Z",
+      "description": "ACH DEPOSIT CRESTVIEW ENGINEERING PAYROLL",
+      "debitCreditMemo": "CREDIT",
+      "status": "POSTED",
+      "amount": "3050.00",
+      "postedTimestamp": "2026-06-15T06:00:00Z"
+    },
+    {
+      "accountId": "sbx-p20-chk-02",
+      "accountCategory": "DEPOSIT_ACCOUNT",
+      "transactionId": "txn-p20-chk-02-0012",
+      "transactionTimestamp": "2026-06-20T11:05:00Z",
+      "description": "DEBIT CARD PURCHASE GREENGROCER CO-OP",
+      "debitCreditMemo": "DEBIT",
+      "status": "POSTED",
+      "amount": "71.43",
+      "postedTimestamp": "2026-06-20T11:05:00Z"
+    },
+    {
+      "accountId": "sbx-p20-chk-02",
+      "accountCategory": "DEPOSIT_ACCOUNT",
+      "transactionId": "txn-p20-chk-02-0013",
+      "transactionTimestamp": "2026-06-27T11:05:00Z",
+      "description": "DEBIT CARD PURCHASE GREENGROCER CO-OP",
+      "debitCreditMemo": "DEBIT",
+      "status": "POSTED",
+      "amount": "95.01",
+      "postedTimestamp": "2026-06-27T11:05:00Z"
+    },
+    {
+      "accountId": "sbx-p20-chk-02",
+      "accountCategory": "DEPOSIT_ACCOUNT",
+      "transactionId": "txn-p20-chk-02-0004",
+      "transactionTimestamp": "2026-07-01T08:00:00Z",
+      "description": "ACH DEBIT HOMESTEAD MORTGAGE",
+      "debitCreditMemo": "DEBIT",
+      "status": "POSTED",
+      "amount": "2100.00",
+      "postedTimestamp": "2026-07-01T08:00:00Z"
+    },
+    {
+      "accountId": "sbx-p20-chk-02",
+      "accountCategory": "DEPOSIT_ACCOUNT",
+      "transactionId": "txn-p20-chk-02-0018",
+      "transactionTimestamp": "2026-07-02T09:15:00Z",
+      "description": "ONLINE TRANSFER TO CHECKING ACCOUNT xxxx7576",
+      "debitCreditMemo": "DEBIT",
+      "status": "POSTED",
+      "amount": "4000.00",
+      "postedTimestamp": "2026-07-02T09:15:00Z"
+    },
+    {
+      "accountId": "sbx-p20-chk-02",
+      "accountCategory": "DEPOSIT_ACCOUNT",
+      "transactionId": "txn-p20-chk-02-0014",
+      "transactionTimestamp": "2026-07-04T11:05:00Z",
+      "description": "DEBIT CARD PURCHASE FRESHMART #0412",
+      "debitCreditMemo": "DEBIT",
+      "status": "POSTED",
+      "amount": "136.50",
+      "postedTimestamp": "2026-07-04T11:05:00Z"
+    },
+    {
+      "accountId": "sbx-p20-chk-02",
+      "accountCategory": "DEPOSIT_ACCOUNT",
+      "transactionId": "txn-p20-chk-02-0007",
+      "transactionTimestamp": "2026-07-12T08:00:00Z",
+      "description": "ACH DEBIT CITY POWER AND LIGHT",
+      "debitCreditMemo": "DEBIT",
+      "status": "POSTED",
+      "amount": "96.47",
+      "postedTimestamp": "2026-07-12T08:00:00Z"
+    },
+    {
+      "accountId": "sbx-p20-chk-02",
+      "accountCategory": "DEPOSIT_ACCOUNT",
+      "transactionId": "txn-p20-chk-02-0015",
+      "transactionTimestamp": "2026-07-18T11:05:00Z",
+      "description": "DEBIT CARD PURCHASE FRESHMART #0412",
+      "debitCreditMemo": "DEBIT",
+      "status": "POSTED",
+      "amount": "86.74",
+      "postedTimestamp": "2026-07-18T11:05:00Z"
+    },
+    {
+      "accountId": "sbx-p20-chk-02",
+      "accountCategory": "DEPOSIT_ACCOUNT",
+      "transactionId": "txn-p20-chk-02-0016",
+      "transactionTimestamp": "2026-07-25T11:05:00Z",
+      "description": "DEBIT CARD PURCHASE GREENGROCER CO-OP",
+      "debitCreditMemo": "DEBIT",
+      "status": "POSTED",
+      "amount": "137.90",
+      "postedTimestamp": "2026-07-25T11:05:00Z"
+    },
+    {
+      "accountId": "sbx-p20-chk-02",
+      "accountCategory": "DEPOSIT_ACCOUNT",
+      "transactionId": "txn-p20-chk-02-0005",
+      "transactionTimestamp": "2026-08-01T08:00:00Z",
+      "description": "ACH DEBIT HOMESTEAD MORTGAGE",
+      "debitCreditMemo": "DEBIT",
+      "status": "POSTED",
+      "amount": "2100.00",
+      "postedTimestamp": "2026-08-01T08:00:00Z"
+    },
+    {
+      "accountId": "sbx-p20-chk-02",
+      "accountCategory": "DEPOSIT_ACCOUNT",
+      "transactionId": "txn-p20-chk-02-0008",
+      "transactionTimestamp": "2026-08-12T08:00:00Z",
+      "description": "ACH DEBIT CITY POWER AND LIGHT",
+      "debitCreditMemo": "DEBIT",
+      "status": "POSTED",
+      "amount": "126.41",
+      "postedTimestamp": "2026-08-12T08:00:00Z"
+    },
+    {
+      "accountId": "sbx-p20-chk-02",
+      "accountCategory": "DEPOSIT_ACCOUNT",
+      "transactionId": "txn-p20-chk-02-0009",
+      "transactionTimestamp": "2026-09-12T08:00:00Z",
+      "description": "ACH DEBIT CITY POWER AND LIGHT",
+      "debitCreditMemo": "DEBIT",
+      "status": "POSTED",
+      "amount": "108.36",
+      "postedTimestamp": "2026-09-12T08:00:00Z"
+    },
+    {
+      "accountId": "sbx-p20-chk-02",
+      "accountCategory": "DEPOSIT_ACCOUNT",
+      "transactionId": "txn-p20-chk-02-0017",
+      "transactionTimestamp": "2026-10-09T12:00:00Z",
+      "description": "DEBIT CARD PURCHASE HOMEWARD HOME GOODS",
+      "debitCreditMemo": "DEBIT",
+      "status": "POSTED",
+      "amount": "86.40",
+      "postedTimestamp": "2026-10-09T12:00:00Z"
+    },
+    {
+      "accountId": "sbx-p20-chk-02",
+      "accountCategory": "DEPOSIT_ACCOUNT",
+      "transactionId": "txn-p20-chk-02-0019",
+      "transactionTimestamp": "2026-11-03T09:15:00Z",
+      "description": "ONLINE TRANSFER TO CHECKING ACCOUNT xxxx7576",
+      "debitCreditMemo": "DEBIT",
+      "status": "POSTED",
+      "amount": "2081.43",
+      "postedTimestamp": "2026-11-03T09:15:00Z"
+    },
+    {
+      "accountId": "sbx-p20-chk-02",
+      "accountCategory": "DEPOSIT_ACCOUNT",
+      "transactionId": "txn-p20-chk-02-0020",
+      "transactionTimestamp": "2026-11-03T09:30:00Z",
+      "description": "CASHIERS CHECK CLOSING SPLIT",
+      "debitCreditMemo": "DEBIT",
+      "status": "POSTED",
+      "amount": "2081.42",
+      "postedTimestamp": "2026-11-03T09:30:00Z"
+    }
+  ]
+}
