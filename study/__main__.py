@@ -24,7 +24,7 @@ from pathlib import Path
 from .profiles import ROOT
 from .report import load_runs, write
 from .run import run_study
-from .runtime import CONDITIONS
+from .runtime import CONDITIONS, set_limits
 
 
 def _list(v):
@@ -179,8 +179,11 @@ def main(argv=None) -> int:
     ap.add_argument("--pin-provider", help="openrouter: comma-separated upstream providers, no fallback to others")
     ap.add_argument("--effort", choices=["low", "medium", "high", "xhigh", "max"])
     ap.add_argument("--no-fallbacks", action="store_true")
+    ap.add_argument("--max-releases", type=int, help="gateway release allowance per run (study default 1000)")
+    ap.add_argument("--max-source-loads", type=int, help="gateway bank-load allowance per run (study default 1000)")
     args = ap.parse_args(argv)
     logging.disable(logging.INFO)
+    set_limits(args.max_releases, args.max_source_loads)
     if args.agent == "scripted":
         return scripted(args)
     if args.check:

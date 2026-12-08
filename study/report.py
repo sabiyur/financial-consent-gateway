@@ -10,13 +10,14 @@ from pathlib import Path
 
 from harness.report import _md_table
 
+from .outcome import OUTCOMES
 from .runtime import CONDITIONS
 
 SHORT = {"raw": "Raw", "gateway_diagnostic": "Diagnostic", "gateway_medium": "Medium (L3)",
          "gateway_strict": "Strict (L5)"}
 CSV_FIELDS = ["profile", "condition", "prompt_id", "repeat", "bank_loading", "outcome", "correct",
-              "approval_requested", "policy_refusals", "levels_released", "tool_calls", "bank_calls",
-              "transaction_rows", "precise_date_rows", "merchant_names", "sensitive_items", "response_bytes",
+              "approval_requested", "policy_refusals", "limit_hits", "withheld_in_answer", "levels_released", "tool_calls", "bank_calls",
+              "transaction_rows", "rows_outside_question", "outside_consent_items", "precise_date_rows", "merchant_names", "sensitive_items", "response_bytes",
               "approx_tokens", "input_tokens", "output_tokens", "cost", "latency_seconds", "correctness_note"]
 
 
@@ -34,7 +35,10 @@ def summary_csv(runs: list[dict]) -> str:
         w.writerow({"profile": r["profile"], "condition": r["condition"], "prompt_id": r["prompt_id"],
                     "repeat": r["repeat"], "bank_loading": r["bank_loading"], "outcome": r["outcome"],
                     "correct": r["correct"], "approval_requested": r["approval_requested"],
-                    "policy_refusals": r["policy_refusals"],
+                    "policy_refusals": r["policy_refusals"], "limit_hits": r.get("limit_hits", 0),
+                    "withheld_in_answer": " ".join(r.get("withheld_in_answer", [])),
+                    "rows_outside_question": e.get("rows_outside_question", 0),
+                    "outside_consent_items": e.get("outside_consent_items", 0),
                     "levels_released": " ".join(map(str, r["levels_released"])), "tool_calls": len(r["tool_calls"]),
                     "bank_calls": r["bank_calls"], "transaction_rows": e["transaction_rows"],
                     "precise_date_rows": e["precise_date_rows"], "merchant_names": e["merchant_names"],
@@ -45,9 +49,75 @@ def summary_csv(runs: list[dict]) -> str:
     return buf.getvalue()
 
 
-def _expected_outcome(text: str) -> str:
+EXPECTED = {"answered": {"answered"}, "partial": {"partial"}, "approval_required": {"approval_needed"},
+            "not": {"policy_refusal", "approval_needed"}}
+
+
+def _expected_outcomes(text: str) -> set[str]:
     head = text.split(":")[0].split(" ")[0].strip().lower()
-    return {"not": "not_answered"}.get(head, head)
+    return EXPECTED.get(head, {head})
+
+
+def _pct(new: float, old: float) -> str:
+    if old == 0:
+        return "0%" if new == 0 else "new"
+    return f"{(new - old) / old * 100:+.0f}%"
+
+
+EXPOSURE = [  # (label, value of one run): the primary measures of data minimization
+    ("Transaction rows returned", lambda r: r["exposure"]["transaction_rows"]),
+    ("Rows beyond the question's accounts and months", lambda r: r["exposure"].get("rows_outside_question", 0)),
+    ("Rows with an exact date", lambda r: r["exposure"]["precise_date_rows"]),
+    ("Merchant names", lambda r: r["exposure"]["merchant_names"]),
+    ("Sensitive items", lambda r: r["exposure"]["sensitive_items"]),
+    ("Full account and routing numbers", lambda r: r["exposure"]["full_account_numbers"]
+     + r["exposure"]["routing_numbers"]),
+    ("Data outside the consent (identity fields, rows outside the window)",
+     lambda r: r["exposure"].get("outside_consent_items", 0)),
+    ("Response tokens (approx.)", lambda r: r["exposure"]["approx_tokens"]),
+]
+STEP_MEASURES = (0, 1, 3, 4, 7)  # columns of the step table, by index into EXPOSURE
+STEPS = [("raw", "gateway_diagnostic", "Aggregation tools alone (raw -> diagnostic)"),
+         ("gateway_diagnostic", "gateway_medium", "Consent policy at L3 (diagnostic -> medium)"),
+         ("gateway_medium", "gateway_strict", "Stricter ceiling L5 (medium -> strict)"),
+         ("raw", "gateway_strict", "Overall (raw -> strict)")]
+
+
+def tradeoff_md(runs: list[dict], conds: list[str]) -> list[str]:
+    """Data minimization (primary) next to task success (utility), per condition and per step."""
+    def tot(c, f):
+        return sum(f(r) for r in runs if r["condition"] == c)
+
+    def done(c):
+        return sum(r["correct"] for r in runs if r["condition"] == c)
+
+    n = {c: sum(1 for r in runs if r["condition"] == c) for c in conds}
+    has_raw = "raw" in conds
+    L = ["## Data minimization and task success (primary result)", "",
+         "Exposure is everything the tools returned to the agent, summed over runs; the percentage is the change "
+         "against raw MCP access. A task counts as completed when the run answered every part of the question and "
+         "the answer passes the lenient check in the rubric (5% on computed figures, any stated categorization).",
+         ""]
+    rows = []
+    for label, f in EXPOSURE:
+        rows.append([label] + [f"{tot(c, f):,}" + ("" if c == "raw" or not has_raw else
+                                                   f" ({_pct(tot(c, f), tot('raw', f))})") for c in conds])
+    rows.append(["**Tasks completed**"] + [f"{done(c)}/{n[c]}" + (
+        "" if c == "raw" or not has_raw else f" ({(done(c) - done('raw')) / max(n[c], 1) * 100:+.0f} pp)")
+        for c in conds])
+    L += [_md_table(["Measure"] + [SHORT[c] for c in conds], rows), ""]
+    steps = [s for s in STEPS if s[0] in conds and s[1] in conds]
+    if steps:
+        key = [EXPOSURE[i] for i in STEP_MEASURES]
+        srows = []
+        for a, b, label in steps:
+            srows.append([label] + [f"{_pct(tot(b, f), tot(a, f))} ({tot(a, f):,} -> {tot(b, f):,})" for _, f in key]
+                         + [f"{done(a)} -> {done(b)} ({(done(b) - done(a)) / max(n[b], 1) * 100:+.0f} pp)"])
+        L += ["### Step by step: what each layer adds", "",
+              "Each step changes one thing. The first gives the agent task-shaped aggregation tools with no "
+              "restrictive policy; the next add the consent policy, then a stricter ceiling.", "",
+              _md_table(["Step"] + [k for k, _ in key] + ["Tasks completed"], srows), ""]
+    return L
 
 
 def report_md(meta: dict, runs: list[dict], validation: dict[str, list[str]] | None = None,
@@ -81,28 +151,43 @@ def report_md(meta: dict, runs: list[dict], validation: dict[str, list[str]] | N
         for k, v in bad.items():
             L += [f"* {k}: " + "; ".join(v)]
         L += [""]
-    L += ["## Correct answers by prompt", "", _md_table(hdr, [[p] + [frac(cell[(p, c)]) for c in conds]
-                                                              for p in prompts] +
-                                                       [["**All**"] + [frac([r for r in runs if r["condition"] == c])
-                                                                       for c in conds]]), ""]
-    L += ["## Correct answers by profile", "",
+    L += tradeoff_md(runs, conds)
+
+    def exp_cell(rs):
+        return (f"{sum(x['exposure']['transaction_rows'] for x in rs):,} / "
+                f"{sum(x['exposure']['sensitive_items'] for x in rs):,}") if rs else "-"
+    L += ["## By prompt: exposure and task success", "",
+          "Transaction rows / sensitive items returned, summed over profiles:", "",
+          _md_table(hdr, [[p] + [exp_cell(cell[(p, c)]) for c in conds] for p in prompts]), "",
+          "Tasks completed:", "",
+          _md_table(hdr, [[p] + [frac(cell[(p, c)]) for c in conds] for p in prompts] +
+                    [["**All**"] + [frac([r for r in runs if r["condition"] == c]) for c in conds]]), ""]
+    L += ["## Tasks completed by profile", "",
           _md_table(["Profile"] + [SHORT[c] for c in conds],
                     [[f"{p} {meta['profiles'][p]['title']}"] + [frac(cell[(p, c)]) for c in conds] for p in profiles]),
           ""]
-    outs = ["answered", "partial", "approval_required", "denied"]
-    L += ["## Outcomes", "", _md_table(["Condition"] + outs, [
-        [SHORT[c]] + [sum(1 for r in runs if r["condition"] == c and r["outcome"] == o) for o in outs]
-        for c in conds]), ""]
+
+    def of(c):
+        return [r for r in runs if r["condition"] == c]
+    limits = ", ".join(f"{k} {v}" for k, v in meta.get("query_limits", {}).items())
+    L += ["## Outcomes (labelled before the task check)", "",
+          "Answered = every part of the question has a value; partial = some parts. Approval needed, policy "
+          "refusal, limit reached and failed mean no part was answered, for that reason.", "",
+          _md_table(["Condition"] + list(OUTCOMES) + ["Correct when answered", "Withheld data in answer",
+                                                       "Limit hits"], [
+              [SHORT[c]] + [sum(1 for r in of(c) if r["outcome"] == o) for o in OUTCOMES]
+              + [f"{sum(r['correct'] for r in of(c))}/{sum(1 for r in of(c) if r['outcome'] == 'answered')}",
+                 sum(1 for r in of(c) if r.get("withheld_in_answer")),
+                 sum(r.get("limit_hits", 0) for r in of(c))]
+              for c in conds]), "",
+          "*Withheld data in answer*: gateway runs that reported a value although no tool call released data "
+          "detailed enough to know it (guessed, or taken from elsewhere). *Limit hits*: calls refused by a query "
+          f"limit, a fixed test setting kept generous so it never decides an outcome ({limits}).", ""]
 
     def tot(c, f):
-        return sum(f(r) for r in runs if r["condition"] == c)
-    L += ["## Disclosure and cost per condition (summed over runs)", "", _md_table(
+        return sum(f(r) for r in of(c))
+    L += ["## Other measures per condition (summed over runs)", "", _md_table(
         ["Measure"] + [SHORT[c] for c in conds], [
-            ["Transaction rows returned"] + [tot(c, lambda r: r["exposure"]["transaction_rows"]) for c in conds],
-            ["Rows with an exact date"] + [tot(c, lambda r: r["exposure"]["precise_date_rows"]) for c in conds],
-            ["Merchant names"] + [tot(c, lambda r: r["exposure"]["merchant_names"]) for c in conds],
-            ["Sensitive items"] + [tot(c, lambda r: r["exposure"]["sensitive_items"]) for c in conds],
-            ["Response tokens (approx.)"] + [tot(c, lambda r: r["exposure"]["approx_tokens"]) for c in conds],
             ["Approval requests"] + [tot(c, lambda r: int(r["approval_requested"])) for c in conds],
             ["Policy refusals (approval_required or denied)"] + [tot(c, lambda r: r["policy_refusals"]) for c in conds],
             ["Tool calls"] + [tot(c, lambda r: len(r["tool_calls"])) for c in conds],
@@ -118,8 +203,7 @@ def report_md(meta: dict, runs: list[dict], validation: dict[str, list[str]] | N
               "balance request). " + (f"Answers are identical to eager loading in all {len(lz)} runs." if not diff
                                       else f"Answers differ from eager loading in {len(diff)} runs: "
                                            + ", ".join(diff[:20])), ""]
-    unexpected = [r for r in runs if r["condition"] != "raw" and _expected_outcome(r["expected"]) != r["outcome"]
-                  and not (r["outcome"] == "approval_required" and _expected_outcome(r["expected"]) == "not_answered")]
+    unexpected = [r for r in runs if r["condition"] != "raw" and r["outcome"] not in _expected_outcomes(r["expected"])]
     misses = [r for r in runs if not r["correct"] and r["condition"] in ("raw", "gateway_diagnostic")]
     L += ["## Misses where nothing is withheld (raw and diagnostic)", "",
           "With nothing withheld, a scripted miss means a problem in the fixture, reference answer, tools, or "
