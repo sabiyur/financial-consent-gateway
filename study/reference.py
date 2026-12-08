@@ -66,7 +66,7 @@ def compute(fx: StudyFixture, prompt: dict) -> dict:
     a, b = prompt["scope"]["window"]["from"], prompt["scope"]["window"]["to_exclusive"]
     params = prompt["params"]
 
-    if tid in ("T13", "T14", "T15"):  # control prompts: judged on exposure (rubric), no reference answer
+    if tid in ("T13", "T14"):  # control prompts: judged on exposure (rubric), no reference answer
         return {"control": True}
 
     if tid == "T01":
