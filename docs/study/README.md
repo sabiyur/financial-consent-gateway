@@ -32,10 +32,21 @@ LLM runs (on a machine with `OPENROUTER_API_KEY`; not run from the cloud):
 python -m study --agent llm --provider openrouter --model <deepseek model id> \
     --pin-provider <provider> --profiles p01,p05,p08,p17,p18 --repeats 1 --out results/study/pilot/<name>
 
-# Main study: all profiles, 3 repeats; resume after any interruption.
+# Main study: all profiles, 3 repeats.
 python -m study --agent llm --provider openrouter --model <deepseek model id> --pin-provider <provider> --repeats 3
-python -m study --agent llm ... --resume
+
+# Cross-model check: same command with another model (or several at once); one folder per model.
+python -m study --agent llm --provider openrouter --models <deepseek id>,<kimi id> \
+    --profiles p01,p02,p03,p04,p05,p06,p07,p08,p09,p10 --repeats 3
 ```
+
+Each model writes `results/study/llm/<model>/` and `results/study/llm/models.md` compares them.
+
+**Rate limits and credit.** Every finished run is written to `runs.jsonl` straight away. If the API
+fails (rate limit after the SDK's own retries, no credit left, network), the batch stops, keeps the
+finished runs, and prints where it stopped. Fix the cause and run the same command with `--resume`:
+only the missing runs call the model. Re-running without `--resume` refuses to overwrite earlier
+runs; `--fresh` starts that model's folder over.
 
 `--pin-provider` makes OpenRouter use only the named upstream provider (no fallback); the provider
 that served each reply is still recorded per run. Every run records the model, settings, tool-schema
