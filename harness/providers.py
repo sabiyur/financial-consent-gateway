@@ -23,6 +23,13 @@ import sys
 OPENROUTER_BASE_URL = "https://openrouter.ai/api"  # the SDK appends /v1/messages
 PROVIDERS = ("anthropic", "openrouter")
 DEFAULT_MODELS = {"anthropic": "claude-opus-5-5", "openrouter": "anthropic/claude-opus-5-5"}
+# Study models on OpenRouter run on their maker's own endpoint, with no fallback to other hosts. The
+# 2026-12-08 pilot ran unpinned across 12-26 hosts: some mangled tool-argument names or dropped arguments.
+# An explicit --pin-provider overrides this for every model of the batch.
+DEFAULT_PINS = {
+    "moonshotai/kimi-k3": ["moonshotai"],
+    "deepseek/deepseek-v4.1-flash-1017": ["deepseek"],
+}
 KEY_ENV = {"anthropic": "ANTHROPIC_API_KEY", "openrouter": "OPENROUTER_API_KEY"}
 
 
@@ -34,6 +41,10 @@ def model_folder(model: str) -> str:
 def is_claude(provider: str, model: str) -> bool:
     """Claude-only request options (adaptive thinking, effort) are sent only to Claude models."""
     return provider == "anthropic" or model.startswith("anthropic/")
+
+
+def default_pin(provider: str, model: str) -> list[str] | None:
+    return list(DEFAULT_PINS[model]) if provider == "openrouter" and model in DEFAULT_PINS else None
 
 
 def openrouter_routing(pin_provider: list[str] | None = None) -> dict:

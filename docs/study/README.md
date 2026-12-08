@@ -53,7 +53,10 @@ runs; `--fresh` starts that model's folder over.
 from the stored tool responses, outcome label, task check), then rewrites the reports. It calls no model
 or tool, so a scoring fix never needs a paid re-run.
 
-`--pin-provider` makes OpenRouter use only the named upstream provider (no fallback); the provider
+Study models listed in `harness/providers.py` `DEFAULT_PINS` (Kimi K3 on `moonshotai`, DeepSeek v4.1
+Flash 1017 on `deepseek`) are pinned to their maker's own endpoint automatically; the unpinned pilot
+spread over 12-26 hosts and some of them mangled or dropped tool arguments. `--pin-provider` makes
+OpenRouter use only the named upstream provider for every model of the batch (no fallback); the provider
 that served each reply is still recorded per run. Every run records the model, settings, tool-schema
 hash, prompt text, full reply, tokens, cost when reported, and latency (see access-conditions.md).
 
