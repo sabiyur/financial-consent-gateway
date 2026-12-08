@@ -54,7 +54,8 @@ from the stored tool responses, outcome label, task check), then rewrites the re
 or tool, so a scoring fix never needs a paid re-run.
 
 Study models listed in `harness/providers.py` `DEFAULT_PINS` (Kimi K3 on `moonshotai`, DeepSeek v4.1
-Flash 1017 on `deepseek`) are pinned to their maker's own endpoint automatically; the unpinned pilot
+Flash 1017 on `deepinfra`, because DeepSeek's own endpoint is excluded by OpenRouter accounts that
+refuse providers which may train on prompts) are pinned automatically; the unpinned pilot
 spread over 12-26 hosts and some of them mangled or dropped tool arguments. `--pin-provider` makes
 OpenRouter use only the named upstream provider for every model of the batch (no fallback); the provider
 that served each reply is still recorded per run. Every run records the model, settings, tool-schema
