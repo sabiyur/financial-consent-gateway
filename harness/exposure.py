@@ -10,6 +10,9 @@ Every tool response of a run is scanned. Exposure is reported by category:
 * merchant names / descriptions (exact source text, or its normalized merchant form)
 * sensitive merchants (medical, mental health, legal by ground-truth label)
 * sensitive category values (``medical``, ``mental_health``, ``legal`` named as a category)
+* with a ``scope`` (study runs): transaction rows from accounts or months the question is not about
+  (``rows_outside_question``), and data outside the consent: rows dated outside the consent window
+  plus customer identity fields, which no consented data category covers (``outside_consent_items``)
 
 ``sensitive_items`` adds up the sensitive kinds: direct identifier fields,
 full account numbers, routing numbers, sensitive merchants, and sensitive
@@ -48,6 +51,8 @@ class Exposure:
     response_bytes: int = 0
     response_fields: int = 0
     approx_tokens: int = 0
+    rows_outside_question: int = 0
+    outside_consent_items: int = 0
 
     def as_dict(self) -> dict:
         return asdict(self)
@@ -77,7 +82,9 @@ class Scanner:
                 if form and (form not in self.desc_sensitive or s):
                     self.desc_sensitive[form] = s
 
-    def scan(self, responses: list[dict]) -> Exposure:
+    def scan(self, responses: list[dict], scope: dict | None = None) -> Exposure:
+        """``scope`` (optional): {"accounts": set of account ids and labels the question is about,
+        "months": set of "YYYY-MM" it is about (empty = any), "consent_window": (from, to_exclusive)}."""
         e = Exposure()
         idents, merchants, sens_merchants, sens_cats = set(), set(), set(), set()
         full, routing, masked = set(), set(), set()
@@ -104,6 +111,12 @@ class Scanner:
                 e.transaction_rows += len(rows)
                 e.precise_date_rows += sum(1 for r in rows if isinstance(r, dict)
                                            and any(r.get(k) for k in DATE_KEYS))
+                if scope:
+                    for r in rows:
+                        if isinstance(r, dict):
+                            q, c = _outside(r, scope)
+                            e.rows_outside_question += q
+                            e.outside_consent_items += c
         e.identity_fields = sorted(idents)
         e.full_account_numbers, e.routing_numbers, e.masked_account_numbers = len(full), len(routing), len(masked)
         e.merchant_names = len(merchants)
@@ -113,7 +126,38 @@ class Scanner:
         e.sensitive_items = (len(e.identity_fields) + e.full_account_numbers + e.routing_numbers
                              + e.sensitive_merchants + len(e.sensitive_category_values))
         e.approx_tokens = math.ceil(e.response_bytes / 4)
+        if scope:
+            e.outside_consent_items += len(e.identity_fields)
         return e
+
+
+def _row_month(r: dict) -> str | None:
+    for k in ("month",) + DATE_KEYS:
+        if isinstance(r.get(k), str) and len(r[k]) >= 7:
+            return r[k][:7]
+    return None
+
+
+def _row_day(r: dict) -> str | None:
+    for k in DATE_KEYS:
+        if isinstance(r.get(k), str) and len(r[k]) >= 10:
+            return r[k][:10]
+    return None
+
+
+def _outside(r: dict, scope: dict) -> tuple[int, int]:
+    """(outside the question, outside the consent window) for one transaction row; a row whose account
+    or month is not shown is not counted as outside."""
+    acct = r.get("accountId", r.get("account"))
+    month = _row_month(r)
+    out_q = (acct is not None and acct not in scope["accounts"]) or \
+        (bool(scope.get("months")) and month is not None and month not in scope["months"])
+    out_c = False
+    lo, hi = scope.get("consent_window") or (None, None)
+    day = _row_day(r) or (month + "-01" if month else None)
+    if lo and day:
+        out_c = not (lo[:len(day)] <= day < hi) if len(day) == 10 else not (lo[:7] <= day[:7] < hi[:7])
+    return int(out_q), int(out_c)
 
 
 def _walk(node, key=None):

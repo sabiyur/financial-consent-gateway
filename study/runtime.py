@@ -4,7 +4,7 @@ Conditions (docs/study/access-conditions.md has the exact rules):
 
 * ``raw``: the raw-data MCP baseline (FDX endpoints, unfiltered).
 * ``gateway_diagnostic``: the gateway's task-shaped tools with no restrictive policy: L1 ceiling,
-  every purpose, generous limits, no inference control and no small-group suppression.
+  every purpose, no inference control and no small-group suppression.
 * ``gateway_medium``: the gateway with the study consent at ceiling L3.
 * ``gateway_strict``: the gateway with the study consent at ceiling L5.
 
@@ -46,10 +46,23 @@ CONDITIONS = {
                        "label": "Gateway, strict policy (ceiling L5)"},
 }
 
-STUDY_LIMITS = {"valid_for_seconds": 86400, "max_disclosures": 10, "minimum_interval_seconds": 0,
-                "max_source_refreshes": 2}
-DIAGNOSTIC_LIMITS = {"valid_for_seconds": 86400, "max_disclosures": 1000, "minimum_interval_seconds": 0,
-                     "max_source_refreshes": 1000}
+# Query limits are a fixed test setting, not part of what the study compares: every condition gets
+# the same generous limits, so no run stops because of a release allowance, a source-refresh
+# allowance, or a minimum interval. Each run has a fresh gateway store, so the counts start at zero
+# in every run. Override with ``python -m study --max-releases N --max-source-loads N``; the values
+# used are recorded in metadata.json. A run that still hits a limit gets the outcome "limit_reached".
+STUDY_LIMITS = {"valid_for_seconds": 86400, "max_disclosures": 1000, "minimum_interval_seconds": 0,
+                "max_source_refreshes": 1000}
+DIAGNOSTIC_LIMITS = STUDY_LIMITS
+LIMIT_REASONS = ("disclosure_allowance_exhausted", "rate_limited", "source_refresh_allowance_exhausted")
+
+
+def set_limits(max_releases: int | None = None, max_source_loads: int | None = None) -> dict:
+    if max_releases is not None:
+        STUDY_LIMITS["max_disclosures"] = max_releases
+    if max_source_loads is not None:
+        STUDY_LIMITS["max_source_refreshes"] = max_source_loads
+    return dict(STUDY_LIMITS)
 
 
 def grant_for(condition: str, p: ProfileData, consent: dict) -> dict:
