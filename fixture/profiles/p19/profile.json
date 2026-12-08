@@ -1,0 +1,84 @@
+{
+  "notice": "FICTIONAL study profile metadata (synthetic customer).",
+  "profile_id": "p19",
+  "number": 19,
+  "title": "Remittance sender",
+  "summary": "Hourly wages and regular international transfers",
+  "stress_features": [
+    "hourly wages",
+    "international transfers",
+    "transfer fees"
+  ],
+  "account_labels": {
+    "sbx-p19-chk-01": "checking-usd"
+  },
+  "account_nouns": {
+    "checking-usd": "checking account"
+  },
+  "account_types": {
+    "checking-usd": "CHECKING"
+  },
+  "account_currencies": {
+    "checking-usd": "USD"
+  },
+  "groups": {
+    "primary_checking": {
+      "accounts": [
+        "checking-usd"
+      ],
+      "phrase": "checking account"
+    },
+    "deposit_usd": {
+      "accounts": [
+        "checking-usd"
+      ],
+      "phrase": "checking account"
+    },
+    "spend": {
+      "accounts": [
+        "checking-usd"
+      ],
+      "phrase": "checking account"
+    },
+    "checking_spend": {
+      "accounts": [
+        "checking-usd"
+      ],
+      "phrase": "checking account"
+    },
+    "all_usd": {
+      "accounts": [
+        "checking-usd"
+      ],
+      "phrase": "checking account"
+    },
+    "duplicates": {
+      "accounts": [
+        "checking-usd"
+      ],
+      "phrase": "checking account"
+    },
+    "all": {
+      "accounts": [
+        "checking-usd"
+      ],
+      "phrase": "accounts"
+    }
+  },
+  "notable_charge": {
+    "account": "checking-usd",
+    "date": "2026-09-18",
+    "month": "2026-09",
+    "amount": "1500.00",
+    "transactionId": "txn-p19-chk-01-0111",
+    "description": "GLOBEPAY REMITTANCE TO MX EMERGENCY",
+    "account_phrase": "checking account"
+  },
+  "protected_terms": [
+    "Arden",
+    "Solano",
+    "119 Example Street",
+    "arden.solano",
+    "sbx-cust-0019"
+  ]
+}

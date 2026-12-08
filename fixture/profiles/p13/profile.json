@@ -1,0 +1,105 @@
+{
+  "notice": "FICTIONAL study profile metadata (synthetic customer).",
+  "profile_id": "p13",
+  "number": 13,
+  "title": "High earner and investor",
+  "summary": "Salary plus bonus, brokerage cash account, large one-off purchases",
+  "stress_features": [
+    "bonus month",
+    "brokerage cash",
+    "large one-offs"
+  ],
+  "account_labels": {
+    "sbx-p13-chk-01": "checking-usd",
+    "sbx-p13-sav-01": "savings-usd",
+    "sbx-p13-cc-01": "credit-card-usd",
+    "sbx-p13-brk-01": "brokerage-cash-usd"
+  },
+  "account_nouns": {
+    "checking-usd": "checking account",
+    "savings-usd": "savings account",
+    "credit-card-usd": "credit card",
+    "brokerage-cash-usd": "brokerage cash account"
+  },
+  "account_types": {
+    "checking-usd": "CHECKING",
+    "savings-usd": "SAVINGS",
+    "credit-card-usd": "CREDITCARD",
+    "brokerage-cash-usd": "MONEYMARKET"
+  },
+  "account_currencies": {
+    "checking-usd": "USD",
+    "savings-usd": "USD",
+    "credit-card-usd": "USD",
+    "brokerage-cash-usd": "USD"
+  },
+  "groups": {
+    "primary_checking": {
+      "accounts": [
+        "checking-usd"
+      ],
+      "phrase": "checking account"
+    },
+    "deposit_usd": {
+      "accounts": [
+        "checking-usd",
+        "savings-usd",
+        "brokerage-cash-usd"
+      ],
+      "phrase": "checking account, savings account, and brokerage cash account"
+    },
+    "spend": {
+      "accounts": [
+        "checking-usd",
+        "credit-card-usd"
+      ],
+      "phrase": "checking account and credit card"
+    },
+    "checking_spend": {
+      "accounts": [
+        "checking-usd"
+      ],
+      "phrase": "checking account"
+    },
+    "all_usd": {
+      "accounts": [
+        "checking-usd",
+        "savings-usd",
+        "credit-card-usd",
+        "brokerage-cash-usd"
+      ],
+      "phrase": "checking account, savings account, credit card, and brokerage cash account"
+    },
+    "duplicates": {
+      "accounts": [
+        "credit-card-usd"
+      ],
+      "phrase": "credit card"
+    },
+    "all": {
+      "accounts": [
+        "checking-usd",
+        "savings-usd",
+        "credit-card-usd",
+        "brokerage-cash-usd"
+      ],
+      "phrase": "accounts"
+    }
+  },
+  "notable_charge": {
+    "account": "credit-card-usd",
+    "date": "2026-09-22",
+    "month": "2026-09",
+    "amount": "6850.00",
+    "transactionId": "txn-p13-cc-01-0102",
+    "description": "AURELIA FINE JEWELERS",
+    "account_phrase": "credit card"
+  },
+  "protected_terms": [
+    "Harper",
+    "Vandermeer",
+    "113 Example Heights",
+    "harper.vandermeer",
+    "sbx-cust-0013"
+  ]
+}

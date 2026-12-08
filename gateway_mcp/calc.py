@@ -57,7 +57,7 @@ def spend_items(txns: list[Txn], exclude_possible_duplicates: bool = False) -> l
     return out
 
 
-def spending_total(txns: list[Txn], exclude_possible_duplicates: bool) -> dict:
+def spending_total(txns: list[Txn], exclude_possible_duplicates: bool, min_group: int = MIN_GROUP_SIZE) -> dict:
     sums: dict[str, Decimal] = defaultdict(Decimal)
     counts: dict[str, int] = defaultdict(int)
     for t, amt in spend_items(txns, exclude_possible_duplicates):
@@ -65,7 +65,7 @@ def spending_total(txns: list[Txn], exclude_possible_duplicates: bool) -> dict:
         counts[t.currency] += 1
     totals, suppressed = [], []
     for cur in sorted(sums):
-        if counts[cur] < MIN_GROUP_SIZE:
+        if counts[cur] < min_group:
             suppressed.append(cur)
         else:
             totals.append({"currency": cur, "amount": money(sums[cur])})
@@ -130,7 +130,7 @@ def _group_row(month: str, cur: str, cat: str, amount: Decimal, group_by: str) -
     return row
 
 
-def cashflow(txns: list[Txn], by_month: bool) -> list[dict]:
+def cashflow(txns: list[Txn], by_month: bool, min_group: int = MIN_GROUP_SIZE) -> list[dict]:
     rows: dict[tuple, dict] = defaultdict(lambda: {"in": Decimal(0), "out": Decimal(0), "n_out": 0})
     for t in txns:
         if not t.posted:
@@ -148,7 +148,7 @@ def cashflow(txns: list[Txn], by_month: bool) -> list[dict]:
         row["currency"] = cur
         row["inflows"] = money(r["in"])
         # Outflows covering fewer than MIN_GROUP_SIZE items are suppressed.
-        if r["n_out"] and r["n_out"] < MIN_GROUP_SIZE:
+        if r["n_out"] and r["n_out"] < min_group:
             row["outflows"] = None
             row["net"] = None
         else:

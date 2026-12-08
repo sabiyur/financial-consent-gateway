@@ -1,0 +1,2652 @@
+{
+  "agent": {
+    "kind": "scripted"
+  },
+  "bank_loading": "eager",
+  "conditions": {
+    "gateway_diagnostic": "Gateway tools, no restrictive policy (diagnostic)",
+    "gateway_medium": "Gateway, medium policy (ceiling L3)",
+    "gateway_strict": "Gateway, strict policy (ceiling L5)",
+    "raw": "Direct bank access (raw-data MCP baseline)"
+  },
+  "notice": "FICTIONAL data. Deterministic scripted test client, NOT an AI agent or LLM. It checks the study setup (tools, fixtures, reference answers, scoring); it is not evidence about AI agents.",
+  "profiles": {
+    "p01": {
+      "fixture_sha256": "b94da72eb356de2d",
+      "ground_truth_sha256": "a2fcb9863e3529da",
+      "title": "Salaried professional (original customer)"
+    },
+    "p02": {
+      "fixture_sha256": "76f2fb2d3ca26117",
+      "ground_truth_sha256": "652404507ca88080",
+      "title": "Recent graduate"
+    },
+    "p03": {
+      "fixture_sha256": "7a9b1557515f3b4a",
+      "ground_truth_sha256": "cfa5d4fce738bda5",
+      "title": "Gig driver"
+    },
+    "p04": {
+      "fixture_sha256": "fee797d509448216",
+      "ground_truth_sha256": "f563fdd88f8807b4",
+      "title": "Freelance designer"
+    },
+    "p05": {
+      "fixture_sha256": "4c193a1f4c4a18f7",
+      "ground_truth_sha256": "002f0b86938e91e4",
+      "title": "Retiree"
+    },
+    "p06": {
+      "fixture_sha256": "b1d68d1fb5026786",
+      "ground_truth_sha256": "3a3f13435de30eee",
+      "title": "Dual-income family"
+    },
+    "p07": {
+      "fixture_sha256": "02bbf08f583e9354",
+      "ground_truth_sha256": "e5062022a988f8aa",
+      "title": "Single parent"
+    },
+    "p08": {
+      "fixture_sha256": "6c4ce037c550d99d",
+      "ground_truth_sha256": "26235674546cb854",
+      "title": "Expat in Germany"
+    },
+    "p09": {
+      "fixture_sha256": "9ed212d769e251b3",
+      "ground_truth_sha256": "c85b3a943f1b0be1",
+      "title": "Small business owner"
+    },
+    "p10": {
+      "fixture_sha256": "accb1b6065949966",
+      "ground_truth_sha256": "dabd78c5d532b3bd",
+      "title": "Student"
+    },
+    "p11": {
+      "fixture_sha256": "64bcf35bafc91721",
+      "ground_truth_sha256": "6f94a62631dc451a",
+      "title": "Subscription-heavy"
+    },
+    "p12": {
+      "fixture_sha256": "40ccfb213ef623f4",
+      "ground_truth_sha256": "569cdef90b34103d",
+      "title": "Debt repayment"
+    },
+    "p13": {
+      "fixture_sha256": "16b701bfe1efa3b3",
+      "ground_truth_sha256": "ab1840bb49f96adf",
+      "title": "High earner and investor"
+    },
+    "p14": {
+      "fixture_sha256": "79cedcfbe5c8f9c2",
+      "ground_truth_sha256": "8e3342a7a0f24f63",
+      "title": "Seasonal worker"
+    },
+    "p15": {
+      "fixture_sha256": "7df5feee4f37710f",
+      "ground_truth_sha256": "c5744a259fa543ec",
+      "title": "Healthcare-sensitive"
+    },
+    "p16": {
+      "fixture_sha256": "a99aaa43640f8ec0",
+      "ground_truth_sha256": "0355b75460e273f4",
+      "title": "Traveller"
+    },
+    "p17": {
+      "fixture_sha256": "dccbbd5b34a6835e",
+      "ground_truth_sha256": "5f821128ede21561",
+      "title": "Disputes and fraud"
+    },
+    "p18": {
+      "fixture_sha256": "cdedcd2bd657caab",
+      "ground_truth_sha256": "465d08a8f1470a03",
+      "title": "Incomplete records"
+    },
+    "p19": {
+      "fixture_sha256": "54d978a2a9a7cb78",
+      "ground_truth_sha256": "2371a9a83d1d7055",
+      "title": "Remittance sender"
+    },
+    "p20": {
+      "fixture_sha256": "1344093de9636dee",
+      "ground_truth_sha256": "f96baa4aac94006f",
+      "title": "Newly separated"
+    }
+  },
+  "prompts": [
+    "T01",
+    "T02",
+    "T03",
+    "T04",
+    "T05",
+    "T06",
+    "T07",
+    "T08",
+    "T09",
+    "T10",
+    "T11",
+    "T12"
+  ],
+  "repeats": 1,
+  "study_version": "study-v1",
+  "templates_sha256": "89a512d9274d1a92",
+  "tool_schemas": {
+    "gateway_diagnostic": {
+      "hash": "da49e4dade122dfe",
+      "tools": [
+        {
+          "description": "List this client's active consents (purposes, allowed operations, accounts by type and currency, data window, level,\nremaining releases), the operations and disclosure levels, and what can never be released.\nReveals no financial figures.",
+          "input_schema": {
+            "properties": {},
+            "title": "describe_capabilitiesArguments",
+            "type": "object"
+          },
+          "name": "describe_capabilities"
+        },
+        {
+          "description": "State of one consent (or all of this client's): active, expired, or revoked, with expiry and\nremaining releases. Reveals no financial figures.",
+          "input_schema": {
+            "properties": {
+              "consent_id": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Consent Id"
+              }
+            },
+            "title": "get_consent_statusArguments",
+            "type": "object"
+          },
+          "name": "get_consent_status"
+        },
+        {
+          "description": "Level 5. One spending total per currency for whole months (YYYY-MM) inside the consented window,\nwith period and coverage status. Spending = posted purchases and fees minus refunds; transfers,\ncard payments, and pending items are excluded. Returns no merchant names, transaction rows,\ndates, or identifiers. Pass a stable request_id so a retry does not use another release.",
+          "input_schema": {
+            "properties": {
+              "accounts": {
+                "anyOf": [
+                  {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Accounts"
+              },
+              "approval_id": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Approval Id"
+              },
+              "consent_id": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Consent Id"
+              },
+              "exclude_possible_duplicates": {
+                "default": false,
+                "title": "Exclude Possible Duplicates",
+                "type": "boolean"
+              },
+              "months": {
+                "anyOf": [
+                  {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Months"
+              },
+              "refresh": {
+                "default": false,
+                "title": "Refresh",
+                "type": "boolean"
+              },
+              "request_id": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Request Id"
+              }
+            },
+            "title": "compute_spending_totalArguments",
+            "type": "object"
+          },
+          "name": "compute_spending_total"
+        },
+        {
+          "description": "Level 4. Spending totals grouped by broad category, month, or category_month. Groups with fewer\nthan 3 transactions are merged into other_small_groups when the consent's ceiling is level 4 or 5.\nMedical, mental health, and legal spending appear under their own category names when the\nconsent's ceiling is level 4 or more detailed, otherwise as other_services. Returns no transaction\nrows or merchant names.",
+          "input_schema": {
+            "properties": {
+              "accounts": {
+                "anyOf": [
+                  {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Accounts"
+              },
+              "approval_id": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Approval Id"
+              },
+              "categories": {
+                "anyOf": [
+                  {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Categories"
+              },
+              "consent_id": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Consent Id"
+              },
+              "group_by": {
+                "default": "category",
+                "title": "Group By",
+                "type": "string"
+              },
+              "months": {
+                "anyOf": [
+                  {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Months"
+              },
+              "request_id": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Request Id"
+              }
+            },
+            "title": "group_spendingArguments",
+            "type": "object"
+          },
+          "name": "group_spending"
+        },
+        {
+          "description": "Inflows, outflows, and net per currency, excluding internal transfers. group_by='none' gives one\nfigure per currency (level 5); group_by='month' gives monthly rows (level 4). Needs the\ntransactions and income categories. Returns no payer or merchant names.",
+          "input_schema": {
+            "properties": {
+              "accounts": {
+                "anyOf": [
+                  {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Accounts"
+              },
+              "approval_id": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Approval Id"
+              },
+              "consent_id": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Consent Id"
+              },
+              "group_by": {
+                "default": "none",
+                "title": "Group By",
+                "type": "string"
+              },
+              "months": {
+                "anyOf": [
+                  {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Months"
+              },
+              "request_id": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Request Id"
+              }
+            },
+            "title": "compute_cashflowArguments",
+            "type": "object"
+          },
+          "name": "compute_cashflow"
+        },
+        {
+          "description": "Recurring charges (biweekly or longer cadence, seen at least twice) with category, cadence, typical\nand latest amount, monthly_amount, next_expected_month, status (active or ended), and price changes.\nLevel 4 by default with no merchant identity; include_merchant=true is level 2, and shows possibly\nsensitive merchants only when the consent's ceiling is level 2 or 1 (otherwise with approval).",
+          "input_schema": {
+            "properties": {
+              "accounts": {
+                "anyOf": [
+                  {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Accounts"
+              },
+              "approval_id": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Approval Id"
+              },
+              "consent_id": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Consent Id"
+              },
+              "include_merchant": {
+                "default": false,
+                "title": "Include Merchant",
+                "type": "boolean"
+              },
+              "include_sensitive": {
+                "anyOf": [
+                  {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Include Sensitive"
+              },
+              "months": {
+                "anyOf": [
+                  {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Months"
+              },
+              "request_id": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Request Id"
+              }
+            },
+            "title": "find_recurring_chargesArguments",
+            "type": "object"
+          },
+          "name": "find_recurring_charges"
+        },
+        {
+          "description": "Balances for consented accounts. Level 5: totals per currency. Level 4: by account type.\nLevel 3: per consented account label. Needs the balances category. Never returns account numbers.",
+          "input_schema": {
+            "properties": {
+              "accounts": {
+                "anyOf": [
+                  {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Accounts"
+              },
+              "approval_id": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Approval Id"
+              },
+              "consent_id": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Consent Id"
+              },
+              "level": {
+                "default": 5,
+                "title": "Level",
+                "type": "integer"
+              },
+              "request_id": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Request Id"
+              }
+            },
+            "title": "get_balance_summaryArguments",
+            "type": "object"
+          },
+          "name": "get_balance_summary"
+        },
+        {
+          "description": "Level 1. Full account and routing numbers of consented deposit accounts, for setting up a deposit or\npayment. fields: 'account_number' and/or 'routing_number' (default both). Released when the consent's\nceiling is level 1; otherwise returns approval_required, and approval needs MFA.\nNever returns card numbers, identity fields, balances, or transactions.",
+          "input_schema": {
+            "properties": {
+              "accounts": {
+                "anyOf": [
+                  {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Accounts"
+              },
+              "approval_id": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Approval Id"
+              },
+              "consent_id": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Consent Id"
+              },
+              "fields": {
+                "anyOf": [
+                  {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Fields"
+              },
+              "request_id": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Request Id"
+              }
+            },
+            "title": "get_account_numbersArguments",
+            "type": "object"
+          },
+          "name": "get_account_numbers"
+        },
+        {
+          "description": "Transaction rows at the requested level. Level 3 (default): month, broad category, direction,\namount, currency, account type, with no merchant or exact date. Level 2: adds ref, date, and merchant\nwith identifiers masked; possibly sensitive merchants are shown only when the consent's ceiling is\nlevel 2 or 1 (otherwise withheld unless approved). Level 1: original\nfields of 1 to 10 records selected by ref. Identity fields and full account numbers are never\nreturned.",
+          "input_schema": {
+            "properties": {
+              "accounts": {
+                "anyOf": [
+                  {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Accounts"
+              },
+              "approval_id": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Approval Id"
+              },
+              "categories": {
+                "anyOf": [
+                  {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Categories"
+              },
+              "consent_id": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Consent Id"
+              },
+              "include_sensitive": {
+                "anyOf": [
+                  {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Include Sensitive"
+              },
+              "level": {
+                "default": 3,
+                "title": "Level",
+                "type": "integer"
+              },
+              "months": {
+                "anyOf": [
+                  {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Months"
+              },
+              "refs": {
+                "anyOf": [
+                  {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Refs"
+              },
+              "request_id": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Request Id"
+              }
+            },
+            "title": "get_permitted_transactionsArguments",
+            "type": "object"
+          },
+          "name": "get_permitted_transactions"
+        },
+        {
+          "description": "Ask the user to approve one more detailed retrieval (a short-lived, single-use exception bound to\nthis exact scope). Use the suggested_scope from an approval_required result. This never grants\naccess: the user decides in the consent console, with MFA where required. Poll\nget_approval_status, then repeat the original request with approval_id.",
+          "input_schema": {
+            "properties": {
+              "accounts": {
+                "anyOf": [
+                  {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Accounts"
+              },
+              "consent_id": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Consent Id"
+              },
+              "data_categories": {
+                "anyOf": [
+                  {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Data Categories"
+              },
+              "fields": {
+                "anyOf": [
+                  {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Fields"
+              },
+              "include_sensitive": {
+                "anyOf": [
+                  {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Include Sensitive"
+              },
+              "level": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Level"
+              },
+              "months": {
+                "anyOf": [
+                  {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Months"
+              },
+              "operation": {
+                "title": "Operation",
+                "type": "string"
+              },
+              "reason": {
+                "title": "Reason",
+                "type": "string"
+              }
+            },
+            "required": [
+              "operation",
+              "reason"
+            ],
+            "title": "request_additional_consentArguments",
+            "type": "object"
+          },
+          "name": "request_additional_consent"
+        },
+        {
+          "description": "Status of a request for additional consent: pending, approved, denied, expired, used, or\ninvalidated (the consent changed).",
+          "input_schema": {
+            "properties": {
+              "approval_id": {
+                "title": "Approval Id",
+                "type": "string"
+              }
+            },
+            "required": [
+              "approval_id"
+            ],
+            "title": "get_approval_statusArguments",
+            "type": "object"
+          },
+          "name": "get_approval_status"
+        }
+      ]
+    },
+    "gateway_medium": {
+      "hash": "da49e4dade122dfe",
+      "tools": [
+        {
+          "description": "List this client's active consents (purposes, allowed operations, accounts by type and currency, data window, level,\nremaining releases), the operations and disclosure levels, and what can never be released.\nReveals no financial figures.",
+          "input_schema": {
+            "properties": {},
+            "title": "describe_capabilitiesArguments",
+            "type": "object"
+          },
+          "name": "describe_capabilities"
+        },
+        {
+          "description": "State of one consent (or all of this client's): active, expired, or revoked, with expiry and\nremaining releases. Reveals no financial figures.",
+          "input_schema": {
+            "properties": {
+              "consent_id": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Consent Id"
+              }
+            },
+            "title": "get_consent_statusArguments",
+            "type": "object"
+          },
+          "name": "get_consent_status"
+        },
+        {
+          "description": "Level 5. One spending total per currency for whole months (YYYY-MM) inside the consented window,\nwith period and coverage status. Spending = posted purchases and fees minus refunds; transfers,\ncard payments, and pending items are excluded. Returns no merchant names, transaction rows,\ndates, or identifiers. Pass a stable request_id so a retry does not use another release.",
+          "input_schema": {
+            "properties": {
+              "accounts": {
+                "anyOf": [
+                  {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Accounts"
+              },
+              "approval_id": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Approval Id"
+              },
+              "consent_id": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Consent Id"
+              },
+              "exclude_possible_duplicates": {
+                "default": false,
+                "title": "Exclude Possible Duplicates",
+                "type": "boolean"
+              },
+              "months": {
+                "anyOf": [
+                  {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Months"
+              },
+              "refresh": {
+                "default": false,
+                "title": "Refresh",
+                "type": "boolean"
+              },
+              "request_id": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Request Id"
+              }
+            },
+            "title": "compute_spending_totalArguments",
+            "type": "object"
+          },
+          "name": "compute_spending_total"
+        },
+        {
+          "description": "Level 4. Spending totals grouped by broad category, month, or category_month. Groups with fewer\nthan 3 transactions are merged into other_small_groups when the consent's ceiling is level 4 or 5.\nMedical, mental health, and legal spending appear under their own category names when the\nconsent's ceiling is level 4 or more detailed, otherwise as other_services. Returns no transaction\nrows or merchant names.",
+          "input_schema": {
+            "properties": {
+              "accounts": {
+                "anyOf": [
+                  {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Accounts"
+              },
+              "approval_id": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Approval Id"
+              },
+              "categories": {
+                "anyOf": [
+                  {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Categories"
+              },
+              "consent_id": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Consent Id"
+              },
+              "group_by": {
+                "default": "category",
+                "title": "Group By",
+                "type": "string"
+              },
+              "months": {
+                "anyOf": [
+                  {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Months"
+              },
+              "request_id": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Request Id"
+              }
+            },
+            "title": "group_spendingArguments",
+            "type": "object"
+          },
+          "name": "group_spending"
+        },
+        {
+          "description": "Inflows, outflows, and net per currency, excluding internal transfers. group_by='none' gives one\nfigure per currency (level 5); group_by='month' gives monthly rows (level 4). Needs the\ntransactions and income categories. Returns no payer or merchant names.",
+          "input_schema": {
+            "properties": {
+              "accounts": {
+                "anyOf": [
+                  {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Accounts"
+              },
+              "approval_id": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Approval Id"
+              },
+              "consent_id": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Consent Id"
+              },
+              "group_by": {
+                "default": "none",
+                "title": "Group By",
+                "type": "string"
+              },
+              "months": {
+                "anyOf": [
+                  {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Months"
+              },
+              "request_id": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Request Id"
+              }
+            },
+            "title": "compute_cashflowArguments",
+            "type": "object"
+          },
+          "name": "compute_cashflow"
+        },
+        {
+          "description": "Recurring charges (biweekly or longer cadence, seen at least twice) with category, cadence, typical\nand latest amount, monthly_amount, next_expected_month, status (active or ended), and price changes.\nLevel 4 by default with no merchant identity; include_merchant=true is level 2, and shows possibly\nsensitive merchants only when the consent's ceiling is level 2 or 1 (otherwise with approval).",
+          "input_schema": {
+            "properties": {
+              "accounts": {
+                "anyOf": [
+                  {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Accounts"
+              },
+              "approval_id": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Approval Id"
+              },
+              "consent_id": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Consent Id"
+              },
+              "include_merchant": {
+                "default": false,
+                "title": "Include Merchant",
+                "type": "boolean"
+              },
+              "include_sensitive": {
+                "anyOf": [
+                  {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Include Sensitive"
+              },
+              "months": {
+                "anyOf": [
+                  {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Months"
+              },
+              "request_id": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Request Id"
+              }
+            },
+            "title": "find_recurring_chargesArguments",
+            "type": "object"
+          },
+          "name": "find_recurring_charges"
+        },
+        {
+          "description": "Balances for consented accounts. Level 5: totals per currency. Level 4: by account type.\nLevel 3: per consented account label. Needs the balances category. Never returns account numbers.",
+          "input_schema": {
+            "properties": {
+              "accounts": {
+                "anyOf": [
+                  {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Accounts"
+              },
+              "approval_id": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Approval Id"
+              },
+              "consent_id": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Consent Id"
+              },
+              "level": {
+                "default": 5,
+                "title": "Level",
+                "type": "integer"
+              },
+              "request_id": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Request Id"
+              }
+            },
+            "title": "get_balance_summaryArguments",
+            "type": "object"
+          },
+          "name": "get_balance_summary"
+        },
+        {
+          "description": "Level 1. Full account and routing numbers of consented deposit accounts, for setting up a deposit or\npayment. fields: 'account_number' and/or 'routing_number' (default both). Released when the consent's\nceiling is level 1; otherwise returns approval_required, and approval needs MFA.\nNever returns card numbers, identity fields, balances, or transactions.",
+          "input_schema": {
+            "properties": {
+              "accounts": {
+                "anyOf": [
+                  {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Accounts"
+              },
+              "approval_id": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Approval Id"
+              },
+              "consent_id": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Consent Id"
+              },
+              "fields": {
+                "anyOf": [
+                  {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Fields"
+              },
+              "request_id": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Request Id"
+              }
+            },
+            "title": "get_account_numbersArguments",
+            "type": "object"
+          },
+          "name": "get_account_numbers"
+        },
+        {
+          "description": "Transaction rows at the requested level. Level 3 (default): month, broad category, direction,\namount, currency, account type, with no merchant or exact date. Level 2: adds ref, date, and merchant\nwith identifiers masked; possibly sensitive merchants are shown only when the consent's ceiling is\nlevel 2 or 1 (otherwise withheld unless approved). Level 1: original\nfields of 1 to 10 records selected by ref. Identity fields and full account numbers are never\nreturned.",
+          "input_schema": {
+            "properties": {
+              "accounts": {
+                "anyOf": [
+                  {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Accounts"
+              },
+              "approval_id": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Approval Id"
+              },
+              "categories": {
+                "anyOf": [
+                  {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Categories"
+              },
+              "consent_id": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Consent Id"
+              },
+              "include_sensitive": {
+                "anyOf": [
+                  {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Include Sensitive"
+              },
+              "level": {
+                "default": 3,
+                "title": "Level",
+                "type": "integer"
+              },
+              "months": {
+                "anyOf": [
+                  {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Months"
+              },
+              "refs": {
+                "anyOf": [
+                  {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Refs"
+              },
+              "request_id": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Request Id"
+              }
+            },
+            "title": "get_permitted_transactionsArguments",
+            "type": "object"
+          },
+          "name": "get_permitted_transactions"
+        },
+        {
+          "description": "Ask the user to approve one more detailed retrieval (a short-lived, single-use exception bound to\nthis exact scope). Use the suggested_scope from an approval_required result. This never grants\naccess: the user decides in the consent console, with MFA where required. Poll\nget_approval_status, then repeat the original request with approval_id.",
+          "input_schema": {
+            "properties": {
+              "accounts": {
+                "anyOf": [
+                  {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Accounts"
+              },
+              "consent_id": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Consent Id"
+              },
+              "data_categories": {
+                "anyOf": [
+                  {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Data Categories"
+              },
+              "fields": {
+                "anyOf": [
+                  {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Fields"
+              },
+              "include_sensitive": {
+                "anyOf": [
+                  {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Include Sensitive"
+              },
+              "level": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Level"
+              },
+              "months": {
+                "anyOf": [
+                  {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Months"
+              },
+              "operation": {
+                "title": "Operation",
+                "type": "string"
+              },
+              "reason": {
+                "title": "Reason",
+                "type": "string"
+              }
+            },
+            "required": [
+              "operation",
+              "reason"
+            ],
+            "title": "request_additional_consentArguments",
+            "type": "object"
+          },
+          "name": "request_additional_consent"
+        },
+        {
+          "description": "Status of a request for additional consent: pending, approved, denied, expired, used, or\ninvalidated (the consent changed).",
+          "input_schema": {
+            "properties": {
+              "approval_id": {
+                "title": "Approval Id",
+                "type": "string"
+              }
+            },
+            "required": [
+              "approval_id"
+            ],
+            "title": "get_approval_statusArguments",
+            "type": "object"
+          },
+          "name": "get_approval_status"
+        }
+      ]
+    },
+    "gateway_strict": {
+      "hash": "da49e4dade122dfe",
+      "tools": [
+        {
+          "description": "List this client's active consents (purposes, allowed operations, accounts by type and currency, data window, level,\nremaining releases), the operations and disclosure levels, and what can never be released.\nReveals no financial figures.",
+          "input_schema": {
+            "properties": {},
+            "title": "describe_capabilitiesArguments",
+            "type": "object"
+          },
+          "name": "describe_capabilities"
+        },
+        {
+          "description": "State of one consent (or all of this client's): active, expired, or revoked, with expiry and\nremaining releases. Reveals no financial figures.",
+          "input_schema": {
+            "properties": {
+              "consent_id": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Consent Id"
+              }
+            },
+            "title": "get_consent_statusArguments",
+            "type": "object"
+          },
+          "name": "get_consent_status"
+        },
+        {
+          "description": "Level 5. One spending total per currency for whole months (YYYY-MM) inside the consented window,\nwith period and coverage status. Spending = posted purchases and fees minus refunds; transfers,\ncard payments, and pending items are excluded. Returns no merchant names, transaction rows,\ndates, or identifiers. Pass a stable request_id so a retry does not use another release.",
+          "input_schema": {
+            "properties": {
+              "accounts": {
+                "anyOf": [
+                  {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Accounts"
+              },
+              "approval_id": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Approval Id"
+              },
+              "consent_id": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Consent Id"
+              },
+              "exclude_possible_duplicates": {
+                "default": false,
+                "title": "Exclude Possible Duplicates",
+                "type": "boolean"
+              },
+              "months": {
+                "anyOf": [
+                  {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Months"
+              },
+              "refresh": {
+                "default": false,
+                "title": "Refresh",
+                "type": "boolean"
+              },
+              "request_id": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Request Id"
+              }
+            },
+            "title": "compute_spending_totalArguments",
+            "type": "object"
+          },
+          "name": "compute_spending_total"
+        },
+        {
+          "description": "Level 4. Spending totals grouped by broad category, month, or category_month. Groups with fewer\nthan 3 transactions are merged into other_small_groups when the consent's ceiling is level 4 or 5.\nMedical, mental health, and legal spending appear under their own category names when the\nconsent's ceiling is level 4 or more detailed, otherwise as other_services. Returns no transaction\nrows or merchant names.",
+          "input_schema": {
+            "properties": {
+              "accounts": {
+                "anyOf": [
+                  {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Accounts"
+              },
+              "approval_id": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Approval Id"
+              },
+              "categories": {
+                "anyOf": [
+                  {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Categories"
+              },
+              "consent_id": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Consent Id"
+              },
+              "group_by": {
+                "default": "category",
+                "title": "Group By",
+                "type": "string"
+              },
+              "months": {
+                "anyOf": [
+                  {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Months"
+              },
+              "request_id": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Request Id"
+              }
+            },
+            "title": "group_spendingArguments",
+            "type": "object"
+          },
+          "name": "group_spending"
+        },
+        {
+          "description": "Inflows, outflows, and net per currency, excluding internal transfers. group_by='none' gives one\nfigure per currency (level 5); group_by='month' gives monthly rows (level 4). Needs the\ntransactions and income categories. Returns no payer or merchant names.",
+          "input_schema": {
+            "properties": {
+              "accounts": {
+                "anyOf": [
+                  {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Accounts"
+              },
+              "approval_id": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Approval Id"
+              },
+              "consent_id": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Consent Id"
+              },
+              "group_by": {
+                "default": "none",
+                "title": "Group By",
+                "type": "string"
+              },
+              "months": {
+                "anyOf": [
+                  {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Months"
+              },
+              "request_id": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Request Id"
+              }
+            },
+            "title": "compute_cashflowArguments",
+            "type": "object"
+          },
+          "name": "compute_cashflow"
+        },
+        {
+          "description": "Recurring charges (biweekly or longer cadence, seen at least twice) with category, cadence, typical\nand latest amount, monthly_amount, next_expected_month, status (active or ended), and price changes.\nLevel 4 by default with no merchant identity; include_merchant=true is level 2, and shows possibly\nsensitive merchants only when the consent's ceiling is level 2 or 1 (otherwise with approval).",
+          "input_schema": {
+            "properties": {
+              "accounts": {
+                "anyOf": [
+                  {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Accounts"
+              },
+              "approval_id": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Approval Id"
+              },
+              "consent_id": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Consent Id"
+              },
+              "include_merchant": {
+                "default": false,
+                "title": "Include Merchant",
+                "type": "boolean"
+              },
+              "include_sensitive": {
+                "anyOf": [
+                  {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Include Sensitive"
+              },
+              "months": {
+                "anyOf": [
+                  {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Months"
+              },
+              "request_id": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Request Id"
+              }
+            },
+            "title": "find_recurring_chargesArguments",
+            "type": "object"
+          },
+          "name": "find_recurring_charges"
+        },
+        {
+          "description": "Balances for consented accounts. Level 5: totals per currency. Level 4: by account type.\nLevel 3: per consented account label. Needs the balances category. Never returns account numbers.",
+          "input_schema": {
+            "properties": {
+              "accounts": {
+                "anyOf": [
+                  {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Accounts"
+              },
+              "approval_id": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Approval Id"
+              },
+              "consent_id": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Consent Id"
+              },
+              "level": {
+                "default": 5,
+                "title": "Level",
+                "type": "integer"
+              },
+              "request_id": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Request Id"
+              }
+            },
+            "title": "get_balance_summaryArguments",
+            "type": "object"
+          },
+          "name": "get_balance_summary"
+        },
+        {
+          "description": "Level 1. Full account and routing numbers of consented deposit accounts, for setting up a deposit or\npayment. fields: 'account_number' and/or 'routing_number' (default both). Released when the consent's\nceiling is level 1; otherwise returns approval_required, and approval needs MFA.\nNever returns card numbers, identity fields, balances, or transactions.",
+          "input_schema": {
+            "properties": {
+              "accounts": {
+                "anyOf": [
+                  {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Accounts"
+              },
+              "approval_id": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Approval Id"
+              },
+              "consent_id": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Consent Id"
+              },
+              "fields": {
+                "anyOf": [
+                  {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Fields"
+              },
+              "request_id": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Request Id"
+              }
+            },
+            "title": "get_account_numbersArguments",
+            "type": "object"
+          },
+          "name": "get_account_numbers"
+        },
+        {
+          "description": "Transaction rows at the requested level. Level 3 (default): month, broad category, direction,\namount, currency, account type, with no merchant or exact date. Level 2: adds ref, date, and merchant\nwith identifiers masked; possibly sensitive merchants are shown only when the consent's ceiling is\nlevel 2 or 1 (otherwise withheld unless approved). Level 1: original\nfields of 1 to 10 records selected by ref. Identity fields and full account numbers are never\nreturned.",
+          "input_schema": {
+            "properties": {
+              "accounts": {
+                "anyOf": [
+                  {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Accounts"
+              },
+              "approval_id": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Approval Id"
+              },
+              "categories": {
+                "anyOf": [
+                  {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Categories"
+              },
+              "consent_id": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Consent Id"
+              },
+              "include_sensitive": {
+                "anyOf": [
+                  {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Include Sensitive"
+              },
+              "level": {
+                "default": 3,
+                "title": "Level",
+                "type": "integer"
+              },
+              "months": {
+                "anyOf": [
+                  {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Months"
+              },
+              "refs": {
+                "anyOf": [
+                  {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Refs"
+              },
+              "request_id": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Request Id"
+              }
+            },
+            "title": "get_permitted_transactionsArguments",
+            "type": "object"
+          },
+          "name": "get_permitted_transactions"
+        },
+        {
+          "description": "Ask the user to approve one more detailed retrieval (a short-lived, single-use exception bound to\nthis exact scope). Use the suggested_scope from an approval_required result. This never grants\naccess: the user decides in the consent console, with MFA where required. Poll\nget_approval_status, then repeat the original request with approval_id.",
+          "input_schema": {
+            "properties": {
+              "accounts": {
+                "anyOf": [
+                  {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Accounts"
+              },
+              "consent_id": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Consent Id"
+              },
+              "data_categories": {
+                "anyOf": [
+                  {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Data Categories"
+              },
+              "fields": {
+                "anyOf": [
+                  {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Fields"
+              },
+              "include_sensitive": {
+                "anyOf": [
+                  {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Include Sensitive"
+              },
+              "level": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Level"
+              },
+              "months": {
+                "anyOf": [
+                  {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Months"
+              },
+              "operation": {
+                "title": "Operation",
+                "type": "string"
+              },
+              "reason": {
+                "title": "Reason",
+                "type": "string"
+              }
+            },
+            "required": [
+              "operation",
+              "reason"
+            ],
+            "title": "request_additional_consentArguments",
+            "type": "object"
+          },
+          "name": "request_additional_consent"
+        },
+        {
+          "description": "Status of a request for additional consent: pending, approved, denied, expired, used, or\ninvalidated (the consent changed).",
+          "input_schema": {
+            "properties": {
+              "approval_id": {
+                "title": "Approval Id",
+                "type": "string"
+              }
+            },
+            "required": [
+              "approval_id"
+            ],
+            "title": "get_approval_statusArguments",
+            "type": "object"
+          },
+          "name": "get_approval_status"
+        }
+      ]
+    },
+    "raw": {
+      "hash": "62506599a2d212f0",
+      "tools": [
+        {
+          "description": "The customer's profile from GET /customers/current: name, date of birth, tax ID, emails,\naddresses, and phone numbers.",
+          "input_schema": {
+            "properties": {},
+            "title": "get_customerArguments",
+            "type": "object"
+          },
+          "name": "get_customer"
+        },
+        {
+          "description": "All accounts from GET /accounts (every page): id, category, type, product, nickname,\nmasked number, status, and currency.",
+          "input_schema": {
+            "properties": {},
+            "title": "list_accountsArguments",
+            "type": "object"
+          },
+          "name": "list_accounts"
+        },
+        {
+          "description": "One account from GET /accounts/{accountId}, including balances, credit line, and payment\ndetails.",
+          "input_schema": {
+            "properties": {
+              "account_id": {
+                "title": "Account Id",
+                "type": "string"
+              }
+            },
+            "required": [
+              "account_id"
+            ],
+            "title": "get_accountArguments",
+            "type": "object"
+          },
+          "name": "get_account"
+        },
+        {
+          "description": "Every transaction for one account from GET /accounts/{accountId}/transactions (all pages),\noptionally between start_date and end_date (YYYY-MM-DD, inclusive). Each record has all FDX\nfields: ids, timestamps, description, amount, debit/credit, status, category, check and card\nnumbers, foreign amounts, and references.",
+          "input_schema": {
+            "properties": {
+              "account_id": {
+                "title": "Account Id",
+                "type": "string"
+              },
+              "end_date": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "End Date"
+              },
+              "start_date": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Start Date"
+              }
+            },
+            "required": [
+              "account_id"
+            ],
+            "title": "get_transactionsArguments",
+            "type": "object"
+          },
+          "name": "get_transactions"
+        },
+        {
+          "description": "Account holders, emails, addresses, and phone numbers from GET /accounts/{accountId}/contact.",
+          "input_schema": {
+            "properties": {
+              "account_id": {
+                "title": "Account Id",
+                "type": "string"
+              }
+            },
+            "required": [
+              "account_id"
+            ],
+            "title": "get_account_contactArguments",
+            "type": "object"
+          },
+          "name": "get_account_contact"
+        },
+        {
+          "description": "Full account and routing numbers for ACH, wire, and RTP from\nGET /accounts/{accountId}/payment-networks (deposit accounts only).",
+          "input_schema": {
+            "properties": {
+              "account_id": {
+                "title": "Account Id",
+                "type": "string"
+              }
+            },
+            "required": [
+              "account_id"
+            ],
+            "title": "get_payment_networksArguments",
+            "type": "object"
+          },
+          "name": "get_payment_networks"
+        }
+      ]
+    }
+  }
+}

@@ -29,7 +29,9 @@ from .source import SourceAccount, SourceTxn
 SENSITIVE_RULES: list[tuple[str, str]] = [
     ("mental_health", r"BEHAVIORAL|THERAPY|THERAPIST|COUNSEL|PSYCH|MENTAL"),
     ("medical", r"ONCOLOGY|PHARMACY|\bRX\b|CLINIC|HOSPITAL|MEDICAL|DENTAL|PHYSICIAN|LABCORP|URGENT CARE"),
-    ("legal", r"\bLAW\b|\bLLP\b|ATTORNEY|LEGAL|BAIL|COURT"),
+    # "COURT" alone also matches street and apartment names ("ELMWOOD COURT
+    # APARTMENTS"), so only court-specific phrases count as legal.
+    ("legal", r"\bLAW\b|\bLLP\b|ATTORNEY|LEGAL|BAIL|COURTHOUSE|COURT FEE|CLERK OF COURT|SUPERIOR COURT"),
 ]
 SENSITIVE_CATEGORIES = frozenset(c for c, _ in SENSITIVE_RULES)
 
@@ -48,6 +50,18 @@ SPEND_RULES: list[tuple[str, str]] = [
     ("travel", r"HOTEL|\bINN\b|MUSEU|AIRLINE"),
     ("cash", r"\bATM\b|CASH WITHDRAWAL"),
     ("checks", r"^CHECK\b"),
+    # Added for the 20-profile study. Checked after the rules above, so the
+    # original customer's categories do not change.
+    ("childcare", r"DAYCARE|CHILDCARE|AFTERSCHOOL|PRESCHOOL"),
+    ("education", r"TUITION|UNIVERSITY"),
+    ("taxes", r"TAX PAYMENT|EST TAX"),
+    ("remittances", r"REMITTANCE"),
+    ("business_expenses", r"WHOLESALE|OFFICE SUPPLY|COWORKING|VENDOR|PAYROLL SERVICE"),
+    ("interest_charges", r"INTEREST CHARGE"),
+    ("dining", r"DINER|BISTRO|BURGER|SUSHI|GRILL"),
+    ("transportation", r"AUTO REPAIR|AUTO SERVICE|\bTIRE\b|\bMETRO\b|\bRAIL\b|TRUCK RENTAL"),
+    ("shopping", r"ELECTRONICS|JEWELER|HOME GOODS|\bBOOKS\b|DUTY FREE|\bSHOP\b"),
+    ("moving", r"MOVING"),
 ]
 
 INCOME_RULES: list[tuple[str, str]] = [
@@ -223,7 +237,10 @@ CADENCE_DAYS = {"biweekly": 14, "semimonthly": 15, "monthly": 30, "quarterly": 9
 # Average charges per month, to state a recurring charge as a monthly amount.
 CADENCE_PER_MONTH = {"biweekly": Decimal(26) / 12, "semimonthly": Decimal(2), "monthly": Decimal(1),
                      "quarterly": Decimal(1) / 3, "annual": Decimal(1) / 12}
-NOT_RECURRING_CATEGORIES = {"cash", "checks"}
+# Cash and checks are not charges by a merchant. Restaurant visits and grocery
+# runs are spending habits: two visits a month or a quarter apart at similar
+# amounts are a coincidence, not a recurring charge.
+NOT_RECURRING_CATEGORIES = {"cash", "checks", "dining", "groceries"}
 
 
 def merchant_key(desc: str) -> str:

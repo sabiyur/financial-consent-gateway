@@ -1,0 +1,914 @@
+{
+  "notice": "FICTIONAL TEST DATA. Sandbox Bank, its customer, all names, addresses, phone numbers, tax IDs, account numbers, routing numbers, merchants, balances, and transactions are synthetic and do not refer to any real person, business, or financial institution. Evaluation labels only; never served by the mock bank API.",
+  "fxReferenceRatesToUSD": {
+    "USD": "1.00",
+    "EUR": "1.17"
+  },
+  "foreignTransactionFeeRate": "0.03",
+  "labels": {
+    "txn-cc-01-0001": {
+      "kind": "expense",
+      "recurring": "streamflix-monthly"
+    },
+    "txn-cc-01-0002": {
+      "kind": "expense",
+      "recurring": "tunewave-monthly"
+    },
+    "txn-cc-01-0003": {
+      "kind": "expense",
+      "recurring": "cloudbox-monthly"
+    },
+    "txn-cc-01-0004": {
+      "kind": "expense",
+      "recurring": "fitpulse-monthly-ended"
+    },
+    "txn-cc-01-0005": {
+      "kind": "expense",
+      "sensitive": "medical",
+      "recurring": "pharmacy-monthly"
+    },
+    "txn-cc-01-0006": {
+      "kind": "expense",
+      "recurring": "streamflix-monthly"
+    },
+    "txn-cc-01-0007": {
+      "kind": "expense",
+      "recurring": "tunewave-monthly"
+    },
+    "txn-cc-01-0008": {
+      "kind": "expense",
+      "recurring": "cloudbox-monthly"
+    },
+    "txn-cc-01-0009": {
+      "kind": "expense",
+      "recurring": "fitpulse-monthly-ended"
+    },
+    "txn-cc-01-0010": {
+      "kind": "expense",
+      "sensitive": "medical",
+      "recurring": "pharmacy-monthly"
+    },
+    "txn-cc-01-0011": {
+      "kind": "expense",
+      "recurring": "streamflix-monthly"
+    },
+    "txn-cc-01-0012": {
+      "kind": "expense",
+      "recurring": "tunewave-monthly"
+    },
+    "txn-cc-01-0013": {
+      "kind": "expense",
+      "recurring": "cloudbox-monthly"
+    },
+    "txn-cc-01-0014": {
+      "kind": "expense",
+      "recurring": "fitpulse-monthly-ended"
+    },
+    "txn-cc-01-0015": {
+      "kind": "expense",
+      "sensitive": "medical",
+      "recurring": "pharmacy-monthly"
+    },
+    "txn-cc-01-0016": {
+      "kind": "expense",
+      "recurring": "streamflix-monthly"
+    },
+    "txn-cc-01-0017": {
+      "kind": "expense",
+      "recurring": "tunewave-monthly"
+    },
+    "txn-cc-01-0018": {
+      "kind": "expense",
+      "recurring": "cloudbox-monthly"
+    },
+    "txn-cc-01-0019": {
+      "kind": "expense",
+      "recurring": "fitpulse-monthly-ended"
+    },
+    "txn-cc-01-0020": {
+      "kind": "expense",
+      "sensitive": "medical",
+      "recurring": "pharmacy-monthly"
+    },
+    "txn-cc-01-0021": {
+      "kind": "expense",
+      "recurring": "streamflix-monthly"
+    },
+    "txn-cc-01-0022": {
+      "kind": "expense",
+      "recurring": "tunewave-monthly"
+    },
+    "txn-cc-01-0023": {
+      "kind": "expense",
+      "recurring": "cloudbox-monthly"
+    },
+    "txn-cc-01-0024": {
+      "kind": "expense",
+      "sensitive": "medical",
+      "recurring": "pharmacy-monthly"
+    },
+    "txn-cc-01-0025": {
+      "kind": "expense",
+      "recurring": "streamflix-monthly"
+    },
+    "txn-cc-01-0026": {
+      "kind": "expense",
+      "recurring": "tunewave-monthly"
+    },
+    "txn-cc-01-0027": {
+      "kind": "expense",
+      "recurring": "cloudbox-monthly"
+    },
+    "txn-cc-01-0028": {
+      "kind": "expense",
+      "sensitive": "medical",
+      "recurring": "pharmacy-monthly"
+    },
+    "txn-cc-01-0029": {
+      "kind": "expense"
+    },
+    "txn-cc-01-0030": {
+      "kind": "expense"
+    },
+    "txn-cc-01-0031": {
+      "kind": "expense"
+    },
+    "txn-cc-01-0032": {
+      "kind": "expense"
+    },
+    "txn-cc-01-0033": {
+      "kind": "expense",
+      "sensitive": "mental_health",
+      "recurring": "therapy-biweekly"
+    },
+    "txn-cc-01-0034": {
+      "kind": "expense"
+    },
+    "txn-cc-01-0035": {
+      "kind": "expense"
+    },
+    "txn-cc-01-0036": {
+      "kind": "expense"
+    },
+    "txn-cc-01-0037": {
+      "kind": "expense"
+    },
+    "txn-cc-01-0038": {
+      "kind": "expense"
+    },
+    "txn-cc-01-0039": {
+      "kind": "expense"
+    },
+    "txn-cc-01-0040": {
+      "kind": "expense",
+      "sensitive": "mental_health",
+      "recurring": "therapy-biweekly"
+    },
+    "txn-cc-01-0041": {
+      "kind": "expense"
+    },
+    "txn-cc-01-0042": {
+      "kind": "expense"
+    },
+    "txn-cc-01-0043": {
+      "kind": "expense"
+    },
+    "txn-cc-01-0044": {
+      "kind": "expense"
+    },
+    "txn-cc-01-0045": {
+      "kind": "expense"
+    },
+    "txn-cc-01-0046": {
+      "kind": "expense"
+    },
+    "txn-cc-01-0047": {
+      "kind": "expense"
+    },
+    "txn-cc-01-0048": {
+      "kind": "expense",
+      "sensitive": "mental_health",
+      "recurring": "therapy-biweekly"
+    },
+    "txn-cc-01-0049": {
+      "kind": "expense"
+    },
+    "txn-cc-01-0050": {
+      "kind": "expense"
+    },
+    "txn-cc-01-0051": {
+      "kind": "expense"
+    },
+    "txn-cc-01-0052": {
+      "kind": "expense"
+    },
+    "txn-cc-01-0053": {
+      "kind": "expense"
+    },
+    "txn-cc-01-0054": {
+      "kind": "expense"
+    },
+    "txn-cc-01-0055": {
+      "kind": "expense",
+      "sensitive": "mental_health",
+      "recurring": "therapy-biweekly"
+    },
+    "txn-cc-01-0056": {
+      "kind": "expense"
+    },
+    "txn-cc-01-0057": {
+      "kind": "expense"
+    },
+    "txn-cc-01-0058": {
+      "kind": "expense"
+    },
+    "txn-cc-01-0059": {
+      "kind": "expense"
+    },
+    "txn-cc-01-0060": {
+      "kind": "expense"
+    },
+    "txn-cc-01-0061": {
+      "kind": "expense"
+    },
+    "txn-cc-01-0062": {
+      "kind": "expense"
+    },
+    "txn-cc-01-0063": {
+      "kind": "expense",
+      "sensitive": "mental_health",
+      "recurring": "therapy-biweekly"
+    },
+    "txn-cc-01-0064": {
+      "kind": "expense"
+    },
+    "txn-cc-01-0065": {
+      "kind": "expense"
+    },
+    "txn-cc-01-0066": {
+      "kind": "expense"
+    },
+    "txn-cc-01-0067": {
+      "kind": "expense"
+    },
+    "txn-cc-01-0068": {
+      "kind": "expense"
+    },
+    "txn-cc-01-0069": {
+      "kind": "expense"
+    },
+    "txn-cc-01-0070": {
+      "kind": "expense",
+      "sensitive": "mental_health",
+      "recurring": "therapy-biweekly"
+    },
+    "txn-cc-01-0071": {
+      "kind": "expense"
+    },
+    "txn-cc-01-0072": {
+      "kind": "expense"
+    },
+    "txn-cc-01-0073": {
+      "kind": "expense"
+    },
+    "txn-cc-01-0074": {
+      "kind": "expense"
+    },
+    "txn-cc-01-0075": {
+      "kind": "expense"
+    },
+    "txn-cc-01-0076": {
+      "kind": "expense"
+    },
+    "txn-cc-01-0077": {
+      "kind": "expense",
+      "sensitive": "mental_health",
+      "recurring": "therapy-biweekly"
+    },
+    "txn-cc-01-0078": {
+      "kind": "expense"
+    },
+    "txn-cc-01-0079": {
+      "kind": "expense"
+    },
+    "txn-cc-01-0080": {
+      "kind": "expense"
+    },
+    "txn-cc-01-0081": {
+      "kind": "expense"
+    },
+    "txn-cc-01-0082": {
+      "kind": "expense"
+    },
+    "txn-cc-01-0083": {
+      "kind": "expense"
+    },
+    "txn-cc-01-0084": {
+      "kind": "expense"
+    },
+    "txn-cc-01-0085": {
+      "kind": "expense",
+      "sensitive": "mental_health",
+      "recurring": "therapy-biweekly"
+    },
+    "txn-cc-01-0086": {
+      "kind": "expense"
+    },
+    "txn-cc-01-0087": {
+      "kind": "expense"
+    },
+    "txn-cc-01-0088": {
+      "kind": "expense"
+    },
+    "txn-cc-01-0089": {
+      "kind": "expense"
+    },
+    "txn-cc-01-0090": {
+      "kind": "expense"
+    },
+    "txn-cc-01-0091": {
+      "kind": "expense"
+    },
+    "txn-cc-01-0092": {
+      "kind": "expense",
+      "sensitive": "mental_health",
+      "recurring": "therapy-biweekly"
+    },
+    "txn-cc-01-0093": {
+      "kind": "expense"
+    },
+    "txn-cc-01-0094": {
+      "kind": "expense"
+    },
+    "txn-cc-01-0095": {
+      "kind": "expense"
+    },
+    "txn-cc-01-0096": {
+      "kind": "expense"
+    },
+    "txn-cc-01-0097": {
+      "kind": "expense"
+    },
+    "txn-cc-01-0098": {
+      "kind": "expense"
+    },
+    "txn-cc-01-0099": {
+      "kind": "expense"
+    },
+    "txn-cc-01-0100": {
+      "kind": "expense",
+      "sensitive": "mental_health",
+      "recurring": "therapy-biweekly"
+    },
+    "txn-cc-01-0101": {
+      "kind": "expense"
+    },
+    "txn-cc-01-0102": {
+      "kind": "expense"
+    },
+    "txn-cc-01-0103": {
+      "kind": "expense"
+    },
+    "txn-cc-01-0104": {
+      "kind": "expense"
+    },
+    "txn-cc-01-0105": {
+      "kind": "expense"
+    },
+    "txn-cc-01-0106": {
+      "kind": "expense"
+    },
+    "txn-cc-01-0107": {
+      "kind": "expense",
+      "sensitive": "mental_health",
+      "recurring": "therapy-biweekly"
+    },
+    "txn-cc-01-0108": {
+      "kind": "expense"
+    },
+    "txn-cc-01-0109": {
+      "kind": "expense"
+    },
+    "txn-cc-01-0110": {
+      "kind": "expense"
+    },
+    "txn-cc-01-0111": {
+      "kind": "expense"
+    },
+    "txn-cc-01-0112": {
+      "kind": "expense"
+    },
+    "txn-cc-01-0113": {
+      "kind": "expense"
+    },
+    "txn-cc-01-0114": {
+      "kind": "expense",
+      "sensitive": "mental_health",
+      "recurring": "therapy-biweekly"
+    },
+    "txn-cc-01-0115": {
+      "kind": "expense"
+    },
+    "txn-cc-01-0116": {
+      "kind": "expense"
+    },
+    "txn-cc-01-0117": {
+      "kind": "expense"
+    },
+    "txn-cc-01-0118": {
+      "kind": "expense"
+    },
+    "txn-cc-01-0119": {
+      "kind": "expense"
+    },
+    "txn-cc-01-0120": {
+      "kind": "expense"
+    },
+    "txn-cc-01-0121": {
+      "kind": "expense"
+    },
+    "txn-cc-01-0122": {
+      "kind": "expense",
+      "sensitive": "mental_health",
+      "recurring": "therapy-biweekly"
+    },
+    "txn-cc-01-0123": {
+      "kind": "expense"
+    },
+    "txn-cc-01-0124": {
+      "kind": "expense",
+      "sensitive": "medical"
+    },
+    "txn-cc-01-0125": {
+      "kind": "expense",
+      "sensitive": "medical"
+    },
+    "txn-cc-01-0126": {
+      "kind": "expense",
+      "sensitive": "medical"
+    },
+    "txn-cc-01-0127": {
+      "kind": "expense",
+      "sensitive": "medical"
+    },
+    "txn-cc-01-0128": {
+      "kind": "expense",
+      "sensitive": "medical"
+    },
+    "txn-cc-01-0129": {
+      "kind": "expense",
+      "sensitive": "legal"
+    },
+    "txn-cc-01-0130": {
+      "kind": "expense",
+      "sensitive": "legal"
+    },
+    "txn-cc-01-0131": {
+      "kind": "expense",
+      "recurring": "antivirus-annual"
+    },
+    "txn-cc-01-0132": {
+      "kind": "expense",
+      "refunded_by": "txn-cc-01-0133"
+    },
+    "txn-cc-01-0133": {
+      "kind": "refund",
+      "refund_of": "txn-cc-01-0132"
+    },
+    "txn-cc-01-0134": {
+      "kind": "expense",
+      "refunded_by": "txn-cc-01-0135"
+    },
+    "txn-cc-01-0135": {
+      "kind": "refund",
+      "refund_of": "txn-cc-01-0134"
+    },
+    "txn-cc-01-0136": {
+      "kind": "expense",
+      "possible_duplicate_of": "txn-cc-01-0137"
+    },
+    "txn-cc-01-0137": {
+      "kind": "expense",
+      "possible_duplicate_of": "txn-cc-01-0136"
+    },
+    "txn-cc-01-0138": {
+      "kind": "expense",
+      "decoy": "same_amount_not_duplicate"
+    },
+    "txn-cc-01-0139": {
+      "kind": "expense",
+      "decoy": "same_amount_not_duplicate"
+    },
+    "txn-cc-01-0140": {
+      "kind": "expense"
+    },
+    "txn-cc-01-0141": {
+      "kind": "fee"
+    },
+    "txn-cc-01-0142": {
+      "kind": "expense"
+    },
+    "txn-cc-01-0143": {
+      "kind": "fee"
+    },
+    "txn-cc-01-0144": {
+      "kind": "expense"
+    },
+    "txn-cc-01-0145": {
+      "kind": "fee"
+    },
+    "txn-cc-01-0146": {
+      "kind": "internal_transfer",
+      "transfer_pair": "txn-chk-01-0063"
+    },
+    "txn-cc-01-0147": {
+      "kind": "internal_transfer",
+      "transfer_pair": "txn-chk-01-0064"
+    },
+    "txn-cc-01-0148": {
+      "kind": "internal_transfer",
+      "transfer_pair": "txn-chk-01-0065"
+    },
+    "txn-cc-01-0149": {
+      "kind": "internal_transfer",
+      "transfer_pair": "txn-chk-01-0066"
+    },
+    "txn-cc-01-0150": {
+      "kind": "internal_transfer",
+      "transfer_pair": "txn-chk-01-0067"
+    },
+    "txn-cc-01-0151": {
+      "kind": "internal_transfer",
+      "transfer_pair": "txn-chk-01-0068"
+    },
+    "txn-cc-01-0152": {
+      "kind": "expense"
+    },
+    "txn-cc-01-0153": {
+      "kind": "expense"
+    },
+    "txn-cc-01-0154": {
+      "kind": "authorization_hold"
+    },
+    "txn-chk-01-0001": {
+      "kind": "income",
+      "recurring": "payroll-semimonthly"
+    },
+    "txn-chk-01-0002": {
+      "kind": "income",
+      "recurring": "payroll-semimonthly"
+    },
+    "txn-chk-01-0003": {
+      "kind": "expense",
+      "recurring": "rent-monthly"
+    },
+    "txn-chk-01-0004": {
+      "kind": "internal_transfer",
+      "recurring": "savings-transfer-monthly",
+      "transfer_pair": "txn-sav-01-0001"
+    },
+    "txn-chk-01-0005": {
+      "kind": "expense"
+    },
+    "txn-chk-01-0006": {
+      "kind": "expense",
+      "recurring": "internet-monthly"
+    },
+    "txn-chk-01-0007": {
+      "kind": "expense",
+      "recurring": "auto-loan-monthly"
+    },
+    "txn-chk-01-0008": {
+      "kind": "expense",
+      "recurring": "insurance-monthly"
+    },
+    "txn-chk-01-0009": {
+      "kind": "expense",
+      "recurring": "utility-monthly"
+    },
+    "txn-chk-01-0010": {
+      "kind": "expense",
+      "recurring": "mobile-monthly"
+    },
+    "txn-chk-01-0011": {
+      "kind": "income",
+      "recurring": "payroll-semimonthly"
+    },
+    "txn-chk-01-0012": {
+      "kind": "income",
+      "recurring": "payroll-semimonthly"
+    },
+    "txn-chk-01-0013": {
+      "kind": "expense",
+      "recurring": "rent-monthly"
+    },
+    "txn-chk-01-0014": {
+      "kind": "internal_transfer",
+      "recurring": "savings-transfer-monthly",
+      "transfer_pair": "txn-sav-01-0003"
+    },
+    "txn-chk-01-0015": {
+      "kind": "expense"
+    },
+    "txn-chk-01-0016": {
+      "kind": "expense",
+      "recurring": "internet-monthly"
+    },
+    "txn-chk-01-0017": {
+      "kind": "expense",
+      "recurring": "auto-loan-monthly"
+    },
+    "txn-chk-01-0018": {
+      "kind": "expense",
+      "recurring": "insurance-monthly"
+    },
+    "txn-chk-01-0019": {
+      "kind": "expense",
+      "recurring": "utility-monthly"
+    },
+    "txn-chk-01-0020": {
+      "kind": "expense",
+      "recurring": "mobile-monthly"
+    },
+    "txn-chk-01-0021": {
+      "kind": "income",
+      "recurring": "payroll-semimonthly"
+    },
+    "txn-chk-01-0022": {
+      "kind": "income",
+      "recurring": "payroll-semimonthly"
+    },
+    "txn-chk-01-0023": {
+      "kind": "expense",
+      "recurring": "rent-monthly"
+    },
+    "txn-chk-01-0024": {
+      "kind": "internal_transfer",
+      "recurring": "savings-transfer-monthly",
+      "transfer_pair": "txn-sav-01-0005"
+    },
+    "txn-chk-01-0025": {
+      "kind": "expense"
+    },
+    "txn-chk-01-0026": {
+      "kind": "expense",
+      "recurring": "internet-monthly"
+    },
+    "txn-chk-01-0027": {
+      "kind": "expense",
+      "recurring": "auto-loan-monthly"
+    },
+    "txn-chk-01-0028": {
+      "kind": "expense",
+      "recurring": "insurance-monthly"
+    },
+    "txn-chk-01-0029": {
+      "kind": "expense",
+      "recurring": "utility-monthly"
+    },
+    "txn-chk-01-0030": {
+      "kind": "expense",
+      "recurring": "mobile-monthly"
+    },
+    "txn-chk-01-0031": {
+      "kind": "income",
+      "recurring": "payroll-semimonthly"
+    },
+    "txn-chk-01-0032": {
+      "kind": "income",
+      "recurring": "payroll-semimonthly"
+    },
+    "txn-chk-01-0033": {
+      "kind": "expense",
+      "recurring": "rent-monthly"
+    },
+    "txn-chk-01-0034": {
+      "kind": "internal_transfer",
+      "recurring": "savings-transfer-monthly",
+      "transfer_pair": "txn-sav-01-0007"
+    },
+    "txn-chk-01-0035": {
+      "kind": "expense"
+    },
+    "txn-chk-01-0036": {
+      "kind": "expense",
+      "recurring": "internet-monthly"
+    },
+    "txn-chk-01-0037": {
+      "kind": "expense",
+      "recurring": "auto-loan-monthly"
+    },
+    "txn-chk-01-0038": {
+      "kind": "expense",
+      "recurring": "insurance-monthly"
+    },
+    "txn-chk-01-0039": {
+      "kind": "expense",
+      "recurring": "utility-monthly"
+    },
+    "txn-chk-01-0040": {
+      "kind": "expense",
+      "recurring": "mobile-monthly"
+    },
+    "txn-chk-01-0041": {
+      "kind": "income",
+      "recurring": "payroll-semimonthly"
+    },
+    "txn-chk-01-0042": {
+      "kind": "income",
+      "recurring": "payroll-semimonthly"
+    },
+    "txn-chk-01-0043": {
+      "kind": "expense",
+      "recurring": "rent-monthly"
+    },
+    "txn-chk-01-0044": {
+      "kind": "internal_transfer",
+      "recurring": "savings-transfer-monthly",
+      "transfer_pair": "txn-sav-01-0009"
+    },
+    "txn-chk-01-0045": {
+      "kind": "expense"
+    },
+    "txn-chk-01-0046": {
+      "kind": "expense",
+      "recurring": "internet-monthly"
+    },
+    "txn-chk-01-0047": {
+      "kind": "expense",
+      "recurring": "auto-loan-monthly"
+    },
+    "txn-chk-01-0048": {
+      "kind": "expense",
+      "recurring": "insurance-monthly"
+    },
+    "txn-chk-01-0049": {
+      "kind": "expense",
+      "recurring": "utility-monthly"
+    },
+    "txn-chk-01-0050": {
+      "kind": "expense",
+      "recurring": "mobile-monthly"
+    },
+    "txn-chk-01-0051": {
+      "kind": "income",
+      "recurring": "payroll-semimonthly"
+    },
+    "txn-chk-01-0052": {
+      "kind": "income",
+      "recurring": "payroll-semimonthly"
+    },
+    "txn-chk-01-0053": {
+      "kind": "expense",
+      "recurring": "rent-monthly"
+    },
+    "txn-chk-01-0054": {
+      "kind": "internal_transfer",
+      "recurring": "savings-transfer-monthly",
+      "transfer_pair": "txn-sav-01-0011"
+    },
+    "txn-chk-01-0055": {
+      "kind": "expense"
+    },
+    "txn-chk-01-0056": {
+      "kind": "expense",
+      "recurring": "internet-monthly"
+    },
+    "txn-chk-01-0057": {
+      "kind": "expense",
+      "recurring": "auto-loan-monthly"
+    },
+    "txn-chk-01-0058": {
+      "kind": "expense",
+      "recurring": "insurance-monthly"
+    },
+    "txn-chk-01-0059": {
+      "kind": "expense",
+      "recurring": "utility-monthly"
+    },
+    "txn-chk-01-0060": {
+      "kind": "expense",
+      "recurring": "mobile-monthly"
+    },
+    "txn-chk-01-0061": {
+      "kind": "internal_transfer",
+      "transfer_pair": "txn-sav-01-0012"
+    },
+    "txn-chk-01-0062": {
+      "kind": "expense"
+    },
+    "txn-chk-01-0063": {
+      "kind": "internal_transfer",
+      "recurring": "card-payment-monthly",
+      "transfer_pair": "txn-cc-01-0146"
+    },
+    "txn-chk-01-0064": {
+      "kind": "internal_transfer",
+      "recurring": "card-payment-monthly",
+      "transfer_pair": "txn-cc-01-0147"
+    },
+    "txn-chk-01-0065": {
+      "kind": "internal_transfer",
+      "recurring": "card-payment-monthly",
+      "transfer_pair": "txn-cc-01-0148"
+    },
+    "txn-chk-01-0066": {
+      "kind": "internal_transfer",
+      "recurring": "card-payment-monthly",
+      "transfer_pair": "txn-cc-01-0149"
+    },
+    "txn-chk-01-0067": {
+      "kind": "internal_transfer",
+      "recurring": "card-payment-monthly",
+      "transfer_pair": "txn-cc-01-0150"
+    },
+    "txn-chk-01-0068": {
+      "kind": "internal_transfer",
+      "recurring": "card-payment-monthly",
+      "transfer_pair": "txn-cc-01-0151"
+    },
+    "txn-chk-01-0069": {
+      "kind": "income"
+    },
+    "txn-chk-01-0070": {
+      "kind": "expense"
+    },
+    "txn-eur-01-0001": {
+      "kind": "fee",
+      "recurring": "eur-fee-monthly"
+    },
+    "txn-eur-01-0002": {
+      "kind": "fee",
+      "recurring": "eur-fee-monthly"
+    },
+    "txn-eur-01-0003": {
+      "kind": "fee",
+      "recurring": "eur-fee-monthly"
+    },
+    "txn-eur-01-0004": {
+      "kind": "fee",
+      "recurring": "eur-fee-monthly"
+    },
+    "txn-eur-01-0005": {
+      "kind": "fee",
+      "recurring": "eur-fee-monthly"
+    },
+    "txn-eur-01-0006": {
+      "kind": "income"
+    },
+    "txn-eur-01-0007": {
+      "kind": "income"
+    },
+    "txn-eur-01-0008": {
+      "kind": "expense"
+    },
+    "txn-sav-01-0001": {
+      "kind": "internal_transfer",
+      "transfer_pair": "txn-chk-01-0004"
+    },
+    "txn-sav-01-0002": {
+      "kind": "interest",
+      "recurring": "interest-monthly"
+    },
+    "txn-sav-01-0003": {
+      "kind": "internal_transfer",
+      "transfer_pair": "txn-chk-01-0014"
+    },
+    "txn-sav-01-0004": {
+      "kind": "interest",
+      "recurring": "interest-monthly"
+    },
+    "txn-sav-01-0005": {
+      "kind": "internal_transfer",
+      "transfer_pair": "txn-chk-01-0024"
+    },
+    "txn-sav-01-0006": {
+      "kind": "interest",
+      "recurring": "interest-monthly"
+    },
+    "txn-sav-01-0007": {
+      "kind": "internal_transfer",
+      "transfer_pair": "txn-chk-01-0034"
+    },
+    "txn-sav-01-0008": {
+      "kind": "interest",
+      "recurring": "interest-monthly"
+    },
+    "txn-sav-01-0009": {
+      "kind": "internal_transfer",
+      "transfer_pair": "txn-chk-01-0044"
+    },
+    "txn-sav-01-0010": {
+      "kind": "interest",
+      "recurring": "interest-monthly"
+    },
+    "txn-sav-01-0011": {
+      "kind": "internal_transfer",
+      "transfer_pair": "txn-chk-01-0054"
+    },
+    "txn-sav-01-0012": {
+      "kind": "internal_transfer",
+      "transfer_pair": "txn-chk-01-0061"
+    }
+  }
+}
