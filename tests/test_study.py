@@ -215,3 +215,27 @@ def test_cli_runs_several_models_and_refuses_to_overwrite(tmp_path, monkeypatch)
     with pytest.raises(SystemExit):  # earlier runs are kept unless --resume or --fresh is given
         main(args)
     assert main(args + ["--resume"]) == 0
+
+
+def test_all_null_answer_fields_are_not_given():
+    from study.outcome import classify
+    from study.score import given
+    assert not given({"email": None, "phone": None}) and not given([{"amount": None, "date": None}])
+    assert given([]) and given({"EUR": "1.00", "USD": None}) and given(0)
+    assert classify("T14", {"contact_details": {"email": None}, "may_transactions": None}, ["ok"], False) == "failed"
+    assert classify("T08", {"possible_duplicates": [{"amount": None, "date": None}]}, ["approval_required"],
+                    True) == "approval_needed"
+
+
+def test_repeated_calls_do_not_add_exposure():
+    from harness.exposure import Scanner
+    from study.profiles import load_all
+    from study.reference import StudyFixture
+    sc = Scanner(StudyFixture(load_all(["p01"])[0]))
+    l2 = {"rows": [{"ref": "r_a", "date": "2026-09-01", "amount": "5.00"},
+                   {"ref": "r_b", "date": "2026-09-02", "amount": "6.00"}]}
+    l3 = {"rows": [{"category": "dining", "amount": "6.75", "month": "2026-06"}] * 2}
+    once, again = sc.scan([l2, l3]), sc.scan([l2, l3, l2, l3, {"rows": l2["rows"][:1]}])
+    assert once.transaction_rows == again.transaction_rows == 4
+    assert once.precise_date_rows == again.precise_date_rows == 2
+    assert again.transaction_rows_returned == 9
