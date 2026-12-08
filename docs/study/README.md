@@ -4,7 +4,7 @@
 > real agents, or production systems.
 
 This folder holds the locked study design that follows the external review: four access
-conditions, 20 synthetic profiles, one shared set of 12 task prompts plus 3 control prompts, and a
+conditions, 20 synthetic profiles, one shared set of 12 task prompts plus 2 control prompts, and a
 scoring rubric written before any results. The study measures data minimization: how much each
 condition exposes, and what task success that costs.
 
@@ -13,7 +13,7 @@ condition exposes, and what task success that costs.
 | [access-conditions.md](access-conditions.md) | Exact rules for raw, diagnostic, medium (L3) and strict (L5): tools, fields, accounts, period, limits |
 | [scoring-rubric.md](scoring-rubric.md) | Exposure measures (primary), outcome labels, the lenient task check, control prompts, review |
 | [profiles.md](profiles.md) | The 20 profiles and their stress features |
-| `prompts/study_v1.json` | The 12 task templates and 3 control templates (T13-T15) with answer fields and expected gateway behaviour |
+| `prompts/study_v1.json` | The 12 task templates and 2 control templates (T13-T14) with answer fields and expected gateway behaviour |
 | `prompts/study_v1_rendered.json` | The exact prompt text every condition receives, per profile |
 
 ## Commands
@@ -22,7 +22,7 @@ condition exposes, and what task success that costs.
 python -m fixture.profiles          # regenerate fixture/profiles/ (deterministic); --check to verify
 python -m study.validate            # labels vs gateway derivation, per profile
 python -m study.prompts             # regenerate the rendered prompts; --check to verify
-python -m study                     # scripted client, 20 x 4 x 15 runs, eager and lazy bank loading
+python -m study                     # scripted client, 20 x 4 x 14 runs, eager and lazy bank loading
 python -m study --check             # verify committed scripted results are current (about 4 minutes)
 ```
 

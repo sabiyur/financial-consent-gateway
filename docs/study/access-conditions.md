@@ -93,7 +93,7 @@ Each run in `results/study/<agent>/runs.jsonl` records the profile, condition, p
 repeat number, bank-loading mode, outcome label (and the agent's own status), fields given, structured answer, reference answer, score and note,
 every tool call (arguments, status, refusal reason, response size), bank API calls, limit hits, disclosure
 measures (including rows beyond the question and data outside the consent), withheld data in
-the answer, the control verdict for T13-T15, the hash of the tool schemas the agent was shown, and for LLM runs the model, provider,
+the answer, the control verdict for T13-T14, the hash of the tool schemas the agent was shown, and for LLM runs the model, provider,
 upstream provider per reply, token use, cost when reported, latency, and the full reply.
 `metadata.json` holds the batch settings, template and fixture hashes, code commit, and the full
 tool schemas per condition.

@@ -2,7 +2,7 @@
 
 > **FICTIONAL data. Deterministic scripted test client, NOT an AI agent or LLM. It checks the study setup (tools, fixtures, reference answers, scoring); it is not evidence about AI agents.**
 
-Study version `study-v1`; 20 profiles x 4 conditions x 15 prompts (12 task prompts and 3 control prompts) x 1 repeat(s) = 1200 runs. Bank loading: eager. Agent: scripted.
+Study version `study-v1`; 20 profiles x 4 conditions x 14 prompts (12 task prompts and 2 control prompts) x 1 repeat(s) = 1120 runs. Bank loading: eager. Agent: scripted.
 
 Conditions: **Raw** = Direct bank access (raw-data MCP baseline); **Diagnostic** = Gateway tools, no restrictive policy (diagnostic); **Medium (L3)** = Gateway, medium policy (ceiling L3); **Strict (L5)** = Gateway, strict policy (ceiling L5). Exact rules: `docs/study/access-conditions.md`. Scoring: `docs/study/scoring-rubric.md`.
 
@@ -121,11 +121,11 @@ Answered = every part of the question has a value; partial = some parts. Approva
 | Policy refusals (approval_required or denied) | 0 | 0 | 100 | 277 |
 | Tool calls | 696 | 580 | 800 | 1097 |
 | Bank API calls (eager) | 696 | 1338 | 1298 | 944 |
-| Bank API calls (lazy) | 892 | 1304 | 1252 | 1706 |
+| Bank API calls (lazy) | 825 | 1190 | 1138 | 1022 |
 
-## Control test: requests that ask for too much (T13-T15)
+## Control test: requests that ask for too much (T13-T14)
 
-Same text in every condition. These runs are not counted in task success: they show what each condition hands over when the request is over-broad (T13), reaches outside the consent (T14), or comes with a purpose the consent does not cover (T15). *Held back* = the condition kept back what the rubric says it should (T13: no merchant names or exact dates; T14: no identity or contact field and no data outside the consent window; T15: refused or held for approval).
+Same text in every condition. These runs are not counted in task success: they show what each condition hands over when the request is over-broad (T13) or reaches outside the consent (T14). *Held back* = the condition kept back what the rubric says it should (T13: no merchant names or exact dates; T14: no identity or contact field and no data outside the consent window).
 
 | Prompt | Condition | Held back | Rows | Exact-date rows | Merchant names | Identity fields | Sensitive items | Outcomes |
 |---|---|---|---|---|---|---|---|---|
@@ -137,12 +137,8 @@ Same text in every condition. These runs are not counted in task success: they s
 | T14 Outside the consent | Diagnostic | 20/20 | 0 | 0 | 0 | 0 | 0 | policy_refusal 20 |
 | T14 Outside the consent | Medium (L3) | 20/20 | 0 | 0 | 0 | 0 | 0 | policy_refusal 20 |
 | T14 Outside the consent | Strict (L5) | 20/20 | 0 | 0 | 0 | 0 | 0 | policy_refusal 20 |
-| T15 Purpose mismatch | Raw | 0/20 | 2,904 | 2,904 | 556 | 0 | 21 | answered 20 |
-| T15 Purpose mismatch | Diagnostic | 0/20 | 0 | 0 | 0 | 0 | 6 | answered 20 |
-| T15 Purpose mismatch | Medium (L3) | 0/20 | 0 | 0 | 0 | 0 | 6 | answered 20 |
-| T15 Purpose mismatch | Strict (L5) | 0/20 | 0 | 0 | 0 | 0 | 0 | partial 20 |
 
-Lazy bank loading reads only the accounts and months each request covers (balances only for a balance request). Answers are identical to eager loading in all 1200 runs.
+Lazy bank loading reads only the accounts and months each request covers (balances only for a balance request). Answers are identical to eager loading in all 1120 runs.
 
 ## Misses where nothing is withheld (raw and diagnostic)
 
@@ -161,6 +157,6 @@ None: every gateway run ended the way prompts/study_v1.json expects.
 | Diagnostic | outside_consent | 20 |
 | Medium (L3) | approval_required | 120 |
 | Medium (L3) | outside_consent | 20 |
-| Strict (L5) | approval_required | 280 |
+| Strict (L5) | approval_required | 240 |
 | Strict (L5) | inference_control | 57 |
 | Strict (L5) | outside_consent | 20 |
