@@ -126,9 +126,15 @@
     "T11",
     "T12"
   ],
+  "query_limits": {
+    "max_disclosures": 1000,
+    "max_source_refreshes": 1000,
+    "minimum_interval_seconds": 0,
+    "valid_for_seconds": 86400
+  },
   "repeats": 1,
   "study_version": "study-v1",
-  "templates_sha256": "89a512d9274d1a92",
+  "templates_sha256": "d68bf612bbfb07b6",
   "tool_schemas": {
     "gateway_diagnostic": {
       "hash": "da49e4dade122dfe",

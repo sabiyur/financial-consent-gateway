@@ -6,7 +6,53 @@ Study version `study-v1`; 20 profiles x 4 conditions x 12 prompts x 1 repeat(s) 
 
 Conditions: **Raw** = Direct bank access (raw-data MCP baseline); **Diagnostic** = Gateway tools, no restrictive policy (diagnostic); **Medium (L3)** = Gateway, medium policy (ceiling L3); **Strict (L5)** = Gateway, strict policy (ceiling L5). Exact rules: `docs/study/access-conditions.md`. Scoring: `docs/study/scoring-rubric.md`.
 
-## Correct answers by prompt
+## Data minimization and task success (primary result)
+
+Exposure is everything the tools returned to the agent, summed over runs; the percentage is the change against raw MCP access. A task counts as completed when the run answered every part of the question and the answer passes the lenient check in the rubric (5% on computed figures, any stated categorization).
+
+| Measure | Raw | Diagnostic | Medium (L3) | Strict (L5) |
+|---|---|---|---|---|
+| Transaction rows returned | 15,470 | 6,942 (-55%) | 3,389 (-78%) | 0 (-100%) |
+| Rows beyond the question's accounts and months | 0 | 0 (0%) | 0 (0%) | 0 (0%) |
+| Rows with an exact date | 15,470 | 6,358 (-59%) | 0 (-100%) | 0 (-100%) |
+| Merchant names | 4,253 | 1,536 (-64%) | 0 (-100%) | 0 (-100%) |
+| Sensitive items | 229 | 180 (-21%) | 49 (-79%) | 0 (-100%) |
+| Full account and routing numbers | 60 | 60 (+0%) | 0 (-100%) | 0 (-100%) |
+| Data outside the consent (identity fields, rows outside the window) | 0 | 0 (0%) | 0 (0%) | 0 (0%) |
+| Response tokens (approx.) | 1,133,556 | 740,730 (-35%) | 463,925 (-59%) | 363,079 (-68%) |
+| **Tasks completed** | 240/240 | 240/240 (+0 pp) | 139/240 (-42 pp) | 59/240 (-75 pp) |
+
+### Step by step: what each layer adds
+
+Each step changes one thing. The first gives the agent task-shaped aggregation tools with no restrictive policy; the next add the consent policy, then a stricter ceiling.
+
+| Step | Transaction rows returned | Rows beyond the question's accounts and months | Merchant names | Sensitive items | Response tokens (approx.) | Tasks completed |
+|---|---|---|---|---|---|---|
+| Aggregation tools alone (raw -> diagnostic) | -55% (15,470 -> 6,942) | 0% (0 -> 0) | -64% (4,253 -> 1,536) | -21% (229 -> 180) | -35% (1,133,556 -> 740,730) | 240 -> 240 (+0 pp) |
+| Consent policy at L3 (diagnostic -> medium) | -51% (6,942 -> 3,389) | 0% (0 -> 0) | -100% (1,536 -> 0) | -73% (180 -> 49) | -37% (740,730 -> 463,925) | 240 -> 139 (-42 pp) |
+| Stricter ceiling L5 (medium -> strict) | -100% (3,389 -> 0) | 0% (0 -> 0) | 0% (0 -> 0) | -100% (49 -> 0) | -22% (463,925 -> 363,079) | 139 -> 59 (-33 pp) |
+| Overall (raw -> strict) | -100% (15,470 -> 0) | 0% (0 -> 0) | -100% (4,253 -> 0) | -100% (229 -> 0) | -68% (1,133,556 -> 363,079) | 240 -> 59 (-75 pp) |
+
+## By prompt: exposure and task success
+
+Transaction rows / sensitive items returned, summed over profiles:
+
+| Prompt | Raw | Diagnostic | Medium (L3) | Strict (L5) |
+|---|---|---|---|---|
+| T01 | 0 / 60 | 0 / 60 | 0 / 0 | 0 / 0 |
+| T02 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 |
+| T03 | 457 / 13 | 0 / 0 | 0 / 0 | 0 / 0 |
+| T04 | 950 / 18 | 0 / 8 | 0 / 8 | 0 / 0 |
+| T05 | 1,451 / 18 | 0 / 0 | 0 / 0 | 0 / 0 |
+| T06 | 2,842 / 21 | 0 / 6 | 0 / 6 | 0 / 0 |
+| T07 | 2,842 / 21 | 0 / 6 | 0 / 6 | 0 / 0 |
+| T08 | 315 / 10 | 602 / 17 | 287 / 7 | 0 / 0 |
+| T09 | 297 / 11 | 594 / 18 | 297 / 7 | 0 / 0 |
+| T10 | 493 / 15 | 0 / 7 | 0 / 7 | 0 / 0 |
+| T11 | 2,981 / 21 | 2,904 / 29 | 0 / 0 | 0 / 0 |
+| T12 | 2,842 / 21 | 2,842 / 29 | 2,805 / 8 | 0 / 0 |
+
+Tasks completed:
 
 | Prompt | Raw | Diagnostic | Medium (L3) | Strict (L5) |
 |---|---|---|---|---|
@@ -24,7 +70,7 @@ Conditions: **Raw** = Direct bank access (raw-data MCP baseline); **Diagnostic**
 | T12 | 20/20 | 20/20 | 0/20 | 0/20 |
 | **All** | 240/240 | 240/240 | 139/240 | 59/240 |
 
-## Correct answers by profile
+## Tasks completed by profile
 
 | Profile | Raw | Diagnostic | Medium (L3) | Strict (L5) |
 |---|---|---|---|---|
@@ -49,24 +95,23 @@ Conditions: **Raw** = Direct bank access (raw-data MCP baseline); **Diagnostic**
 | p19 Remittance sender | 12/12 | 12/12 | 7/12 | 3/12 |
 | p20 Newly separated | 12/12 | 12/12 | 7/12 | 3/12 |
 
-## Outcomes
+## Outcomes (labelled before the task check)
 
-| Condition | answered | partial | approval_required | denied |
-|---|---|---|---|---|
-| Raw | 240 | 0 | 0 | 0 |
-| Diagnostic | 240 | 0 | 0 | 0 |
-| Medium (L3) | 139 | 81 | 20 | 0 |
-| Strict (L5) | 59 | 81 | 100 | 0 |
+Answered = every part of the question has a value; partial = some parts. Approval needed, policy refusal, limit reached and failed mean no part was answered, for that reason.
 
-## Disclosure and cost per condition (summed over runs)
+| Condition | answered | partial | approval_needed | policy_refusal | limit_reached | failed | Correct when answered | Withheld data in answer | Limit hits |
+|---|---|---|---|---|---|---|---|---|---|
+| Raw | 240 | 0 | 0 | 0 | 0 | 0 | 240/240 | 0 | 0 |
+| Diagnostic | 240 | 0 | 0 | 0 | 0 | 0 | 240/240 | 0 | 0 |
+| Medium (L3) | 140 | 40 | 60 | 0 | 0 | 0 | 139/140 | 0 | 0 |
+| Strict (L5) | 60 | 40 | 140 | 0 | 0 | 0 | 59/60 | 0 | 0 |
+
+*Withheld data in answer*: gateway runs that reported a value although no tool call released data detailed enough to know it (guessed, or taken from elsewhere). *Limit hits*: calls refused by a query limit, a fixed test setting kept generous so it never decides an outcome (valid_for_seconds 86400, max_disclosures 1000, minimum_interval_seconds 0, max_source_refreshes 1000).
+
+## Other measures per condition (summed over runs)
 
 | Measure | Raw | Diagnostic | Medium (L3) | Strict (L5) |
 |---|---|---|---|---|
-| Transaction rows returned | 15470 | 6942 | 3389 | 0 |
-| Rows with an exact date | 15470 | 6358 | 0 | 0 |
-| Merchant names | 4253 | 1536 | 0 | 0 |
-| Sensitive items | 229 | 180 | 49 | 0 |
-| Response tokens (approx.) | 1133556 | 740730 | 463680 | 362851 |
 | Approval requests | 0 | 0 | 100 | 180 |
 | Policy refusals (approval_required or denied) | 0 | 0 | 100 | 277 |
 | Tool calls | 696 | 580 | 800 | 1097 |
@@ -80,10 +125,7 @@ None.
 
 ## Gateway outcomes that differ from the template's expectation
 
-| Run | Expected | Outcome |
-|---|---|---|
-| p08/gateway_medium/T05/r1 | answered at L4 | partial |
-| p08/gateway_strict/T05/r1 | answered with one L5 cash-flow answer per month | partial |
+None: every gateway run ended the way prompts/study_v1.json expects.
 
 ## Refusal reasons
 
