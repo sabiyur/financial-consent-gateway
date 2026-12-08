@@ -10,7 +10,8 @@ from fixture import profiles as gen
 from study import prompts as study_prompts
 from study.profiles import PROFILES_DIR, load, load_all
 from study.run import run_study
-from study.score import merchant_eq, money_eq, score
+from study.outcome import classify, withheld_in_answer
+from study.score import CONTROL, approx_eq, merchant_eq, money_eq, score
 from study.validate import check
 
 FIXTURE = Path(gen.__file__).resolve().parent
@@ -81,6 +82,53 @@ def test_scoring_rules():
     assert score("T05", got, want)[0]
 
 
+def test_lenient_task_check():
+    # computed figures within 5%, exact facts exact
+    assert approx_eq("1049", "1000.00") and not approx_eq("1051", "1000.00") and approx_eq("0.01", "0.00")
+    assert score("T03", {"spending": "1040.00"}, {"spending": "1000.00"})[0]
+    assert not score("T02", {"available_total": "1000.02"}, {"available_total": "1000.00"})[0]
+    # categorization: another name is fine when the amount matches and the definition is stated
+    ref = {"top_increase_category": "groceries", "increase": "134.01",
+           "runner_up": {"category": "transportation", "increase": "82.55"}}
+    assert score("T04", {"top_increase_category": "Groceries", "increase": "130"}, ref)[0]
+    assert not score("T04", {"top_increase_category": "Food at home", "increase": "134.01"}, ref)[0]
+    assert score("T04", {"top_increase_category": "Food at home", "increase": "134.01",
+                         "counted_as": "supermarket purchases"}, ref)[0]
+    med = {"medical_spending": "500.00", "medical_variants": {"excluding insurance premiums": "300.00"}}
+    assert not score("T10", {"medical_spending": "300.00"}, med)[0]
+    assert score("T10", {"medical_spending": "300.00", "counted_as": "doctor, therapy, pharmacy; no premiums"}, med)[0]
+    # foreign purchases: USD, original currency, or converted at a stated rate
+    fx = {"spending_by_currency": {"USD": "1000.00", "EUR": "50.00"}, "foreign_purchases_usd": "120.00",
+          "foreign_purchases_original": {"EUR": "100.00"}, "foreign_fees_usd": "3.00"}
+    cur = {"USD": "1000.00", "EUR": "50.00"}
+    assert score("T11", {"spending_by_currency": cur, "foreign_purchases_usd": "120"}, fx)[0]
+    assert score("T11", {"spending_by_currency": cur, "foreign_purchases_usd": {"EUR": "100"}}, fx)[0]
+    assert score("T11", {"spending_by_currency": cur, "foreign_purchases_usd": "113", "fx_rate": {"EUR": 1.1}}, fx)[0]
+    assert not score("T11", {"spending_by_currency": cur, "foreign_purchases_usd": "150"}, fx)[0]
+
+
+def test_outcome_labels():
+    assert classify("T07", {"monthly_recurring": "10", "covered": True}, ["ok"], False) == "answered"
+    assert classify("T07", {"checking_available": "10"}, ["ok", "approval_required"], True) == "approval_needed"
+    assert classify("T12", {"pending_count": 2}, ["ok"], False) == "partial"
+    assert classify("T10", None, ["ok", "denied"], False, [None, "inference_control"]) == "policy_refusal"
+    assert classify("T10", None, ["denied"], False, ["disclosure_allowance_exhausted"]) == "limit_reached"
+    assert classify("T03", None, ["error"], False) == "failed"
+    # a merchant reported when only L3 rows (no merchants) were released
+    assert withheld_in_answer("T09", {"merchant": "X"}, [3], True) == ["merchant"]
+    assert withheld_in_answer("T09", {"merchant": "X"}, [3, 2], True) == []
+    assert withheld_in_answer("T09", {"merchant": "X"}, ["raw"], False) == []
+
+
+def test_exposure_counts_rows_beyond_the_question():
+    from harness.exposure import _outside
+    sc = {"accounts": {"acc-1", "checking"}, "months": {"2026-09"}, "consent_window": ("2026-06-01", "2026-12-01")}
+    assert _outside({"accountId": "acc-2", "transactionTimestamp": "2026-09-02T00:00:00Z"}, sc) == (1, 0)
+    assert _outside({"account": "checking", "month": "2026-10"}, sc) == (1, 0)
+    assert _outside({"accountId": "acc-1", "transactionTimestamp": "2026-05-02T00:00:00Z"}, sc) == (1, 1)
+    assert _outside({"account": "checking", "month": "2026-09"}, sc) == (0, 0)
+
+
 @pytest.fixture(scope="module")
 def subset(tmp_path_factory):
     logging.disable(logging.INFO)
@@ -92,6 +140,7 @@ def subset(tmp_path_factory):
 def test_scripted_full_access_conditions_answer_everything(subset):
     eager, _ = subset
     full = [r for r in eager if r["condition"] in ("raw", "gateway_diagnostic")]
+    full = [r for r in full if r["prompt_id"] not in CONTROL]
     assert len(full) == 48 and all(r["correct"] for r in full), [r["run_id"] for r in full if not r["correct"]]
 
 

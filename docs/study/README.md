@@ -4,15 +4,16 @@
 > real agents, or production systems.
 
 This folder holds the locked study design that follows the external review: four access
-conditions, 20 synthetic profiles, one shared set of 12 prompt templates, and a scoring rubric
-written before any results.
+conditions, 20 synthetic profiles, one shared set of 12 task prompts plus 3 control prompts, and a
+scoring rubric written before any results. The study measures data minimization: how much each
+condition exposes, and what task success that costs.
 
 | File | What it fixes |
 |---|---|
 | [access-conditions.md](access-conditions.md) | Exact rules for raw, diagnostic, medium (L3) and strict (L5): tools, fields, accounts, period, limits |
-| [scoring-rubric.md](scoring-rubric.md) | Tolerances, definitions, per-prompt scoring, adjudication of judgment calls |
+| [scoring-rubric.md](scoring-rubric.md) | Exposure measures (primary), outcome labels, the lenient task check, control prompts, review |
 | [profiles.md](profiles.md) | The 20 profiles and their stress features |
-| `prompts/study_v1.json` | The 12 templates (shared core) with answer fields and expected gateway behaviour |
+| `prompts/study_v1.json` | The 12 task templates and 3 control templates (T13-T15) with answer fields and expected gateway behaviour |
 | `prompts/study_v1_rendered.json` | The exact prompt text every condition receives, per profile |
 
 ## Commands
@@ -21,8 +22,8 @@ written before any results.
 python -m fixture.profiles          # regenerate fixture/profiles/ (deterministic); --check to verify
 python -m study.validate            # labels vs gateway derivation, per profile
 python -m study.prompts             # regenerate the rendered prompts; --check to verify
-python -m study                     # scripted client, 20 x 4 x 12 runs, eager and lazy bank loading
-python -m study --check             # verify committed scripted results are current (about 3 minutes)
+python -m study                     # scripted client, 20 x 4 x 15 runs, eager and lazy bank loading
+python -m study --check             # verify committed scripted results are current (about 4 minutes)
 ```
 
 LLM runs (on a machine with `OPENROUTER_API_KEY`; not run from the cloud):
@@ -55,6 +56,6 @@ hash, prompt text, full reply, tokens, cost when reported, and latency (see acce
 ## What the scripted batch is for
 
 The scripted client is a deterministic functional test, not an AI agent. With nothing withheld (raw
-and diagnostic) it must answer all 240 runs correctly; any miss points at the fixture, the
+and diagnostic) it must complete all 240 task runs (T01-T12); any miss points at the fixture, the
 reference answers, the tools, or the scoring. Its medium and strict results show which prompts each
 policy can answer without approval. Results: `results/study/scripted/report.md`.

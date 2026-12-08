@@ -24,7 +24,8 @@ from pathlib import Path
 from .profiles import ROOT
 from .report import load_runs, write
 from .run import run_study
-from .runtime import CONDITIONS
+from .runtime import CONDITIONS, set_limits
+from .score import CONTROL
 
 
 def _list(v):
@@ -68,7 +69,7 @@ def scripted(args) -> int:
 
 def print_totals(runs):
     for c in CONDITIONS:
-        rs = [r for r in runs if r["condition"] == c]
+        rs = [r for r in runs if r["condition"] == c and r["prompt_id"] not in CONTROL]
         if rs:
             print(f"{c:20s} correct {sum(r['correct'] for r in rs):4d}/{len(rs):<4d} rows "
                   f"{sum(r['exposure']['transaction_rows'] for r in rs):6d}  sensitive "
@@ -128,7 +129,8 @@ def run_model(args, opts: dict, out: Path) -> int:
 
 
 def write_models_summary(root: Path) -> list[dict]:
-    """results/study/llm/models.md: correct answers per model and condition, side by side."""
+    """results/study/llm/models.md: tasks completed (T01-T12) and transaction rows returned per model and
+    condition, side by side."""
     from harness.report import _md_table
     from .report import SHORT
     rows = []
@@ -144,11 +146,13 @@ def write_models_summary(root: Path) -> list[dict]:
     conds = [c for c in CONDITIONS if any(r["condition"] == c for m in rows for r in m["runs"])]
 
     def cell(m, c):
-        rs = [r for r in m["runs"] if r["condition"] == c]
-        return f"{sum(r['correct'] for r in rs)}/{len(rs)}" if rs else "-"
+        rs = [r for r in m["runs"] if r["condition"] == c and r["prompt_id"] not in CONTROL]
+        return (f"{sum(r['correct'] for r in rs)}/{len(rs)} ({sum(r['exposure']['transaction_rows'] for r in rs):,} rows)"
+                if rs else "-")
     lines = ["# Study: LLM runs compared across models (generated)", "",
              "> **FICTIONAL data.** Each model's folder holds its own runs.jsonl, metadata.json and report.md. "
-             "Compare models only on the same profiles, prompts, conditions and repeats.", ""]
+             "Compare models only on the same profiles, prompts, conditions and repeats. Cells: tasks completed "
+             "(T01-T12) and transaction rows returned to the agent.", ""]
     if rows:
         lines += [_md_table(["Model"] + [SHORT[c] for c in conds] + ["Runs", "Cost (USD)", "Upstream providers"],
                             [[m["model"] + (" (incomplete)" if m["stopped"] else "")] + [cell(m, c) for c in conds]
@@ -179,8 +183,11 @@ def main(argv=None) -> int:
     ap.add_argument("--pin-provider", help="openrouter: comma-separated upstream providers, no fallback to others")
     ap.add_argument("--effort", choices=["low", "medium", "high", "xhigh", "max"])
     ap.add_argument("--no-fallbacks", action="store_true")
+    ap.add_argument("--max-releases", type=int, help="gateway release allowance per run (study default 1000)")
+    ap.add_argument("--max-source-loads", type=int, help="gateway bank-load allowance per run (study default 1000)")
     args = ap.parse_args(argv)
     logging.disable(logging.INFO)
+    set_limits(args.max_releases, args.max_source_loads)
     if args.agent == "scripted":
         return scripted(args)
     if args.check:

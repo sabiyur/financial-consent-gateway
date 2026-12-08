@@ -21,10 +21,11 @@ from harness.exposure import Scanner
 from harness.run import DISCOVERY_TOOLS
 
 from .profiles import ROOT, ProfileData, load_all
-from .prompts import TEMPLATES, load_templates, render_profile
+from .prompts import TEMPLATES, load_templates, months_between, render_profile
 from .reference import StudyFixture, compute
-from .runtime import CONDITIONS, open_env, schema_hash, tool_schemas
-from .score import score
+from .runtime import CONDITIONS, LIMIT_REASONS, STUDY_LIMITS, open_env, schema_hash, tool_schemas
+from .outcome import classify, control_limited, review_flags, withheld_in_answer
+from .score import CONTROL, fields_given, score
 from .scripted import StudyGatewayClient, StudyRawClient
 
 SCRIPTED_NOTICE = ("FICTIONAL data. Deterministic scripted test client, NOT an AI agent or LLM. It checks the study "
@@ -43,6 +44,23 @@ def code_commit() -> str | None:
         return out.stdout.strip() + ("+uncommitted-changes" if dirty else "")
     except Exception:
         return None
+
+
+def question_scope(p: ProfileData, prompt: dict, consent: dict) -> dict:
+    """The accounts and months a question is about (labels and bank ids), and the consent window."""
+    labels = set(prompt["scope"]["accounts"])
+    for k, v in prompt["params"].items():
+        if k.endswith("_accounts"):
+            labels |= set(v)
+    w = prompt["scope"]["window"]
+    return {"accounts": labels | {p.account_id(x) for x in labels},
+            "months": set(months_between(w["from"][:7], _prev_month(w["to_exclusive"][:7]))),
+            "consent_window": (consent["window"]["from"], consent["window"]["to_exclusive"])}
+
+
+def _prev_month(ym: str) -> str:
+    y, m = int(ym[:4]), int(ym[5:])
+    return f"{y - 1:04d}-12" if m == 1 else f"{y:04d}-{m - 1:02d}"
 
 
 def run_key(r: dict) -> tuple:
@@ -73,33 +91,44 @@ async def run_one(p: ProfileData, condition: str, prompt: dict, consent: dict, s
         bank_calls = env.bank_calls()
     elapsed = time.monotonic() - started
     ref = compute(fx, prompt)
-    correct, why = score(prompt["id"], result.answer, ref)
     gateway = CONDITIONS[condition]["kind"] == "gateway"
     if gateway:
         statuses = [c.response.get("status", "error" if "_text" in c.response else "ok") for c in calls]
     else:
         statuses = ["error" if "error" in c.response or "_text" in c.response else "ok" for c in calls]
+    levels = sorted({c.response["level"] for c in calls if isinstance(c.response.get("level"), int)
+                     and c.response.get("status") == "ok"}) if gateway else ["raw"]
+    # 1. outcome label first; 2. task-success check (only an answered run can succeed)
+    reasons = [c.response.get("reason") for c in calls]
+    outcome = classify(prompt["id"], result.answer, statuses, result.approval_requested, reasons)
+    passed, why = score(prompt["id"], result.answer, ref)
+    correct = outcome == "answered" and passed
     discovery = sum(c.response_bytes for c in calls if c.tool in DISCOVERY_TOOLS)
     rec = {
         "run_id": f"{p.pid}/{condition}/{prompt['id']}/r{repeat}",
         "profile": p.pid, "condition": condition, "prompt_id": prompt["id"], "topic": prompt["topic"],
         "repeat": repeat, "bank_loading": "lazy" if lazy else "eager",
         "prompt": prompt["prompt"],
-        "outcome": result.outcome, "correct": correct, "correctness_note": why,
+        "outcome": outcome, "agent_status": result.outcome, "correct": correct, "correctness_note": why,
+        "fields_given": fields_given(prompt["id"], result.answer),
+        "withheld_in_answer": withheld_in_answer(prompt["id"], result.answer, levels, gateway),
         "answer": result.answer, "reference": ref, "approval_requested": result.approval_requested,
-        "levels_released": sorted({c.response["level"] for c in calls if isinstance(c.response.get("level"), int)
-                                   and c.response.get("status") == "ok"}) if gateway else ["raw"],
+        "levels_released": levels,
         "agent_notes": result.notes,
         "tool_calls": [{"seq": c.seq, "tool": c.tool, "args": c.args, "status": statuses[i],
                         "reason": c.response.get("reason"), "response_bytes": c.response_bytes}
                        for i, c in enumerate(calls)],
-        "policy_refusals": sum(1 for c in calls if c.response.get("status") in ("approval_required", "denied")),
+        "policy_refusals": sum(1 for c in calls if c.response.get("status") in ("approval_required", "denied")
+                               and c.response.get("reason") not in LIMIT_REASONS),
+        "limit_hits": sum(1 for r in reasons if r in LIMIT_REASONS),
         "bank_calls": bank_calls,
         "bytes_excluding_discovery": sum(c.response_bytes for c in calls) - discovery,
-        "exposure": scanner.scan([c.response for c in calls]).as_dict(),
+        "exposure": scanner.scan([c.response for c in calls], question_scope(p, prompt, consent)).as_dict(),
         "tool_schema_hash": schema_hash(listed),
         "expected": prompt["expected"][condition],
     }
+    if prompt["id"] in CONTROL:
+        rec["control_limited"] = control_limited(prompt["id"], outcome, rec["exposure"])
     if keep_responses:
         rec["responses"] = [c.response for c in calls]
     if llm_log is not None:
@@ -108,6 +137,8 @@ async def run_one(p: ProfileData, condition: str, prompt: dict, consent: dict, s
                       "served_by": sorted(set(llm_log.served_by)),
                       "upstream_providers": sorted(set(llm_log.upstream)), "turns": llm_log.turns,
                       "stop_reason": llm_log.stop_reason, "usage": llm_log.usage, "reply": llm_log.final_text}
+    rec["review_flags"] = review_flags(result.answer, llm_log.final_text if llm_log is not None else None,
+                                       correct, why)
     return rec, listed
 
 
@@ -171,7 +202,7 @@ def run_study(out: Path, profiles: list[str] | None = None, conditions: list[str
                              "ground_truth_sha256": sha(p.dir / "ground_truth.json")} for p in plist},
         "conditions": {c: CONDITIONS[c]["label"] for c in conds},
         "prompts": prompts or [t["id"] for t in tpl["templates"]],
-        "repeats": repeats, "bank_loading": "lazy" if lazy else "eager",
+        "repeats": repeats, "bank_loading": "lazy" if lazy else "eager", "query_limits": dict(STUDY_LIMITS),
         "agent": {"kind": "scripted"} if llm is None else {
             "kind": "llm", "model": llm.get("model"), "provider": llm.get("provider"),
             "pin_provider": llm.get("pin_provider"), "effort": llm.get("effort"),

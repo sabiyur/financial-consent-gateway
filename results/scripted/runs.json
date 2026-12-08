@@ -80,7 +80,9 @@
     "sensitive_items": 3,
     "response_bytes": 4738,
     "response_fields": 111,
-    "approx_tokens": 1185
+    "approx_tokens": 1185,
+    "rows_outside_question": 0,
+    "outside_consent_items": 0
    },
    "responses": [
     {
@@ -355,7 +357,9 @@
     "sensitive_items": 0,
     "response_bytes": 4489,
     "response_fields": 104,
-    "approx_tokens": 1123
+    "approx_tokens": 1123,
+    "rows_outside_question": 0,
+    "outside_consent_items": 0
    },
    "responses": [
     {
@@ -617,7 +621,9 @@
     "sensitive_items": 0,
     "response_bytes": 4719,
     "response_fields": 106,
-    "approx_tokens": 1180
+    "approx_tokens": 1180,
+    "rows_outside_question": 0,
+    "outside_consent_items": 0
    },
    "responses": [
     {
@@ -893,7 +899,9 @@
     "sensitive_items": 3,
     "response_bytes": 6718,
     "response_fields": 211,
-    "approx_tokens": 1680
+    "approx_tokens": 1680,
+    "rows_outside_question": 0,
+    "outside_consent_items": 0
    },
    "responses": [
     {
@@ -1359,7 +1367,9 @@
     "sensitive_items": 0,
     "response_bytes": 4980,
     "response_fields": 120,
-    "approx_tokens": 1245
+    "approx_tokens": 1245,
+    "rows_outside_question": 0,
+    "outside_consent_items": 0
    },
    "responses": [
     {
@@ -1657,7 +1667,9 @@
     "sensitive_items": 2,
     "response_bytes": 8132,
     "response_fields": 255,
-    "approx_tokens": 2033
+    "approx_tokens": 2033,
+    "rows_outside_question": 0,
+    "outside_consent_items": 0
    },
    "responses": [
     {
@@ -2129,7 +2141,9 @@
     "sensitive_items": 2,
     "response_bytes": 8816,
     "response_fields": 277,
-    "approx_tokens": 2204
+    "approx_tokens": 2204,
+    "rows_outside_question": 0,
+    "outside_consent_items": 0
    },
    "responses": [
     {
@@ -2642,7 +2656,9 @@
     "sensitive_items": 5,
     "response_bytes": 14103,
     "response_fields": 509,
-    "approx_tokens": 3526
+    "approx_tokens": 3526,
+    "rows_outside_question": 0,
+    "outside_consent_items": 0
    },
    "responses": [
     {
@@ -3450,7 +3466,9 @@
     "sensitive_items": 7,
     "response_bytes": 14342,
     "response_fields": 523,
-    "approx_tokens": 3586
+    "approx_tokens": 3586,
+    "rows_outside_question": 0,
+    "outside_consent_items": 0
    },
    "responses": [
     {
@@ -4253,7 +4271,9 @@
     "sensitive_items": 3,
     "response_bytes": 5457,
     "response_fields": 145,
-    "approx_tokens": 1365
+    "approx_tokens": 1365,
+    "rows_outside_question": 0,
+    "outside_consent_items": 0
    },
    "responses": [
     {
@@ -4616,7 +4636,9 @@
     "sensitive_items": 0,
     "response_bytes": 5877,
     "response_fields": 112,
-    "approx_tokens": 1470
+    "approx_tokens": 1470,
+    "rows_outside_question": 0,
+    "outside_consent_items": 0
    },
    "responses": [
     {
@@ -4881,7 +4903,9 @@
     "sensitive_items": 0,
     "response_bytes": 4460,
     "response_fields": 102,
-    "approx_tokens": 1115
+    "approx_tokens": 1115,
+    "rows_outside_question": 0,
+    "outside_consent_items": 0
    },
    "responses": [
     {
@@ -5140,7 +5164,9 @@
     "sensitive_items": 0,
     "response_bytes": 4690,
     "response_fields": 104,
-    "approx_tokens": 1173
+    "approx_tokens": 1173,
+    "rows_outside_question": 0,
+    "outside_consent_items": 0
    },
    "responses": [
     {
@@ -5413,7 +5439,9 @@
     "sensitive_items": 3,
     "response_bytes": 6689,
     "response_fields": 209,
-    "approx_tokens": 1673
+    "approx_tokens": 1673,
+    "rows_outside_question": 0,
+    "outside_consent_items": 0
    },
    "responses": [
     {
@@ -5876,7 +5904,9 @@
     "sensitive_items": 0,
     "response_bytes": 4951,
     "response_fields": 118,
-    "approx_tokens": 1238
+    "approx_tokens": 1238,
+    "rows_outside_question": 0,
+    "outside_consent_items": 0
    },
    "responses": [
     {
@@ -6171,7 +6201,9 @@
     "sensitive_items": 2,
     "response_bytes": 8103,
     "response_fields": 253,
-    "approx_tokens": 2026
+    "approx_tokens": 2026,
+    "rows_outside_question": 0,
+    "outside_consent_items": 0
    },
    "responses": [
     {
@@ -6640,7 +6672,9 @@
     "sensitive_items": 2,
     "response_bytes": 8787,
     "response_fields": 275,
-    "approx_tokens": 2197
+    "approx_tokens": 2197,
+    "rows_outside_question": 0,
+    "outside_consent_items": 0
    },
    "responses": [
     {
@@ -7189,7 +7223,9 @@
     "sensitive_items": 2,
     "response_bytes": 9158,
     "response_fields": 258,
-    "approx_tokens": 2290
+    "approx_tokens": 2290,
+    "rows_outside_question": 0,
+    "outside_consent_items": 0
    },
    "responses": [
     {
@@ -7714,7 +7750,9 @@
     "sensitive_items": 3,
     "response_bytes": 9474,
     "response_fields": 275,
-    "approx_tokens": 2369
+    "approx_tokens": 2369,
+    "rows_outside_question": 0,
+    "outside_consent_items": 0
    },
    "responses": [
     {
@@ -8214,7 +8252,9 @@
     "sensitive_items": 3,
     "response_bytes": 5428,
     "response_fields": 143,
-    "approx_tokens": 1357
+    "approx_tokens": 1357,
+    "rows_outside_question": 0,
+    "outside_consent_items": 0
    },
    "responses": [
     {
@@ -8574,7 +8614,9 @@
     "sensitive_items": 0,
     "response_bytes": 5824,
     "response_fields": 108,
-    "approx_tokens": 1456
+    "approx_tokens": 1456,
+    "rows_outside_question": 0,
+    "outside_consent_items": 0
    },
    "responses": [
     {
@@ -8834,7 +8876,9 @@
     "sensitive_items": 0,
     "response_bytes": 4407,
     "response_fields": 98,
-    "approx_tokens": 1102
+    "approx_tokens": 1102,
+    "rows_outside_question": 0,
+    "outside_consent_items": 0
    },
    "responses": [
     {
@@ -9088,7 +9132,9 @@
     "sensitive_items": 0,
     "response_bytes": 4637,
     "response_fields": 100,
-    "approx_tokens": 1160
+    "approx_tokens": 1160,
+    "rows_outside_question": 0,
+    "outside_consent_items": 0
    },
    "responses": [
     {
@@ -9422,7 +9468,9 @@
     "sensitive_items": 0,
     "response_bytes": 7039,
     "response_fields": 151,
-    "approx_tokens": 1760
+    "approx_tokens": 1760,
+    "rows_outside_question": 0,
+    "outside_consent_items": 0
    },
    "responses": [
     {
@@ -9868,7 +9916,9 @@
     "sensitive_items": 0,
     "response_bytes": 6896,
     "response_fields": 162,
-    "approx_tokens": 1724
+    "approx_tokens": 1724,
+    "rows_outside_question": 0,
+    "outside_consent_items": 0
    },
    "responses": [
     {
@@ -10270,7 +10320,9 @@
     "sensitive_items": 0,
     "response_bytes": 5573,
     "response_fields": 107,
-    "approx_tokens": 1394
+    "approx_tokens": 1394,
+    "rows_outside_question": 0,
+    "outside_consent_items": 0
    },
    "responses": [
     {
@@ -10591,7 +10643,9 @@
     "sensitive_items": 0,
     "response_bytes": 6257,
     "response_fields": 129,
-    "approx_tokens": 1565
+    "approx_tokens": 1565,
+    "rows_outside_question": 0,
+    "outside_consent_items": 0
    },
    "responses": [
     {
@@ -10916,7 +10970,9 @@
     "sensitive_items": 0,
     "response_bytes": 5478,
     "response_fields": 101,
-    "approx_tokens": 1370
+    "approx_tokens": 1370,
+    "rows_outside_question": 0,
+    "outside_consent_items": 0
    },
    "responses": [
     {
@@ -11194,7 +11250,9 @@
     "sensitive_items": 0,
     "response_bytes": 5478,
     "response_fields": 101,
-    "approx_tokens": 1370
+    "approx_tokens": 1370,
+    "rows_outside_question": 0,
+    "outside_consent_items": 0
    },
    "responses": [
     {
@@ -11548,7 +11606,9 @@
     "sensitive_items": 0,
     "response_bytes": 7211,
     "response_fields": 141,
-    "approx_tokens": 1803
+    "approx_tokens": 1803,
+    "rows_outside_question": 0,
+    "outside_consent_items": 0
    },
    "responses": [
     {
@@ -11859,7 +11919,9 @@
     "sensitive_items": 3,
     "response_bytes": 1459,
     "response_fields": 53,
-    "approx_tokens": 365
+    "approx_tokens": 365,
+    "rows_outside_question": 0,
+    "outside_consent_items": 0
    },
    "responses": [
     {
@@ -12018,7 +12080,9 @@
     "sensitive_items": 0,
     "response_bytes": 1801,
     "response_fields": 61,
-    "approx_tokens": 451
+    "approx_tokens": 451,
+    "rows_outside_question": 0,
+    "outside_consent_items": 0
    },
    "responses": [
     {
@@ -12190,7 +12254,9 @@
     "sensitive_items": 4,
     "response_bytes": 11446,
     "response_fields": 360,
-    "approx_tokens": 2862
+    "approx_tokens": 2862,
+    "rows_outside_question": 0,
+    "outside_consent_items": 0
    },
    "responses": [
     {
@@ -12742,7 +12808,9 @@
     "sensitive_items": 5,
     "response_bytes": 22027,
     "response_fields": 692,
-    "approx_tokens": 5507
+    "approx_tokens": 5507,
+    "rows_outside_question": 0,
+    "outside_consent_items": 0
    },
    "responses": [
     {
@@ -13750,7 +13818,9 @@
     "sensitive_items": 5,
     "response_bytes": 33952,
     "response_fields": 1065,
-    "approx_tokens": 8488
+    "approx_tokens": 8488,
+    "rows_outside_question": 0,
+    "outside_consent_items": 0
    },
    "responses": [
     {
@@ -15191,7 +15261,9 @@
     "sensitive_items": 5,
     "response_bytes": 63264,
     "response_fields": 1989,
-    "approx_tokens": 15816
+    "approx_tokens": 15816,
+    "rows_outside_question": 0,
+    "outside_consent_items": 0
    },
    "responses": [
     {
@@ -17760,7 +17832,9 @@
     "sensitive_items": 5,
     "response_bytes": 63618,
     "response_fields": 2001,
-    "approx_tokens": 15905
+    "approx_tokens": 15905,
+    "rows_outside_question": 0,
+    "outside_consent_items": 0
    },
    "responses": [
     {
@@ -20325,7 +20399,9 @@
     "sensitive_items": 3,
     "response_bytes": 8002,
     "response_fields": 260,
-    "approx_tokens": 2001
+    "approx_tokens": 2001,
+    "rows_outside_question": 0,
+    "outside_consent_items": 0
    },
    "responses": [
     {
@@ -20733,7 +20809,9 @@
     "sensitive_items": 4,
     "response_bytes": 8155,
     "response_fields": 263,
-    "approx_tokens": 2039
+    "approx_tokens": 2039,
+    "rows_outside_question": 0,
+    "outside_consent_items": 0
    },
    "responses": [
     {
@@ -21155,7 +21233,9 @@
     "sensitive_items": 4,
     "response_bytes": 11764,
     "response_fields": 371,
-    "approx_tokens": 2941
+    "approx_tokens": 2941,
+    "rows_outside_question": 0,
+    "outside_consent_items": 0
    },
    "responses": [
     {

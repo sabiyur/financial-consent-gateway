@@ -44,7 +44,7 @@ The gateway with a consent that permits everything its tools can return:
 * all four purposes (`budgeting`, `personal_finance_management`, `payments`, `credit_assessment`);
 * `Gateway(enforce_policy=False)`: no inference-control check (differencing variants are released)
   and no small-group suppression in totals, groups, or cash flow;
-* limits raised so they never bind: 1,000 releases, 1,000 source loads, no minimum interval.
+* query limits as in every gateway condition (below).
 
 The output check, schemas, and never-released items still apply, because they are part of what a
 task-shaped tool returns, not of the consent policy.
@@ -64,7 +64,6 @@ task-shaped tool returns, not of the consent policy.
   withheld; grouped totals are not merged (the ceiling already allows row-level categories).
 * Inference control: once a figure for a month is released, a variant with a different account
   set or duplicate filter for the same month is refused (`inference_control`).
-* At most 10 releases per consent (one run uses at most 5).
 
 ### Strict policy (`gateway_strict`, ceiling L5)
 
@@ -77,12 +76,24 @@ task-shaped tool returns, not of the consent policy.
 * Small-group suppression and inference control as in medium; L4 groups (if approved) would merge
   groups under 3 items.
 
+## Query limits (fixed test setting)
+
+Every gateway condition gets the same generous limits, so no run ends because of a limit rather than
+the policy: 1,000 releases, 1,000 bank loads, no minimum interval between requests, consent valid for
+a day. Each run starts with a fresh gateway store, so the counts reset in every run. The values are
+recorded in `metadata.json` (`query_limits`) and can be changed with `--max-releases` and
+`--max-source-loads`. A refused call caused by a limit (`disclosure_allowance_exhausted`,
+`rate_limited`, `source_refresh_allowance_exhausted`) is counted under `limit_hits`, not as a policy
+refusal, and a run that answers nothing because of it gets the outcome `limit_reached`. In the
+scripted batch no run hits a limit (at most 3 releases per run).
+
 ## Per-run records
 
 Each run in `results/study/<agent>/runs.jsonl` records the profile, condition, prompt id and text,
-repeat number, bank-loading mode, outcome, structured answer, reference answer, score and note,
-every tool call (arguments, status, refusal reason, response size), bank API calls, disclosure
-measures, the hash of the tool schemas the agent was shown, and for LLM runs the model, provider,
+repeat number, bank-loading mode, outcome label (and the agent's own status), fields given, structured answer, reference answer, score and note,
+every tool call (arguments, status, refusal reason, response size), bank API calls, limit hits, disclosure
+measures (including rows beyond the question and data outside the consent), withheld data in
+the answer, the control verdict for T13-T15, the hash of the tool schemas the agent was shown, and for LLM runs the model, provider,
 upstream provider per reply, token use, cost when reported, latency, and the full reply.
 `metadata.json` holds the batch settings, template and fixture hashes, code commit, and the full
 tool schemas per condition.
