@@ -113,3 +113,56 @@ def test_every_run_records_its_setup(subset):
         assert k in r
     hashes = {x["tool_schema_hash"] for x in eager if x["condition"] != "raw"}
     assert len(hashes) == 1  # the three gateway conditions list identical tools
+
+
+# ---------------------------------------------------------------------------
+# LLM path, with a fake model (no API calls): stop on API errors, resume, several models
+# ---------------------------------------------------------------------------
+
+from types import SimpleNamespace as NS  # noqa: E402
+
+
+class _FakeClient:
+    def __init__(self, fail=False):
+        async def create(**kw):
+            if fail:
+                raise RuntimeError("429 rate limited / credit balance is too low")
+            return NS(content=[NS(type="text", text='<answer>{"status":"not_answered"}</answer>')],
+                      stop_reason="end_turn", model=kw["model"], usage=NS(input_tokens=10, output_tokens=5))
+        self.messages = NS(create=create)
+        self.beta = NS(messages=NS(create=create))
+
+
+def test_llm_batch_stops_on_api_error_and_resumes(tmp_path):
+    logging.disable(logging.INFO)
+    calls = {"n": 0, "fail_after": 2}
+
+    def factory():
+        calls["n"] += 1
+        return _FakeClient(fail=calls["n"] > calls["fail_after"])
+    llm = {"client_factory": factory, "model": "deepseek/fake", "effort": "low", "provider": "openrouter",
+           "fallbacks": False}
+    sel = dict(profiles=["p02"], conditions=["gateway_strict"], prompts=["T02", "T03", "T05"], repeats=1)
+    first = run_study(tmp_path, llm=llm, **sel)
+    assert len(first["runs"]) == 2 and "rate limited" in first["meta"]["stopped"]["error"]
+    assert len((tmp_path / "runs.jsonl").read_text().splitlines()) == 2  # finished runs are on disk
+    calls["fail_after"] = 100  # limit lifted
+    second = run_study(tmp_path, llm=llm, resume=True, **sel)
+    assert "stopped" not in second["meta"] and len(second["runs"]) == 3
+    assert calls["n"] == 4  # only the one missing run called the model again
+    assert second["runs"][0]["llm"]["model"] == "deepseek/fake"
+
+
+def test_cli_runs_several_models_and_refuses_to_overwrite(tmp_path, monkeypatch):
+    import harness.providers as providers
+    from study.__main__ import main
+    monkeypatch.setattr(providers, "client_factory", lambda provider: (lambda: _FakeClient()))
+    args = ["--agent", "llm", "--models", "deepseek/a,moonshotai/b", "--profiles", "p02",
+            "--conditions", "raw", "--prompts", "T02", "--out", str(tmp_path)]
+    assert main(args) == 0
+    assert (tmp_path / "deepseek-a" / "runs.jsonl").exists() and (tmp_path / "moonshotai-b" / "runs.jsonl").exists()
+    summary = (tmp_path / "models.md").read_text()
+    assert "deepseek/a" in summary and "moonshotai/b" in summary
+    with pytest.raises(SystemExit):  # earlier runs are kept unless --resume or --fresh is given
+        main(args)
+    assert main(args + ["--resume"]) == 0
