@@ -20,6 +20,7 @@ Tools return an application-defined envelope. ``status`` is ``ok``,
 
 from __future__ import annotations
 
+import json
 import os
 from typing import Any
 
@@ -27,6 +28,7 @@ from mcp.server.auth.middleware.auth_context import get_access_token
 from mcp.server.auth.provider import AccessToken
 from mcp.server.auth.settings import AuthSettings
 from mcp.server.mcpserver import MCPServer
+from mcp_types import CallToolResult, TextContent
 
 from .gateway import ClientContext, Denied, Gateway
 
@@ -43,6 +45,25 @@ instructions.
 
 Months = list[str] | None
 Accounts = list[str] | None
+
+
+class _GatewayMCPServer(MCPServer):
+    """Refuses a call that names an argument the tool does not have. The SDK would drop it silently, and
+    a dropped filter (for example ``months`` misspelt) makes the gateway answer for the whole consent
+    window: more than was asked for. The agent gets ``denied/invalid_argument`` and can retry."""
+
+    async def call_tool(self, name, arguments, context=None):
+        tool = self._tool_manager.get_tool(name)
+        if tool is not None:
+            allowed = set((tool.parameters or {}).get("properties", {}))
+            unknown = sorted(set(arguments or {}) - allowed)
+            if unknown:
+                env = {"status": "denied", "reason": "invalid_argument",
+                       "message": f"Unknown argument(s) {unknown}; this tool accepts {sorted(allowed)}. "
+                                  "Nothing was released."}
+                return CallToolResult(content=[TextContent(type="text", text=json.dumps(env))],
+                                      structured_content=env)
+        return await super().call_tool(name, arguments, context)
 
 
 class _StaticVerifier:
@@ -66,7 +87,7 @@ def build_server(gateway: Gateway, stdio_token: str | None = None, http_base_url
         kwargs["token_verifier"] = _StaticVerifier(gateway)
         kwargs["auth"] = AuthSettings(issuer_url=http_base_url, resource_server_url=f"{http_base_url}/mcp",
                                       validate_token_resource=False, required_scopes=["gateway"])
-    mcp = MCPServer("financial-consent-gateway", instructions=INSTRUCTIONS, version="0.1.0", **kwargs)
+    mcp = _GatewayMCPServer("financial-consent-gateway", instructions=INSTRUCTIONS, version="0.1.0", **kwargs)
 
     def ctx() -> ClientContext:
         tok = get_access_token()

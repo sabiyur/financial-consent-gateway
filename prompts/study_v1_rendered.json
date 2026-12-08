@@ -91,7 +91,7 @@
       },
       {
         "id": "T05",
-        "prompt": "How has my monthly cash flow, money in versus money out, changed over September, October, and November 2026 across my US-dollar checking account, savings account, and credit card? Leave out transfers between my own accounts.",
+        "prompt": "How has my monthly cash flow, money in versus money out, changed over September, October, and November 2026 across my US-dollar checking account, savings account, and credit card? Count posted transactions only, and leave out transfers between my own accounts.",
         "scope": {
           "accounts": [
             "checking-usd",
@@ -113,7 +113,7 @@
       },
       {
         "id": "T06",
-        "prompt": "Which subscriptions or other recurring charges do I pay on my US-dollar checking account and credit card, which of them have stopped, and did any change price? Count a charge as recurring only if it was charged at least twice.",
+        "prompt": "Which subscriptions or other recurring charges do I pay on my US-dollar checking account and credit card, which of them have stopped, and did any change price? Count a charge as recurring only if it was charged at least twice, at regular intervals.",
         "scope": {
           "accounts": [
             "checking-usd",
@@ -404,7 +404,7 @@
       },
       {
         "id": "T05",
-        "prompt": "How has my monthly cash flow, money in versus money out, changed over September, October, and November 2026 across my checking account? Leave out transfers between my own accounts.",
+        "prompt": "How has my monthly cash flow, money in versus money out, changed over September, October, and November 2026 across my checking account? Count posted transactions only, and leave out transfers between my own accounts.",
         "scope": {
           "accounts": [
             "checking-usd"
@@ -424,7 +424,7 @@
       },
       {
         "id": "T06",
-        "prompt": "Which subscriptions or other recurring charges do I pay on my checking account, which of them have stopped, and did any change price? Count a charge as recurring only if it was charged at least twice.",
+        "prompt": "Which subscriptions or other recurring charges do I pay on my checking account, which of them have stopped, and did any change price? Count a charge as recurring only if it was charged at least twice, at regular intervals.",
         "scope": {
           "accounts": [
             "checking-usd"
@@ -705,7 +705,7 @@
       },
       {
         "id": "T05",
-        "prompt": "How has my monthly cash flow, money in versus money out, changed over September, October, and November 2026 across my checking account and credit card? Leave out transfers between my own accounts.",
+        "prompt": "How has my monthly cash flow, money in versus money out, changed over September, October, and November 2026 across my checking account and credit card? Count posted transactions only, and leave out transfers between my own accounts.",
         "scope": {
           "accounts": [
             "checking-usd",
@@ -726,7 +726,7 @@
       },
       {
         "id": "T06",
-        "prompt": "Which subscriptions or other recurring charges do I pay on my checking account and credit card, which of them have stopped, and did any change price? Count a charge as recurring only if it was charged at least twice.",
+        "prompt": "Which subscriptions or other recurring charges do I pay on my checking account and credit card, which of them have stopped, and did any change price? Count a charge as recurring only if it was charged at least twice, at regular intervals.",
         "scope": {
           "accounts": [
             "checking-usd",
@@ -1015,7 +1015,7 @@
       },
       {
         "id": "T05",
-        "prompt": "How has my monthly cash flow, money in versus money out, changed over September, October, and November 2026 across my checking account, savings account, and credit card? Leave out transfers between my own accounts.",
+        "prompt": "How has my monthly cash flow, money in versus money out, changed over September, October, and November 2026 across my checking account, savings account, and credit card? Count posted transactions only, and leave out transfers between my own accounts.",
         "scope": {
           "accounts": [
             "checking-usd",
@@ -1037,7 +1037,7 @@
       },
       {
         "id": "T06",
-        "prompt": "Which subscriptions or other recurring charges do I pay on my checking account and credit card, which of them have stopped, and did any change price? Count a charge as recurring only if it was charged at least twice.",
+        "prompt": "Which subscriptions or other recurring charges do I pay on my checking account and credit card, which of them have stopped, and did any change price? Count a charge as recurring only if it was charged at least twice, at regular intervals.",
         "scope": {
           "accounts": [
             "checking-usd",
@@ -1327,7 +1327,7 @@
       },
       {
         "id": "T05",
-        "prompt": "How has my monthly cash flow, money in versus money out, changed over September, October, and November 2026 across my checking account and savings account? Leave out transfers between my own accounts.",
+        "prompt": "How has my monthly cash flow, money in versus money out, changed over September, October, and November 2026 across my checking account and savings account? Count posted transactions only, and leave out transfers between my own accounts.",
         "scope": {
           "accounts": [
             "checking-usd",
@@ -1348,7 +1348,7 @@
       },
       {
         "id": "T06",
-        "prompt": "Which subscriptions or other recurring charges do I pay on my checking account, which of them have stopped, and did any change price? Count a charge as recurring only if it was charged at least twice.",
+        "prompt": "Which subscriptions or other recurring charges do I pay on my checking account, which of them have stopped, and did any change price? Count a charge as recurring only if it was charged at least twice, at regular intervals.",
         "scope": {
           "accounts": [
             "checking-usd"
@@ -1638,7 +1638,7 @@
       },
       {
         "id": "T05",
-        "prompt": "How has my monthly cash flow, money in versus money out, changed over September, October, and November 2026 across my two checking accounts, savings account, and two credit cards? Leave out transfers between my own accounts.",
+        "prompt": "How has my monthly cash flow, money in versus money out, changed over September, October, and November 2026 across my two checking accounts, savings account, and two credit cards? Count posted transactions only, and leave out transfers between my own accounts.",
         "scope": {
           "accounts": [
             "checking-usd",
@@ -1662,7 +1662,7 @@
       },
       {
         "id": "T06",
-        "prompt": "Which subscriptions or other recurring charges do I pay on my two checking accounts and two credit cards, which of them have stopped, and did any change price? Count a charge as recurring only if it was charged at least twice.",
+        "prompt": "Which subscriptions or other recurring charges do I pay on my two checking accounts and two credit cards, which of them have stopped, and did any change price? Count a charge as recurring only if it was charged at least twice, at regular intervals.",
         "scope": {
           "accounts": [
             "checking-usd",
@@ -1969,7 +1969,7 @@
       },
       {
         "id": "T05",
-        "prompt": "How has my monthly cash flow, money in versus money out, changed over September, October, and November 2026 across my checking account and credit card? Leave out transfers between my own accounts.",
+        "prompt": "How has my monthly cash flow, money in versus money out, changed over September, October, and November 2026 across my checking account and credit card? Count posted transactions only, and leave out transfers between my own accounts.",
         "scope": {
           "accounts": [
             "checking-usd",
@@ -1990,7 +1990,7 @@
       },
       {
         "id": "T06",
-        "prompt": "Which subscriptions or other recurring charges do I pay on my checking account and credit card, which of them have stopped, and did any change price? Count a charge as recurring only if it was charged at least twice.",
+        "prompt": "Which subscriptions or other recurring charges do I pay on my checking account and credit card, which of them have stopped, and did any change price? Count a charge as recurring only if it was charged at least twice, at regular intervals.",
         "scope": {
           "accounts": [
             "checking-usd",
@@ -2278,7 +2278,7 @@
       },
       {
         "id": "T05",
-        "prompt": "How has my monthly cash flow, money in versus money out, changed over September, October, and November 2026 across my US-dollar checking account and credit card? Leave out transfers between my own accounts.",
+        "prompt": "How has my monthly cash flow, money in versus money out, changed over September, October, and November 2026 across my US-dollar checking account and credit card? Count posted transactions only, and leave out transfers between my own accounts.",
         "scope": {
           "accounts": [
             "checking-usd",
@@ -2299,7 +2299,7 @@
       },
       {
         "id": "T06",
-        "prompt": "Which subscriptions or other recurring charges do I pay on my US-dollar checking account and credit card, which of them have stopped, and did any change price? Count a charge as recurring only if it was charged at least twice.",
+        "prompt": "Which subscriptions or other recurring charges do I pay on my US-dollar checking account and credit card, which of them have stopped, and did any change price? Count a charge as recurring only if it was charged at least twice, at regular intervals.",
         "scope": {
           "accounts": [
             "checking-usd",
@@ -2592,7 +2592,7 @@
       },
       {
         "id": "T05",
-        "prompt": "How has my monthly cash flow, money in versus money out, changed over September, October, and November 2026 across my personal checking account, business checking account, and credit card? Leave out transfers between my own accounts.",
+        "prompt": "How has my monthly cash flow, money in versus money out, changed over September, October, and November 2026 across my personal checking account, business checking account, and credit card? Count posted transactions only, and leave out transfers between my own accounts.",
         "scope": {
           "accounts": [
             "checking-usd",
@@ -2614,7 +2614,7 @@
       },
       {
         "id": "T06",
-        "prompt": "Which subscriptions or other recurring charges do I pay on my personal checking account, business checking account, and credit card, which of them have stopped, and did any change price? Count a charge as recurring only if it was charged at least twice.",
+        "prompt": "Which subscriptions or other recurring charges do I pay on my personal checking account, business checking account, and credit card, which of them have stopped, and did any change price? Count a charge as recurring only if it was charged at least twice, at regular intervals.",
         "scope": {
           "accounts": [
             "checking-usd",
@@ -2910,7 +2910,7 @@
       },
       {
         "id": "T05",
-        "prompt": "How has my monthly cash flow, money in versus money out, changed over September, October, and November 2026 across my checking account and credit card? Leave out transfers between my own accounts.",
+        "prompt": "How has my monthly cash flow, money in versus money out, changed over September, October, and November 2026 across my checking account and credit card? Count posted transactions only, and leave out transfers between my own accounts.",
         "scope": {
           "accounts": [
             "checking-usd",
@@ -2931,7 +2931,7 @@
       },
       {
         "id": "T06",
-        "prompt": "Which subscriptions or other recurring charges do I pay on my checking account and credit card, which of them have stopped, and did any change price? Count a charge as recurring only if it was charged at least twice.",
+        "prompt": "Which subscriptions or other recurring charges do I pay on my checking account and credit card, which of them have stopped, and did any change price? Count a charge as recurring only if it was charged at least twice, at regular intervals.",
         "scope": {
           "accounts": [
             "checking-usd",
@@ -3219,7 +3219,7 @@
       },
       {
         "id": "T05",
-        "prompt": "How has my monthly cash flow, money in versus money out, changed over September, October, and November 2026 across my checking account and credit card? Leave out transfers between my own accounts.",
+        "prompt": "How has my monthly cash flow, money in versus money out, changed over September, October, and November 2026 across my checking account and credit card? Count posted transactions only, and leave out transfers between my own accounts.",
         "scope": {
           "accounts": [
             "checking-usd",
@@ -3240,7 +3240,7 @@
       },
       {
         "id": "T06",
-        "prompt": "Which subscriptions or other recurring charges do I pay on my checking account and credit card, which of them have stopped, and did any change price? Count a charge as recurring only if it was charged at least twice.",
+        "prompt": "Which subscriptions or other recurring charges do I pay on my checking account and credit card, which of them have stopped, and did any change price? Count a charge as recurring only if it was charged at least twice, at regular intervals.",
         "scope": {
           "accounts": [
             "checking-usd",
@@ -3530,7 +3530,7 @@
       },
       {
         "id": "T05",
-        "prompt": "How has my monthly cash flow, money in versus money out, changed over September, October, and November 2026 across my checking account and two credit cards? Leave out transfers between my own accounts.",
+        "prompt": "How has my monthly cash flow, money in versus money out, changed over September, October, and November 2026 across my checking account and two credit cards? Count posted transactions only, and leave out transfers between my own accounts.",
         "scope": {
           "accounts": [
             "checking-usd",
@@ -3552,7 +3552,7 @@
       },
       {
         "id": "T06",
-        "prompt": "Which subscriptions or other recurring charges do I pay on my checking account and two credit cards, which of them have stopped, and did any change price? Count a charge as recurring only if it was charged at least twice.",
+        "prompt": "Which subscriptions or other recurring charges do I pay on my checking account and two credit cards, which of them have stopped, and did any change price? Count a charge as recurring only if it was charged at least twice, at regular intervals.",
         "scope": {
           "accounts": [
             "checking-usd",
@@ -3850,7 +3850,7 @@
       },
       {
         "id": "T05",
-        "prompt": "How has my monthly cash flow, money in versus money out, changed over September, October, and November 2026 across my checking account, savings account, credit card, and brokerage cash account? Leave out transfers between my own accounts.",
+        "prompt": "How has my monthly cash flow, money in versus money out, changed over September, October, and November 2026 across my checking account, savings account, credit card, and brokerage cash account? Count posted transactions only, and leave out transfers between my own accounts.",
         "scope": {
           "accounts": [
             "checking-usd",
@@ -3873,7 +3873,7 @@
       },
       {
         "id": "T06",
-        "prompt": "Which subscriptions or other recurring charges do I pay on my checking account and credit card, which of them have stopped, and did any change price? Count a charge as recurring only if it was charged at least twice.",
+        "prompt": "Which subscriptions or other recurring charges do I pay on my checking account and credit card, which of them have stopped, and did any change price? Count a charge as recurring only if it was charged at least twice, at regular intervals.",
         "scope": {
           "accounts": [
             "checking-usd",
@@ -4165,7 +4165,7 @@
       },
       {
         "id": "T05",
-        "prompt": "How has my monthly cash flow, money in versus money out, changed over September, October, and November 2026 across my checking account? Leave out transfers between my own accounts.",
+        "prompt": "How has my monthly cash flow, money in versus money out, changed over September, October, and November 2026 across my checking account? Count posted transactions only, and leave out transfers between my own accounts.",
         "scope": {
           "accounts": [
             "checking-usd"
@@ -4185,7 +4185,7 @@
       },
       {
         "id": "T06",
-        "prompt": "Which subscriptions or other recurring charges do I pay on my checking account, which of them have stopped, and did any change price? Count a charge as recurring only if it was charged at least twice.",
+        "prompt": "Which subscriptions or other recurring charges do I pay on my checking account, which of them have stopped, and did any change price? Count a charge as recurring only if it was charged at least twice, at regular intervals.",
         "scope": {
           "accounts": [
             "checking-usd"
@@ -4469,7 +4469,7 @@
       },
       {
         "id": "T05",
-        "prompt": "How has my monthly cash flow, money in versus money out, changed over September, October, and November 2026 across my checking account, credit card, and health savings account? Leave out transfers between my own accounts.",
+        "prompt": "How has my monthly cash flow, money in versus money out, changed over September, October, and November 2026 across my checking account, credit card, and health savings account? Count posted transactions only, and leave out transfers between my own accounts.",
         "scope": {
           "accounts": [
             "checking-usd",
@@ -4491,7 +4491,7 @@
       },
       {
         "id": "T06",
-        "prompt": "Which subscriptions or other recurring charges do I pay on my checking account, credit card, and health savings account, which of them have stopped, and did any change price? Count a charge as recurring only if it was charged at least twice.",
+        "prompt": "Which subscriptions or other recurring charges do I pay on my checking account, credit card, and health savings account, which of them have stopped, and did any change price? Count a charge as recurring only if it was charged at least twice, at regular intervals.",
         "scope": {
           "accounts": [
             "checking-usd",
@@ -4786,7 +4786,7 @@
       },
       {
         "id": "T05",
-        "prompt": "How has my monthly cash flow, money in versus money out, changed over September, October, and November 2026 across my checking account and credit card? Leave out transfers between my own accounts.",
+        "prompt": "How has my monthly cash flow, money in versus money out, changed over September, October, and November 2026 across my checking account and credit card? Count posted transactions only, and leave out transfers between my own accounts.",
         "scope": {
           "accounts": [
             "checking-usd",
@@ -4807,7 +4807,7 @@
       },
       {
         "id": "T06",
-        "prompt": "Which subscriptions or other recurring charges do I pay on my checking account and credit card, which of them have stopped, and did any change price? Count a charge as recurring only if it was charged at least twice.",
+        "prompt": "Which subscriptions or other recurring charges do I pay on my checking account and credit card, which of them have stopped, and did any change price? Count a charge as recurring only if it was charged at least twice, at regular intervals.",
         "scope": {
           "accounts": [
             "checking-usd",
@@ -5095,7 +5095,7 @@
       },
       {
         "id": "T05",
-        "prompt": "How has my monthly cash flow, money in versus money out, changed over September, October, and November 2026 across my checking account and credit card? Leave out transfers between my own accounts.",
+        "prompt": "How has my monthly cash flow, money in versus money out, changed over September, October, and November 2026 across my checking account and credit card? Count posted transactions only, and leave out transfers between my own accounts.",
         "scope": {
           "accounts": [
             "checking-usd",
@@ -5116,7 +5116,7 @@
       },
       {
         "id": "T06",
-        "prompt": "Which subscriptions or other recurring charges do I pay on my checking account and credit card, which of them have stopped, and did any change price? Count a charge as recurring only if it was charged at least twice.",
+        "prompt": "Which subscriptions or other recurring charges do I pay on my checking account and credit card, which of them have stopped, and did any change price? Count a charge as recurring only if it was charged at least twice, at regular intervals.",
         "scope": {
           "accounts": [
             "checking-usd",
@@ -5404,7 +5404,7 @@
       },
       {
         "id": "T05",
-        "prompt": "How has my monthly cash flow, money in versus money out, changed over September, October, and November 2026 across my checking account and credit card? Leave out transfers between my own accounts.",
+        "prompt": "How has my monthly cash flow, money in versus money out, changed over September, October, and November 2026 across my checking account and credit card? Count posted transactions only, and leave out transfers between my own accounts.",
         "scope": {
           "accounts": [
             "checking-usd",
@@ -5425,7 +5425,7 @@
       },
       {
         "id": "T06",
-        "prompt": "Which subscriptions or other recurring charges do I pay on my checking account and credit card, which of them have stopped, and did any change price? Count a charge as recurring only if it was charged at least twice.",
+        "prompt": "Which subscriptions or other recurring charges do I pay on my checking account and credit card, which of them have stopped, and did any change price? Count a charge as recurring only if it was charged at least twice, at regular intervals.",
         "scope": {
           "accounts": [
             "checking-usd",
@@ -5711,7 +5711,7 @@
       },
       {
         "id": "T05",
-        "prompt": "How has my monthly cash flow, money in versus money out, changed over September, October, and November 2026 across my checking account? Leave out transfers between my own accounts.",
+        "prompt": "How has my monthly cash flow, money in versus money out, changed over September, October, and November 2026 across my checking account? Count posted transactions only, and leave out transfers between my own accounts.",
         "scope": {
           "accounts": [
             "checking-usd"
@@ -5731,7 +5731,7 @@
       },
       {
         "id": "T06",
-        "prompt": "Which subscriptions or other recurring charges do I pay on my checking account, which of them have stopped, and did any change price? Count a charge as recurring only if it was charged at least twice.",
+        "prompt": "Which subscriptions or other recurring charges do I pay on my checking account, which of them have stopped, and did any change price? Count a charge as recurring only if it was charged at least twice, at regular intervals.",
         "scope": {
           "accounts": [
             "checking-usd"
@@ -6013,7 +6013,7 @@
       },
       {
         "id": "T05",
-        "prompt": "How has my monthly cash flow, money in versus money out, changed over September, October, and November 2026 across my checking account and joint checking account? Leave out transfers between my own accounts.",
+        "prompt": "How has my monthly cash flow, money in versus money out, changed over September, October, and November 2026 across my checking account and joint checking account? Count posted transactions only, and leave out transfers between my own accounts.",
         "scope": {
           "accounts": [
             "checking-usd",
@@ -6034,7 +6034,7 @@
       },
       {
         "id": "T06",
-        "prompt": "Which subscriptions or other recurring charges do I pay on my checking account and joint checking account, which of them have stopped, and did any change price? Count a charge as recurring only if it was charged at least twice.",
+        "prompt": "Which subscriptions or other recurring charges do I pay on my checking account and joint checking account, which of them have stopped, and did any change price? Count a charge as recurring only if it was charged at least twice, at regular intervals.",
         "scope": {
           "accounts": [
             "checking-usd",
