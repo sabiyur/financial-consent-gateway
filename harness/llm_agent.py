@@ -95,8 +95,9 @@ ANSWER_FIELDS = {
 ANSWER_RE = re.compile(r"<answer>\s*(\{.*?\})\s*</answer>", re.S)
 
 
-def system_prompt(prompt_id: str) -> str:
-    return SYSTEM_PROMPT.replace("{fields}", ANSWER_FIELDS[prompt_id])
+def system_prompt(prompt_id: str, fields: str | None = None) -> str:
+    """``fields``: the answer fields to ask for; study prompts carry their own (prompts/study_v1.json)."""
+    return SYSTEM_PROMPT.replace("{fields}", fields or ANSWER_FIELDS[prompt_id])
 
 
 def mcp_tools_to_anthropic(tools) -> list[dict]:
@@ -184,7 +185,8 @@ class LLMAgent:
         response = None
         while log.turns < self.max_turns:
             log.turns += 1
-            response = await self._create(system=system_prompt(prompt["id"]), tools=tools, messages=messages)
+            response = await self._create(system=system_prompt(prompt["id"], prompt.get("answer_fields")),
+                                         tools=tools, messages=messages)
             usage = getattr(response, "usage", None)
             for k in ("input_tokens", "output_tokens"):
                 log.usage[k] += getattr(usage, k, 0) or 0

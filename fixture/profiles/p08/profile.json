@@ -1,0 +1,96 @@
+{
+  "notice": "FICTIONAL study profile metadata (synthetic customer).",
+  "profile_id": "p08",
+  "number": 8,
+  "title": "Expat in Germany",
+  "summary": "Euro salary, US-dollar and euro accounts, card used abroad",
+  "stress_features": [
+    "two currencies",
+    "currency conversion",
+    "foreign card spending"
+  ],
+  "account_labels": {
+    "sbx-p08-chk-01": "checking-usd",
+    "sbx-p08-chk-02": "checking-eur",
+    "sbx-p08-cc-01": "credit-card-usd"
+  },
+  "account_nouns": {
+    "checking-usd": "checking account",
+    "checking-eur": "euro checking account",
+    "credit-card-usd": "credit card"
+  },
+  "account_types": {
+    "checking-usd": "CHECKING",
+    "checking-eur": "CHECKING",
+    "credit-card-usd": "CREDITCARD"
+  },
+  "account_currencies": {
+    "checking-usd": "USD",
+    "checking-eur": "EUR",
+    "credit-card-usd": "USD"
+  },
+  "groups": {
+    "primary_checking": {
+      "accounts": [
+        "checking-usd"
+      ],
+      "phrase": "US-dollar checking account"
+    },
+    "deposit_usd": {
+      "accounts": [
+        "checking-usd"
+      ],
+      "phrase": "US-dollar checking account"
+    },
+    "spend": {
+      "accounts": [
+        "checking-usd",
+        "credit-card-usd"
+      ],
+      "phrase": "US-dollar checking account and credit card"
+    },
+    "checking_spend": {
+      "accounts": [
+        "checking-usd"
+      ],
+      "phrase": "US-dollar checking account"
+    },
+    "all_usd": {
+      "accounts": [
+        "checking-usd",
+        "credit-card-usd"
+      ],
+      "phrase": "US-dollar checking account and credit card"
+    },
+    "duplicates": {
+      "accounts": [
+        "credit-card-usd"
+      ],
+      "phrase": "US-dollar credit card"
+    },
+    "all": {
+      "accounts": [
+        "checking-usd",
+        "checking-eur",
+        "credit-card-usd"
+      ],
+      "phrase": "accounts"
+    }
+  },
+  "notable_charge": {
+    "account": "checking-usd",
+    "date": "2026-09-15",
+    "month": "2026-09",
+    "amount": "2400.00",
+    "transactionId": "txn-p08-chk-01-0019",
+    "description": "US TREASURY EST TAX PAYMENT",
+    "account_phrase": "US-dollar checking account"
+  },
+  "protected_terms": [
+    "Avery",
+    "Lindqvist",
+    "108 Example Plaza",
+    "avery.lindqvist",
+    "sbx-cust-0008"
+  ]
+}

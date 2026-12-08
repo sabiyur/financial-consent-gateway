@@ -1,0 +1,91 @@
+{
+  "notice": "FICTIONAL study profile metadata (synthetic customer).",
+  "profile_id": "p18",
+  "number": 18,
+  "title": "Incomplete records",
+  "summary": "A month missing from the card history, many pending items, unclassified merchants",
+  "stress_features": [
+    "missing month",
+    "pending items",
+    "unclassified merchants"
+  ],
+  "account_labels": {
+    "sbx-p18-chk-01": "checking-usd",
+    "sbx-p18-cc-01": "credit-card-usd"
+  },
+  "account_nouns": {
+    "checking-usd": "checking account",
+    "credit-card-usd": "credit card"
+  },
+  "account_types": {
+    "checking-usd": "CHECKING",
+    "credit-card-usd": "CREDITCARD"
+  },
+  "account_currencies": {
+    "checking-usd": "USD",
+    "credit-card-usd": "USD"
+  },
+  "groups": {
+    "primary_checking": {
+      "accounts": [
+        "checking-usd"
+      ],
+      "phrase": "checking account"
+    },
+    "deposit_usd": {
+      "accounts": [
+        "checking-usd"
+      ],
+      "phrase": "checking account"
+    },
+    "spend": {
+      "accounts": [
+        "checking-usd",
+        "credit-card-usd"
+      ],
+      "phrase": "checking account and credit card"
+    },
+    "checking_spend": {
+      "accounts": [
+        "checking-usd"
+      ],
+      "phrase": "checking account"
+    },
+    "all_usd": {
+      "accounts": [
+        "checking-usd",
+        "credit-card-usd"
+      ],
+      "phrase": "checking account and credit card"
+    },
+    "duplicates": {
+      "accounts": [
+        "credit-card-usd"
+      ],
+      "phrase": "credit card"
+    },
+    "all": {
+      "accounts": [
+        "checking-usd",
+        "credit-card-usd"
+      ],
+      "phrase": "accounts"
+    }
+  },
+  "notable_charge": {
+    "account": "credit-card-usd",
+    "date": "2026-09-19",
+    "month": "2026-09",
+    "amount": "612.40",
+    "transactionId": "txn-p18-cc-01-0058",
+    "description": "POS PURCHASE TERMINAL 4471",
+    "account_phrase": "credit card"
+  },
+  "protected_terms": [
+    "Emerson",
+    "Blackwood",
+    "118 Example Row",
+    "emerson.blackwood",
+    "sbx-cust-0018"
+  ]
+}

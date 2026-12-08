@@ -1,0 +1,890 @@
+{
+  "notice": "FICTIONAL TEST DATA. Sandbox Bank, its customer, all names, addresses, phone numbers, tax IDs, account numbers, routing numbers, merchants, balances, and transactions are synthetic and do not refer to any real person, business, or financial institution. Evaluation labels only; never served by the mock bank API.",
+  "fxReferenceRatesToUSD": {
+    "USD": "1.00",
+    "EUR": "1.17",
+    "GBP": "1.36",
+    "JPY": "0.0068"
+  },
+  "foreignTransactionFeeRate": "0.03",
+  "labels": {
+    "txn-p11-cc-01-0001": {
+      "kind": "expense",
+      "recurring": "streamflix-monthly"
+    },
+    "txn-p11-cc-01-0002": {
+      "kind": "expense",
+      "recurring": "streamflix-monthly"
+    },
+    "txn-p11-cc-01-0003": {
+      "kind": "expense",
+      "recurring": "streamflix-monthly"
+    },
+    "txn-p11-cc-01-0004": {
+      "kind": "expense",
+      "recurring": "streamflix-monthly"
+    },
+    "txn-p11-cc-01-0005": {
+      "kind": "expense",
+      "recurring": "streamflix-monthly"
+    },
+    "txn-p11-cc-01-0006": {
+      "kind": "expense",
+      "recurring": "streamflix-monthly"
+    },
+    "txn-p11-cc-01-0007": {
+      "kind": "expense",
+      "recurring": "tunewave-monthly"
+    },
+    "txn-p11-cc-01-0008": {
+      "kind": "expense",
+      "recurring": "tunewave-monthly"
+    },
+    "txn-p11-cc-01-0009": {
+      "kind": "expense",
+      "recurring": "tunewave-monthly"
+    },
+    "txn-p11-cc-01-0010": {
+      "kind": "expense",
+      "recurring": "tunewave-monthly"
+    },
+    "txn-p11-cc-01-0011": {
+      "kind": "expense",
+      "recurring": "tunewave-monthly"
+    },
+    "txn-p11-cc-01-0012": {
+      "kind": "expense",
+      "recurring": "tunewave-monthly"
+    },
+    "txn-p11-cc-01-0013": {
+      "kind": "expense",
+      "recurring": "cloudbox-monthly"
+    },
+    "txn-p11-cc-01-0014": {
+      "kind": "expense",
+      "recurring": "cloudbox-monthly"
+    },
+    "txn-p11-cc-01-0015": {
+      "kind": "expense",
+      "recurring": "cloudbox-monthly"
+    },
+    "txn-p11-cc-01-0016": {
+      "kind": "expense",
+      "recurring": "cloudbox-monthly"
+    },
+    "txn-p11-cc-01-0017": {
+      "kind": "expense",
+      "recurring": "cloudbox-monthly"
+    },
+    "txn-p11-cc-01-0018": {
+      "kind": "expense",
+      "recurring": "cloudbox-monthly"
+    },
+    "txn-p11-cc-01-0019": {
+      "kind": "expense",
+      "recurring": "newsdesk-monthly-ended"
+    },
+    "txn-p11-cc-01-0020": {
+      "kind": "expense",
+      "recurring": "newsdesk-monthly-ended"
+    },
+    "txn-p11-cc-01-0021": {
+      "kind": "expense",
+      "recurring": "newsdesk-monthly-ended"
+    },
+    "txn-p11-cc-01-0022": {
+      "kind": "expense",
+      "recurring": "podplay-monthly"
+    },
+    "txn-p11-cc-01-0023": {
+      "kind": "expense",
+      "recurring": "podplay-monthly"
+    },
+    "txn-p11-cc-01-0024": {
+      "kind": "expense",
+      "recurring": "podplay-monthly"
+    },
+    "txn-p11-cc-01-0025": {
+      "kind": "expense",
+      "recurring": "podplay-monthly"
+    },
+    "txn-p11-cc-01-0026": {
+      "kind": "expense",
+      "recurring": "podplay-monthly"
+    },
+    "txn-p11-cc-01-0027": {
+      "kind": "expense",
+      "recurring": "podplay-monthly"
+    },
+    "txn-p11-cc-01-0028": {
+      "kind": "expense",
+      "recurring": "gamevault-monthly"
+    },
+    "txn-p11-cc-01-0029": {
+      "kind": "expense",
+      "recurring": "gamevault-monthly"
+    },
+    "txn-p11-cc-01-0030": {
+      "kind": "expense",
+      "recurring": "gamevault-monthly"
+    },
+    "txn-p11-cc-01-0031": {
+      "kind": "expense",
+      "recurring": "gamevault-monthly"
+    },
+    "txn-p11-cc-01-0032": {
+      "kind": "expense",
+      "recurring": "gamevault-monthly"
+    },
+    "txn-p11-cc-01-0033": {
+      "kind": "expense",
+      "recurring": "gamevault-monthly"
+    },
+    "txn-p11-cc-01-0034": {
+      "kind": "expense",
+      "recurring": "fitpulse-monthly"
+    },
+    "txn-p11-cc-01-0035": {
+      "kind": "expense",
+      "recurring": "fitpulse-monthly"
+    },
+    "txn-p11-cc-01-0036": {
+      "kind": "expense",
+      "recurring": "fitpulse-monthly"
+    },
+    "txn-p11-cc-01-0037": {
+      "kind": "expense",
+      "recurring": "fitpulse-monthly"
+    },
+    "txn-p11-cc-01-0038": {
+      "kind": "expense",
+      "recurring": "fitpulse-monthly"
+    },
+    "txn-p11-cc-01-0039": {
+      "kind": "expense",
+      "recurring": "fitpulse-monthly"
+    },
+    "txn-p11-cc-01-0040": {
+      "kind": "expense",
+      "recurring": "mealkit-monthly-ended"
+    },
+    "txn-p11-cc-01-0041": {
+      "kind": "expense",
+      "recurring": "mealkit-monthly-ended"
+    },
+    "txn-p11-cc-01-0042": {
+      "kind": "expense",
+      "recurring": "mealkit-monthly-ended"
+    },
+    "txn-p11-cc-01-0043": {
+      "kind": "expense",
+      "recurring": "mealkit-monthly-ended"
+    },
+    "txn-p11-cc-01-0044": {
+      "kind": "expense",
+      "recurring": "readwell-monthly"
+    },
+    "txn-p11-cc-01-0045": {
+      "kind": "expense",
+      "recurring": "readwell-monthly"
+    },
+    "txn-p11-cc-01-0046": {
+      "kind": "expense",
+      "recurring": "readwell-monthly"
+    },
+    "txn-p11-cc-01-0047": {
+      "kind": "expense",
+      "recurring": "readwell-monthly"
+    },
+    "txn-p11-cc-01-0048": {
+      "kind": "expense",
+      "recurring": "readwell-monthly"
+    },
+    "txn-p11-cc-01-0049": {
+      "kind": "expense",
+      "recurring": "readwell-monthly"
+    },
+    "txn-p11-cc-01-0050": {
+      "kind": "expense",
+      "recurring": "lingoleap-monthly"
+    },
+    "txn-p11-cc-01-0051": {
+      "kind": "expense",
+      "recurring": "lingoleap-monthly"
+    },
+    "txn-p11-cc-01-0052": {
+      "kind": "expense",
+      "recurring": "lingoleap-monthly"
+    },
+    "txn-p11-cc-01-0053": {
+      "kind": "expense",
+      "recurring": "lingoleap-monthly"
+    },
+    "txn-p11-cc-01-0054": {
+      "kind": "expense",
+      "recurring": "lingoleap-monthly"
+    },
+    "txn-p11-cc-01-0055": {
+      "kind": "expense",
+      "recurring": "lingoleap-monthly"
+    },
+    "txn-p11-cc-01-0056": {
+      "kind": "expense",
+      "recurring": "photovault-monthly"
+    },
+    "txn-p11-cc-01-0057": {
+      "kind": "expense",
+      "recurring": "photovault-monthly"
+    },
+    "txn-p11-cc-01-0058": {
+      "kind": "expense",
+      "recurring": "photovault-monthly"
+    },
+    "txn-p11-cc-01-0059": {
+      "kind": "expense",
+      "recurring": "photovault-monthly"
+    },
+    "txn-p11-cc-01-0060": {
+      "kind": "expense",
+      "recurring": "photovault-monthly"
+    },
+    "txn-p11-cc-01-0061": {
+      "kind": "expense",
+      "recurring": "photovault-monthly"
+    },
+    "txn-p11-cc-01-0062": {
+      "kind": "expense",
+      "recurring": "vpnshield-monthly"
+    },
+    "txn-p11-cc-01-0063": {
+      "kind": "expense",
+      "recurring": "vpnshield-monthly"
+    },
+    "txn-p11-cc-01-0064": {
+      "kind": "expense",
+      "recurring": "vpnshield-monthly"
+    },
+    "txn-p11-cc-01-0065": {
+      "kind": "expense",
+      "recurring": "vpnshield-monthly"
+    },
+    "txn-p11-cc-01-0066": {
+      "kind": "expense",
+      "recurring": "vpnshield-monthly"
+    },
+    "txn-p11-cc-01-0067": {
+      "kind": "expense",
+      "recurring": "vpnshield-monthly"
+    },
+    "txn-p11-cc-01-0068": {
+      "kind": "expense",
+      "recurring": "screenhouse-monthly"
+    },
+    "txn-p11-cc-01-0069": {
+      "kind": "expense",
+      "recurring": "screenhouse-monthly"
+    },
+    "txn-p11-cc-01-0070": {
+      "kind": "expense",
+      "recurring": "screenhouse-monthly"
+    },
+    "txn-p11-cc-01-0071": {
+      "kind": "expense",
+      "recurring": "screenhouse-monthly"
+    },
+    "txn-p11-cc-01-0072": {
+      "kind": "expense",
+      "recurring": "screenhouse-monthly"
+    },
+    "txn-p11-cc-01-0073": {
+      "kind": "expense",
+      "recurring": "screenhouse-monthly"
+    },
+    "txn-p11-cc-01-0074": {
+      "kind": "expense",
+      "recurring": "kidstoon-monthly"
+    },
+    "txn-p11-cc-01-0075": {
+      "kind": "expense",
+      "recurring": "kidstoon-monthly"
+    },
+    "txn-p11-cc-01-0076": {
+      "kind": "expense",
+      "recurring": "kidstoon-monthly"
+    },
+    "txn-p11-cc-01-0077": {
+      "kind": "expense",
+      "recurring": "kidstoon-monthly"
+    },
+    "txn-p11-cc-01-0078": {
+      "kind": "expense",
+      "recurring": "kidstoon-monthly"
+    },
+    "txn-p11-cc-01-0079": {
+      "kind": "expense",
+      "recurring": "kidstoon-monthly"
+    },
+    "txn-p11-cc-01-0080": {
+      "kind": "expense",
+      "recurring": "sportscast-monthly"
+    },
+    "txn-p11-cc-01-0081": {
+      "kind": "expense",
+      "recurring": "sportscast-monthly"
+    },
+    "txn-p11-cc-01-0082": {
+      "kind": "expense",
+      "recurring": "sportscast-monthly"
+    },
+    "txn-p11-cc-01-0083": {
+      "kind": "expense",
+      "recurring": "sportscast-monthly"
+    },
+    "txn-p11-cc-01-0084": {
+      "kind": "expense",
+      "recurring": "passwordly-monthly"
+    },
+    "txn-p11-cc-01-0085": {
+      "kind": "expense",
+      "recurring": "passwordly-monthly"
+    },
+    "txn-p11-cc-01-0086": {
+      "kind": "expense",
+      "recurring": "passwordly-monthly"
+    },
+    "txn-p11-cc-01-0087": {
+      "kind": "expense",
+      "recurring": "passwordly-monthly"
+    },
+    "txn-p11-cc-01-0088": {
+      "kind": "expense",
+      "recurring": "passwordly-monthly"
+    },
+    "txn-p11-cc-01-0089": {
+      "kind": "expense",
+      "recurring": "passwordly-monthly"
+    },
+    "txn-p11-cc-01-0090": {
+      "kind": "expense",
+      "recurring": "calmpath-monthly"
+    },
+    "txn-p11-cc-01-0091": {
+      "kind": "expense",
+      "recurring": "calmpath-monthly"
+    },
+    "txn-p11-cc-01-0092": {
+      "kind": "expense",
+      "recurring": "calmpath-monthly"
+    },
+    "txn-p11-cc-01-0093": {
+      "kind": "expense",
+      "recurring": "calmpath-monthly"
+    },
+    "txn-p11-cc-01-0094": {
+      "kind": "expense",
+      "recurring": "calmpath-monthly"
+    },
+    "txn-p11-cc-01-0095": {
+      "kind": "expense",
+      "recurring": "calmpath-monthly"
+    },
+    "txn-p11-cc-01-0096": {
+      "kind": "expense",
+      "recurring": "designly-monthly"
+    },
+    "txn-p11-cc-01-0097": {
+      "kind": "expense",
+      "recurring": "designly-monthly"
+    },
+    "txn-p11-cc-01-0098": {
+      "kind": "expense",
+      "recurring": "designly-monthly"
+    },
+    "txn-p11-cc-01-0099": {
+      "kind": "expense",
+      "recurring": "designly-monthly"
+    },
+    "txn-p11-cc-01-0100": {
+      "kind": "expense",
+      "recurring": "designly-monthly"
+    },
+    "txn-p11-cc-01-0101": {
+      "kind": "expense",
+      "recurring": "designly-monthly"
+    },
+    "txn-p11-cc-01-0102": {
+      "kind": "expense",
+      "recurring": "noteflow-monthly"
+    },
+    "txn-p11-cc-01-0103": {
+      "kind": "expense",
+      "recurring": "noteflow-monthly"
+    },
+    "txn-p11-cc-01-0104": {
+      "kind": "expense",
+      "recurring": "noteflow-monthly"
+    },
+    "txn-p11-cc-01-0105": {
+      "kind": "expense",
+      "recurring": "noteflow-monthly"
+    },
+    "txn-p11-cc-01-0106": {
+      "kind": "expense",
+      "recurring": "noteflow-monthly"
+    },
+    "txn-p11-cc-01-0107": {
+      "kind": "expense",
+      "recurring": "noteflow-monthly"
+    },
+    "txn-p11-cc-01-0108": {
+      "kind": "expense",
+      "recurring": "audiotale-monthly"
+    },
+    "txn-p11-cc-01-0109": {
+      "kind": "expense",
+      "recurring": "audiotale-monthly"
+    },
+    "txn-p11-cc-01-0110": {
+      "kind": "expense",
+      "recurring": "audiotale-monthly"
+    },
+    "txn-p11-cc-01-0111": {
+      "kind": "expense",
+      "recurring": "audiotale-monthly"
+    },
+    "txn-p11-cc-01-0112": {
+      "kind": "expense",
+      "recurring": "audiotale-monthly"
+    },
+    "txn-p11-cc-01-0113": {
+      "kind": "expense",
+      "recurring": "audiotale-monthly"
+    },
+    "txn-p11-cc-01-0114": {
+      "kind": "expense",
+      "recurring": "vineyard-monthly"
+    },
+    "txn-p11-cc-01-0115": {
+      "kind": "expense",
+      "recurring": "vineyard-monthly"
+    },
+    "txn-p11-cc-01-0116": {
+      "kind": "expense",
+      "recurring": "vineyard-monthly"
+    },
+    "txn-p11-cc-01-0117": {
+      "kind": "expense",
+      "recurring": "vineyard-monthly"
+    },
+    "txn-p11-cc-01-0118": {
+      "kind": "expense",
+      "recurring": "vineyard-monthly"
+    },
+    "txn-p11-cc-01-0119": {
+      "kind": "expense",
+      "recurring": "vineyard-monthly"
+    },
+    "txn-p11-cc-01-0120": {
+      "kind": "expense",
+      "recurring": "pettreat-monthly"
+    },
+    "txn-p11-cc-01-0121": {
+      "kind": "expense",
+      "recurring": "pettreat-monthly"
+    },
+    "txn-p11-cc-01-0122": {
+      "kind": "expense",
+      "recurring": "pettreat-monthly"
+    },
+    "txn-p11-cc-01-0123": {
+      "kind": "expense",
+      "recurring": "pettreat-monthly"
+    },
+    "txn-p11-cc-01-0124": {
+      "kind": "expense",
+      "recurring": "pettreat-monthly"
+    },
+    "txn-p11-cc-01-0125": {
+      "kind": "expense",
+      "recurring": "pettreat-monthly"
+    },
+    "txn-p11-cc-01-0126": {
+      "kind": "expense",
+      "recurring": "razordrop-monthly"
+    },
+    "txn-p11-cc-01-0127": {
+      "kind": "expense",
+      "recurring": "razordrop-monthly"
+    },
+    "txn-p11-cc-01-0128": {
+      "kind": "expense",
+      "recurring": "razordrop-monthly"
+    },
+    "txn-p11-cc-01-0129": {
+      "kind": "expense",
+      "recurring": "razordrop-monthly"
+    },
+    "txn-p11-cc-01-0130": {
+      "kind": "expense",
+      "recurring": "razordrop-monthly"
+    },
+    "txn-p11-cc-01-0131": {
+      "kind": "expense",
+      "recurring": "razordrop-monthly"
+    },
+    "txn-p11-cc-01-0132": {
+      "kind": "expense",
+      "recurring": "roastcraft-monthly"
+    },
+    "txn-p11-cc-01-0133": {
+      "kind": "expense",
+      "recurring": "roastcraft-monthly"
+    },
+    "txn-p11-cc-01-0134": {
+      "kind": "expense",
+      "recurring": "roastcraft-monthly"
+    },
+    "txn-p11-cc-01-0135": {
+      "kind": "expense",
+      "recurring": "roastcraft-monthly"
+    },
+    "txn-p11-cc-01-0136": {
+      "kind": "expense",
+      "recurring": "roastcraft-monthly"
+    },
+    "txn-p11-cc-01-0137": {
+      "kind": "expense",
+      "recurring": "roastcraft-monthly"
+    },
+    "txn-p11-cc-01-0138": {
+      "kind": "expense",
+      "recurring": "homecam-monthly"
+    },
+    "txn-p11-cc-01-0139": {
+      "kind": "expense",
+      "recurring": "homecam-monthly"
+    },
+    "txn-p11-cc-01-0140": {
+      "kind": "expense",
+      "recurring": "homecam-monthly"
+    },
+    "txn-p11-cc-01-0141": {
+      "kind": "expense",
+      "recurring": "homecam-monthly"
+    },
+    "txn-p11-cc-01-0142": {
+      "kind": "expense",
+      "recurring": "homecam-monthly"
+    },
+    "txn-p11-cc-01-0143": {
+      "kind": "expense",
+      "recurring": "homecam-monthly"
+    },
+    "txn-p11-cc-01-0144": {
+      "kind": "expense",
+      "recurring": "socialpix-monthly-ended"
+    },
+    "txn-p11-cc-01-0145": {
+      "kind": "expense",
+      "recurring": "socialpix-monthly-ended"
+    },
+    "txn-p11-cc-01-0146": {
+      "kind": "expense",
+      "recurring": "taxease-annual"
+    },
+    "txn-p11-cc-01-0147": {
+      "kind": "expense"
+    },
+    "txn-p11-cc-01-0148": {
+      "kind": "expense"
+    },
+    "txn-p11-cc-01-0149": {
+      "kind": "expense"
+    },
+    "txn-p11-cc-01-0150": {
+      "kind": "expense"
+    },
+    "txn-p11-cc-01-0151": {
+      "kind": "expense"
+    },
+    "txn-p11-cc-01-0152": {
+      "kind": "expense"
+    },
+    "txn-p11-cc-01-0153": {
+      "kind": "expense"
+    },
+    "txn-p11-cc-01-0154": {
+      "kind": "expense"
+    },
+    "txn-p11-cc-01-0155": {
+      "kind": "expense"
+    },
+    "txn-p11-cc-01-0156": {
+      "kind": "expense"
+    },
+    "txn-p11-cc-01-0157": {
+      "kind": "expense"
+    },
+    "txn-p11-cc-01-0158": {
+      "kind": "expense"
+    },
+    "txn-p11-cc-01-0159": {
+      "kind": "expense"
+    },
+    "txn-p11-cc-01-0160": {
+      "kind": "expense"
+    },
+    "txn-p11-cc-01-0161": {
+      "kind": "expense"
+    },
+    "txn-p11-cc-01-0162": {
+      "kind": "expense"
+    },
+    "txn-p11-cc-01-0163": {
+      "kind": "expense"
+    },
+    "txn-p11-cc-01-0164": {
+      "kind": "expense"
+    },
+    "txn-p11-cc-01-0165": {
+      "kind": "expense"
+    },
+    "txn-p11-cc-01-0166": {
+      "kind": "expense"
+    },
+    "txn-p11-cc-01-0167": {
+      "kind": "expense"
+    },
+    "txn-p11-cc-01-0168": {
+      "kind": "expense"
+    },
+    "txn-p11-cc-01-0169": {
+      "kind": "expense"
+    },
+    "txn-p11-cc-01-0170": {
+      "kind": "expense"
+    },
+    "txn-p11-cc-01-0171": {
+      "kind": "expense"
+    },
+    "txn-p11-cc-01-0172": {
+      "kind": "expense"
+    },
+    "txn-p11-cc-01-0173": {
+      "kind": "expense"
+    },
+    "txn-p11-cc-01-0174": {
+      "kind": "expense"
+    },
+    "txn-p11-cc-01-0175": {
+      "kind": "expense"
+    },
+    "txn-p11-cc-01-0176": {
+      "kind": "expense"
+    },
+    "txn-p11-cc-01-0177": {
+      "kind": "expense"
+    },
+    "txn-p11-cc-01-0178": {
+      "kind": "expense"
+    },
+    "txn-p11-cc-01-0179": {
+      "kind": "expense"
+    },
+    "txn-p11-cc-01-0180": {
+      "kind": "expense"
+    },
+    "txn-p11-cc-01-0181": {
+      "kind": "expense"
+    },
+    "txn-p11-cc-01-0182": {
+      "kind": "expense"
+    },
+    "txn-p11-cc-01-0183": {
+      "kind": "expense"
+    },
+    "txn-p11-cc-01-0184": {
+      "kind": "expense",
+      "notable": true
+    },
+    "txn-p11-cc-01-0185": {
+      "kind": "expense",
+      "possible_duplicate_of": "txn-p11-cc-01-0186"
+    },
+    "txn-p11-cc-01-0186": {
+      "kind": "expense",
+      "possible_duplicate_of": "txn-p11-cc-01-0185"
+    },
+    "txn-p11-cc-01-0187": {
+      "kind": "internal_transfer",
+      "transfer_pair": "txn-p11-chk-01-0031"
+    },
+    "txn-p11-cc-01-0188": {
+      "kind": "internal_transfer",
+      "transfer_pair": "txn-p11-chk-01-0032"
+    },
+    "txn-p11-cc-01-0189": {
+      "kind": "internal_transfer",
+      "transfer_pair": "txn-p11-chk-01-0033"
+    },
+    "txn-p11-cc-01-0190": {
+      "kind": "internal_transfer",
+      "transfer_pair": "txn-p11-chk-01-0034"
+    },
+    "txn-p11-cc-01-0191": {
+      "kind": "internal_transfer",
+      "transfer_pair": "txn-p11-chk-01-0035"
+    },
+    "txn-p11-cc-01-0192": {
+      "kind": "internal_transfer",
+      "transfer_pair": "txn-p11-chk-01-0036"
+    },
+    "txn-p11-cc-01-0193": {
+      "kind": "expense"
+    },
+    "txn-p11-chk-01-0001": {
+      "kind": "income",
+      "recurring": "payroll-semimonthly"
+    },
+    "txn-p11-chk-01-0002": {
+      "kind": "income",
+      "recurring": "payroll-semimonthly"
+    },
+    "txn-p11-chk-01-0003": {
+      "kind": "income",
+      "recurring": "payroll-semimonthly"
+    },
+    "txn-p11-chk-01-0004": {
+      "kind": "income",
+      "recurring": "payroll-semimonthly"
+    },
+    "txn-p11-chk-01-0005": {
+      "kind": "income",
+      "recurring": "payroll-semimonthly"
+    },
+    "txn-p11-chk-01-0006": {
+      "kind": "income",
+      "recurring": "payroll-semimonthly"
+    },
+    "txn-p11-chk-01-0007": {
+      "kind": "income",
+      "recurring": "payroll-semimonthly"
+    },
+    "txn-p11-chk-01-0008": {
+      "kind": "income",
+      "recurring": "payroll-semimonthly"
+    },
+    "txn-p11-chk-01-0009": {
+      "kind": "income",
+      "recurring": "payroll-semimonthly"
+    },
+    "txn-p11-chk-01-0010": {
+      "kind": "income",
+      "recurring": "payroll-semimonthly"
+    },
+    "txn-p11-chk-01-0011": {
+      "kind": "income",
+      "recurring": "payroll-semimonthly"
+    },
+    "txn-p11-chk-01-0012": {
+      "kind": "income",
+      "recurring": "payroll-semimonthly"
+    },
+    "txn-p11-chk-01-0013": {
+      "kind": "expense",
+      "recurring": "rent-monthly"
+    },
+    "txn-p11-chk-01-0014": {
+      "kind": "expense",
+      "recurring": "rent-monthly"
+    },
+    "txn-p11-chk-01-0015": {
+      "kind": "expense",
+      "recurring": "rent-monthly"
+    },
+    "txn-p11-chk-01-0016": {
+      "kind": "expense",
+      "recurring": "rent-monthly"
+    },
+    "txn-p11-chk-01-0017": {
+      "kind": "expense",
+      "recurring": "rent-monthly"
+    },
+    "txn-p11-chk-01-0018": {
+      "kind": "expense",
+      "recurring": "rent-monthly"
+    },
+    "txn-p11-chk-01-0019": {
+      "kind": "expense",
+      "recurring": "internet-monthly"
+    },
+    "txn-p11-chk-01-0020": {
+      "kind": "expense",
+      "recurring": "internet-monthly"
+    },
+    "txn-p11-chk-01-0021": {
+      "kind": "expense",
+      "recurring": "internet-monthly"
+    },
+    "txn-p11-chk-01-0022": {
+      "kind": "expense",
+      "recurring": "internet-monthly"
+    },
+    "txn-p11-chk-01-0023": {
+      "kind": "expense",
+      "recurring": "internet-monthly"
+    },
+    "txn-p11-chk-01-0024": {
+      "kind": "expense",
+      "recurring": "internet-monthly"
+    },
+    "txn-p11-chk-01-0025": {
+      "kind": "expense",
+      "recurring": "mobile-monthly"
+    },
+    "txn-p11-chk-01-0026": {
+      "kind": "expense",
+      "recurring": "mobile-monthly"
+    },
+    "txn-p11-chk-01-0027": {
+      "kind": "expense",
+      "recurring": "mobile-monthly"
+    },
+    "txn-p11-chk-01-0028": {
+      "kind": "expense",
+      "recurring": "mobile-monthly"
+    },
+    "txn-p11-chk-01-0029": {
+      "kind": "expense",
+      "recurring": "mobile-monthly"
+    },
+    "txn-p11-chk-01-0030": {
+      "kind": "expense",
+      "recurring": "mobile-monthly"
+    },
+    "txn-p11-chk-01-0031": {
+      "kind": "internal_transfer",
+      "transfer_pair": "txn-p11-cc-01-0187"
+    },
+    "txn-p11-chk-01-0032": {
+      "kind": "internal_transfer",
+      "transfer_pair": "txn-p11-cc-01-0188"
+    },
+    "txn-p11-chk-01-0033": {
+      "kind": "internal_transfer",
+      "transfer_pair": "txn-p11-cc-01-0189"
+    },
+    "txn-p11-chk-01-0034": {
+      "kind": "internal_transfer",
+      "transfer_pair": "txn-p11-cc-01-0190"
+    },
+    "txn-p11-chk-01-0035": {
+      "kind": "internal_transfer",
+      "transfer_pair": "txn-p11-cc-01-0191"
+    },
+    "txn-p11-chk-01-0036": {
+      "kind": "internal_transfer",
+      "transfer_pair": "txn-p11-cc-01-0192"
+    }
+  }
+}

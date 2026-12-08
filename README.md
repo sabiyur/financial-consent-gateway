@@ -18,6 +18,7 @@ Agents: A Platform Architecture for Consent and Controlled Disclosure*.
 | `raw_bank_mcp/` | Raw-data MCP baseline (deliberately unfiltered) | ✅ step 3 |
 | `prompts/` | 10-prompt test workload with consent scopes and expected outcomes | ✅ step 4 |
 | `harness/` | Scripted test client (not an AI agent), optional LLM agent, and comparison harness (4 cases) | ✅ step 4 |
+| `study/`, `docs/study/` | 20-profile study: conditions, prompts, rubric, runner |
 | `results/` | Generated run output: `scripted/` (deterministic test client) and `llm/<model>/` (one folder per model) | ✅ step 4 |
 
 ## Sandbox Bank (mock data provider)
@@ -154,4 +155,19 @@ OPENROUTER_API_KEY=sk-or-... python -m harness --agent llm --provider openrouter
 ```bash
 python -m fixture.generate          # rewrite fixture/*.json
 python -m fixture.generate --check  # verify committed JSON is current
+```
+
+## 20-profile study
+
+`study/` runs the expanded evaluation: 20 synthetic profiles (`fixture/profiles/`, profile 1 is the
+original customer), one shared set of 12 prompt templates (`prompts/study_v1.json`), and four access
+conditions: raw, a diagnostic gateway with no restrictive policy, medium (L3) and strict (L5). The
+design, the exact condition rules, and the scoring rubric written before results are in
+[`docs/study/`](docs/study/README.md).
+
+```bash
+python -m fixture.profiles      # regenerate the profiles (--check to verify)
+python -m study.validate        # ground-truth labels vs gateway derivation
+python -m study                 # scripted client: results/study/scripted/report.md
+python -m study --agent llm --provider openrouter --model <id> --pin-provider <p> --profiles p01,p05 --repeats 1
 ```
