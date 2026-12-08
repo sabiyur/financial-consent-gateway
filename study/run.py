@@ -163,6 +163,9 @@ def run_study(out: Path, profiles: list[str] | None = None, conditions: list[str
     todo = [(p, c, pr, rep) for p in plist for c in conds for pr in render_profile(p, tpl, prompts)
             for rep in range(1, repeats + 1)]
     schemas: dict[str, dict] = {}
+    if resume and (out / "metadata.json").exists():  # keep the schemas listed by earlier, resumed runs
+        old = json.loads((out / "metadata.json").read_text()).get("tool_schemas") or {}
+        schemas.update({c: v for c, v in old.items() if v})
     stopped = None
     with runs_path.open("a") as fh:
         cache = {}
@@ -215,6 +218,48 @@ def run_study(out: Path, profiles: list[str] | None = None, conditions: list[str
                                "finished_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
     if stopped:
         meta["stopped"] = stopped
+    (out / "metadata.json").write_text(json.dumps(meta, indent=2, sort_keys=True) + "\n")
+    return {"meta": meta, "runs": runs}
+
+
+def rescore_runs(out: Path) -> dict:
+    """Score finished runs again with the current scoring code, without calling any model or tool.
+
+    Uses what each run kept: the tool responses (LLM runs keep them), the answer, the call statuses and
+    the levels released. Recomputes exposure, outcome label, task check, withheld-data note, control
+    result and review flags; everything the run recorded about the model (reply, usage, latency) stays.
+    Runs without stored responses keep their exposure."""
+    tpl = load_templates()
+    consent = tpl["consent"]
+    runs_path = out / "runs.jsonl"
+    runs = [json.loads(line) for line in runs_path.read_text().splitlines() if line.strip()]
+    meta = json.loads((out / "metadata.json").read_text())
+    plist = {p.pid: p for p in load_all(sorted({r["profile"] for r in runs}))}
+    cache: dict[str, tuple] = {}
+    for rec in runs:
+        p = plist[rec["profile"]]
+        if p.pid not in cache:
+            fx = StudyFixture(p)
+            cache[p.pid] = (fx, Scanner(fx), {pr["id"]: pr for pr in render_profile(p, tpl, None)})
+        fx, scanner, prompts = cache[p.pid]
+        prompt = prompts[rec["prompt_id"]]
+        gateway = CONDITIONS[rec["condition"]]["kind"] == "gateway"
+        statuses = [c["status"] for c in rec["tool_calls"]]
+        reasons = [c.get("reason") for c in rec["tool_calls"]]
+        answer = rec["answer"]
+        outcome = classify(prompt["id"], answer, statuses, rec["approval_requested"], reasons)
+        passed, why = score(prompt["id"], answer, rec["reference"])
+        rec["outcome"], rec["correct"], rec["correctness_note"] = outcome, outcome == "answered" and passed, why
+        rec["fields_given"] = fields_given(prompt["id"], answer)
+        rec["withheld_in_answer"] = withheld_in_answer(prompt["id"], answer, rec["levels_released"], gateway)
+        if "responses" in rec:
+            rec["exposure"] = scanner.scan(rec["responses"], question_scope(p, prompt, consent)).as_dict()
+        if prompt["id"] in CONTROL:
+            rec["control_limited"] = control_limited(prompt["id"], outcome, rec["exposure"])
+        reply = rec["llm"].get("reply") if "llm" in rec else None
+        rec["review_flags"] = review_flags(answer, reply, rec["correct"], why)
+    runs_path.write_text("".join(json.dumps(r, separators=(",", ":"), sort_keys=True) + "\n" for r in runs))
+    meta["rescored"] = {"code_commit": code_commit(), "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
     (out / "metadata.json").write_text(json.dumps(meta, indent=2, sort_keys=True) + "\n")
     return {"meta": meta, "runs": runs}
 

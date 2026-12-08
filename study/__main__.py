@@ -89,6 +89,8 @@ def llm(args, ap) -> int:
     from harness.llm_agent import DEFAULT_EFFORT, MAX_TURNS
     from harness.providers import client_factory, model_folder
     root = args.out or ROOT / "results" / "study" / "llm"
+    if args.rescore:
+        return rescore(root, args)
     models = model_list(args)
     for model in models:
         folder = root / model_folder(model)
@@ -107,6 +109,22 @@ def llm(args, ap) -> int:
     rows = write_models_summary(root)
     print(f"wrote {root}/models.md ({len(rows)} model runs)")
     return status
+
+
+def rescore(root: Path, args) -> int:
+    """--rescore: the named models' folders (or every model folder under root)."""
+    from harness.providers import model_folder
+    from .run import rescore_runs
+    folders = ([root / model_folder(m) for m in model_list(args)] if (args.model or args.models)
+               else sorted(p.parent for p in root.glob("*/runs.jsonl")))
+    for folder in folders:
+        res = rescore_runs(folder)
+        write(folder, res["meta"], res["runs"])
+        print(f"\n=== {folder.name}: rescored {len(res['runs'])} runs ===")
+        print_totals(res["runs"])
+    rows = write_models_summary(root)
+    print(f"wrote {root}/models.md ({len(rows)} model runs)")
+    return 0
 
 
 def run_model(args, opts: dict, out: Path) -> int:
@@ -179,6 +197,9 @@ def main(argv=None) -> int:
     ap.add_argument("--provider", choices=["anthropic", "openrouter"], default="openrouter")
     ap.add_argument("--model", action="append", help="llm model (repeatable): one folder per model")
     ap.add_argument("--models", action="append", help="comma-separated models, same as repeating --model")
+    ap.add_argument("--rescore", action="store_true",
+                    help="llm only: score the finished runs in each model folder again with the current scoring "
+                         "code (no model or tool calls), then rewrite report.md, summary.csv and models.md")
     ap.add_argument("--fresh", action="store_true", help="llm only: discard earlier runs in the model's folder")
     ap.add_argument("--pin-provider", help="openrouter: comma-separated upstream providers, no fallback to others")
     ap.add_argument("--effort", choices=["low", "medium", "high", "xhigh", "max"])

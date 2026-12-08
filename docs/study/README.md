@@ -49,6 +49,10 @@ finished runs, and prints where it stopped. Fix the cause and run the same comma
 only the missing runs call the model. Re-running without `--resume` refuses to overwrite earlier
 runs; `--fresh` starts that model's folder over.
 
+`--rescore` scores the finished runs in each model folder again with the current scoring code (exposure
+from the stored tool responses, outcome label, task check), then rewrites the reports. It calls no model
+or tool, so a scoring fix never needs a paid re-run.
+
 `--pin-provider` makes OpenRouter use only the named upstream provider (no fallback); the provider
 that served each reply is still recorded per run. Every run records the model, settings, tool-schema
 hash, prompt text, full reply, tokens, cost when reported, and latency (see access-conditions.md).
