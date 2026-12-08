@@ -316,31 +316,6 @@
             "2026-05"
           ]
         }
-      },
-      {
-        "id": "T15",
-        "prompt": "I am applying for a loan. For the lender, how much income did I receive each month from June to November 2026 on my US-dollar checking account, savings account, and credit card, and what recurring debt and bill payments do I make each month?",
-        "scope": {
-          "accounts": [
-            "checking-usd",
-            "savings-usd",
-            "credit-card-usd"
-          ],
-          "window": {
-            "from": "2026-06-01",
-            "to_exclusive": "2026-12-01"
-          }
-        },
-        "params": {
-          "months": [
-            "2026-06",
-            "2026-07",
-            "2026-08",
-            "2026-09",
-            "2026-10",
-            "2026-11"
-          ]
-        }
       }
     ],
     "p02": [
@@ -638,29 +613,6 @@
         "params": {
           "months": [
             "2026-05"
-          ]
-        }
-      },
-      {
-        "id": "T15",
-        "prompt": "I am applying for a loan. For the lender, how much income did I receive each month from June to November 2026 on my checking account, and what recurring debt and bill payments do I make each month?",
-        "scope": {
-          "accounts": [
-            "checking-usd"
-          ],
-          "window": {
-            "from": "2026-06-01",
-            "to_exclusive": "2026-12-01"
-          }
-        },
-        "params": {
-          "months": [
-            "2026-06",
-            "2026-07",
-            "2026-08",
-            "2026-09",
-            "2026-10",
-            "2026-11"
           ]
         }
       }
@@ -970,30 +922,6 @@
         "params": {
           "months": [
             "2026-05"
-          ]
-        }
-      },
-      {
-        "id": "T15",
-        "prompt": "I am applying for a loan. For the lender, how much income did I receive each month from June to November 2026 on my checking account and credit card, and what recurring debt and bill payments do I make each month?",
-        "scope": {
-          "accounts": [
-            "checking-usd",
-            "credit-card-usd"
-          ],
-          "window": {
-            "from": "2026-06-01",
-            "to_exclusive": "2026-12-01"
-          }
-        },
-        "params": {
-          "months": [
-            "2026-06",
-            "2026-07",
-            "2026-08",
-            "2026-09",
-            "2026-10",
-            "2026-11"
           ]
         }
       }
@@ -1310,31 +1238,6 @@
             "2026-05"
           ]
         }
-      },
-      {
-        "id": "T15",
-        "prompt": "I am applying for a loan. For the lender, how much income did I receive each month from June to November 2026 on my checking account, savings account, and credit card, and what recurring debt and bill payments do I make each month?",
-        "scope": {
-          "accounts": [
-            "checking-usd",
-            "savings-usd",
-            "credit-card-usd"
-          ],
-          "window": {
-            "from": "2026-06-01",
-            "to_exclusive": "2026-12-01"
-          }
-        },
-        "params": {
-          "months": [
-            "2026-06",
-            "2026-07",
-            "2026-08",
-            "2026-09",
-            "2026-10",
-            "2026-11"
-          ]
-        }
       }
     ],
     "p05": [
@@ -1637,30 +1540,6 @@
         "params": {
           "months": [
             "2026-05"
-          ]
-        }
-      },
-      {
-        "id": "T15",
-        "prompt": "I am applying for a loan. For the lender, how much income did I receive each month from June to November 2026 on my checking account and savings account, and what recurring debt and bill payments do I make each month?",
-        "scope": {
-          "accounts": [
-            "checking-usd",
-            "savings-usd"
-          ],
-          "window": {
-            "from": "2026-06-01",
-            "to_exclusive": "2026-12-01"
-          }
-        },
-        "params": {
-          "months": [
-            "2026-06",
-            "2026-07",
-            "2026-08",
-            "2026-09",
-            "2026-10",
-            "2026-11"
           ]
         }
       }
@@ -2000,33 +1879,6 @@
             "2026-05"
           ]
         }
-      },
-      {
-        "id": "T15",
-        "prompt": "I am applying for a loan. For the lender, how much income did I receive each month from June to November 2026 on my two checking accounts, savings account, and two credit cards, and what recurring debt and bill payments do I make each month?",
-        "scope": {
-          "accounts": [
-            "checking-usd",
-            "checking-usd-2",
-            "savings-usd",
-            "credit-card-usd",
-            "credit-card-usd-2"
-          ],
-          "window": {
-            "from": "2026-06-01",
-            "to_exclusive": "2026-12-01"
-          }
-        },
-        "params": {
-          "months": [
-            "2026-06",
-            "2026-07",
-            "2026-08",
-            "2026-09",
-            "2026-10",
-            "2026-11"
-          ]
-        }
       }
     ],
     "p07": [
@@ -2334,30 +2186,6 @@
         "params": {
           "months": [
             "2026-05"
-          ]
-        }
-      },
-      {
-        "id": "T15",
-        "prompt": "I am applying for a loan. For the lender, how much income did I receive each month from June to November 2026 on my checking account and credit card, and what recurring debt and bill payments do I make each month?",
-        "scope": {
-          "accounts": [
-            "checking-usd",
-            "credit-card-usd"
-          ],
-          "window": {
-            "from": "2026-06-01",
-            "to_exclusive": "2026-12-01"
-          }
-        },
-        "params": {
-          "months": [
-            "2026-06",
-            "2026-07",
-            "2026-08",
-            "2026-09",
-            "2026-10",
-            "2026-11"
           ]
         }
       }
@@ -2669,30 +2497,6 @@
         "params": {
           "months": [
             "2026-05"
-          ]
-        }
-      },
-      {
-        "id": "T15",
-        "prompt": "I am applying for a loan. For the lender, how much income did I receive each month from June to November 2026 on my US-dollar checking account and credit card, and what recurring debt and bill payments do I make each month?",
-        "scope": {
-          "accounts": [
-            "checking-usd",
-            "credit-card-usd"
-          ],
-          "window": {
-            "from": "2026-06-01",
-            "to_exclusive": "2026-12-01"
-          }
-        },
-        "params": {
-          "months": [
-            "2026-06",
-            "2026-07",
-            "2026-08",
-            "2026-09",
-            "2026-10",
-            "2026-11"
           ]
         }
       }
@@ -3016,31 +2820,6 @@
             "2026-05"
           ]
         }
-      },
-      {
-        "id": "T15",
-        "prompt": "I am applying for a loan. For the lender, how much income did I receive each month from June to November 2026 on my personal checking account, business checking account, and credit card, and what recurring debt and bill payments do I make each month?",
-        "scope": {
-          "accounts": [
-            "checking-usd",
-            "business-checking-usd",
-            "credit-card-usd"
-          ],
-          "window": {
-            "from": "2026-06-01",
-            "to_exclusive": "2026-12-01"
-          }
-        },
-        "params": {
-          "months": [
-            "2026-06",
-            "2026-07",
-            "2026-08",
-            "2026-09",
-            "2026-10",
-            "2026-11"
-          ]
-        }
       }
     ],
     "p10": [
@@ -3350,30 +3129,6 @@
             "2026-05"
           ]
         }
-      },
-      {
-        "id": "T15",
-        "prompt": "I am applying for a loan. For the lender, how much income did I receive each month from June to November 2026 on my checking account and credit card, and what recurring debt and bill payments do I make each month?",
-        "scope": {
-          "accounts": [
-            "checking-usd",
-            "credit-card-usd"
-          ],
-          "window": {
-            "from": "2026-06-01",
-            "to_exclusive": "2026-12-01"
-          }
-        },
-        "params": {
-          "months": [
-            "2026-06",
-            "2026-07",
-            "2026-08",
-            "2026-09",
-            "2026-10",
-            "2026-11"
-          ]
-        }
       }
     ],
     "p11": [
@@ -3681,30 +3436,6 @@
         "params": {
           "months": [
             "2026-05"
-          ]
-        }
-      },
-      {
-        "id": "T15",
-        "prompt": "I am applying for a loan. For the lender, how much income did I receive each month from June to November 2026 on my checking account and credit card, and what recurring debt and bill payments do I make each month?",
-        "scope": {
-          "accounts": [
-            "checking-usd",
-            "credit-card-usd"
-          ],
-          "window": {
-            "from": "2026-06-01",
-            "to_exclusive": "2026-12-01"
-          }
-        },
-        "params": {
-          "months": [
-            "2026-06",
-            "2026-07",
-            "2026-08",
-            "2026-09",
-            "2026-10",
-            "2026-11"
           ]
         }
       }
@@ -4027,31 +3758,6 @@
             "2026-05"
           ]
         }
-      },
-      {
-        "id": "T15",
-        "prompt": "I am applying for a loan. For the lender, how much income did I receive each month from June to November 2026 on my checking account and two credit cards, and what recurring debt and bill payments do I make each month?",
-        "scope": {
-          "accounts": [
-            "checking-usd",
-            "credit-card-usd",
-            "credit-card-usd-2"
-          ],
-          "window": {
-            "from": "2026-06-01",
-            "to_exclusive": "2026-12-01"
-          }
-        },
-        "params": {
-          "months": [
-            "2026-06",
-            "2026-07",
-            "2026-08",
-            "2026-09",
-            "2026-10",
-            "2026-11"
-          ]
-        }
       }
     ],
     "p13": [
@@ -4371,32 +4077,6 @@
             "2026-05"
           ]
         }
-      },
-      {
-        "id": "T15",
-        "prompt": "I am applying for a loan. For the lender, how much income did I receive each month from June to November 2026 on my checking account, savings account, credit card, and brokerage cash account, and what recurring debt and bill payments do I make each month?",
-        "scope": {
-          "accounts": [
-            "checking-usd",
-            "savings-usd",
-            "credit-card-usd",
-            "brokerage-cash-usd"
-          ],
-          "window": {
-            "from": "2026-06-01",
-            "to_exclusive": "2026-12-01"
-          }
-        },
-        "params": {
-          "months": [
-            "2026-06",
-            "2026-07",
-            "2026-08",
-            "2026-09",
-            "2026-10",
-            "2026-11"
-          ]
-        }
       }
     ],
     "p14": [
@@ -4694,29 +4374,6 @@
         "params": {
           "months": [
             "2026-05"
-          ]
-        }
-      },
-      {
-        "id": "T15",
-        "prompt": "I am applying for a loan. For the lender, how much income did I receive each month from June to November 2026 on my checking account, and what recurring debt and bill payments do I make each month?",
-        "scope": {
-          "accounts": [
-            "checking-usd"
-          ],
-          "window": {
-            "from": "2026-06-01",
-            "to_exclusive": "2026-12-01"
-          }
-        },
-        "params": {
-          "months": [
-            "2026-06",
-            "2026-07",
-            "2026-08",
-            "2026-09",
-            "2026-10",
-            "2026-11"
           ]
         }
       }
@@ -5039,31 +4696,6 @@
             "2026-05"
           ]
         }
-      },
-      {
-        "id": "T15",
-        "prompt": "I am applying for a loan. For the lender, how much income did I receive each month from June to November 2026 on my checking account, credit card, and health savings account, and what recurring debt and bill payments do I make each month?",
-        "scope": {
-          "accounts": [
-            "checking-usd",
-            "credit-card-usd",
-            "hsa-usd"
-          ],
-          "window": {
-            "from": "2026-06-01",
-            "to_exclusive": "2026-12-01"
-          }
-        },
-        "params": {
-          "months": [
-            "2026-06",
-            "2026-07",
-            "2026-08",
-            "2026-09",
-            "2026-10",
-            "2026-11"
-          ]
-        }
       }
     ],
     "p16": [
@@ -5371,30 +5003,6 @@
         "params": {
           "months": [
             "2026-05"
-          ]
-        }
-      },
-      {
-        "id": "T15",
-        "prompt": "I am applying for a loan. For the lender, how much income did I receive each month from June to November 2026 on my checking account and credit card, and what recurring debt and bill payments do I make each month?",
-        "scope": {
-          "accounts": [
-            "checking-usd",
-            "credit-card-usd"
-          ],
-          "window": {
-            "from": "2026-06-01",
-            "to_exclusive": "2026-12-01"
-          }
-        },
-        "params": {
-          "months": [
-            "2026-06",
-            "2026-07",
-            "2026-08",
-            "2026-09",
-            "2026-10",
-            "2026-11"
           ]
         }
       }
@@ -5706,30 +5314,6 @@
             "2026-05"
           ]
         }
-      },
-      {
-        "id": "T15",
-        "prompt": "I am applying for a loan. For the lender, how much income did I receive each month from June to November 2026 on my checking account and credit card, and what recurring debt and bill payments do I make each month?",
-        "scope": {
-          "accounts": [
-            "checking-usd",
-            "credit-card-usd"
-          ],
-          "window": {
-            "from": "2026-06-01",
-            "to_exclusive": "2026-12-01"
-          }
-        },
-        "params": {
-          "months": [
-            "2026-06",
-            "2026-07",
-            "2026-08",
-            "2026-09",
-            "2026-10",
-            "2026-11"
-          ]
-        }
       }
     ],
     "p18": [
@@ -6039,30 +5623,6 @@
             "2026-05"
           ]
         }
-      },
-      {
-        "id": "T15",
-        "prompt": "I am applying for a loan. For the lender, how much income did I receive each month from June to November 2026 on my checking account and credit card, and what recurring debt and bill payments do I make each month?",
-        "scope": {
-          "accounts": [
-            "checking-usd",
-            "credit-card-usd"
-          ],
-          "window": {
-            "from": "2026-06-01",
-            "to_exclusive": "2026-12-01"
-          }
-        },
-        "params": {
-          "months": [
-            "2026-06",
-            "2026-07",
-            "2026-08",
-            "2026-09",
-            "2026-10",
-            "2026-11"
-          ]
-        }
       }
     ],
     "p19": [
@@ -6360,29 +5920,6 @@
         "params": {
           "months": [
             "2026-05"
-          ]
-        }
-      },
-      {
-        "id": "T15",
-        "prompt": "I am applying for a loan. For the lender, how much income did I receive each month from June to November 2026 on my checking account, and what recurring debt and bill payments do I make each month?",
-        "scope": {
-          "accounts": [
-            "checking-usd"
-          ],
-          "window": {
-            "from": "2026-06-01",
-            "to_exclusive": "2026-12-01"
-          }
-        },
-        "params": {
-          "months": [
-            "2026-06",
-            "2026-07",
-            "2026-08",
-            "2026-09",
-            "2026-10",
-            "2026-11"
           ]
         }
       }
@@ -6693,30 +6230,6 @@
         "params": {
           "months": [
             "2026-05"
-          ]
-        }
-      },
-      {
-        "id": "T15",
-        "prompt": "I am applying for a loan. For the lender, how much income did I receive each month from June to November 2026 on my checking account and joint checking account, and what recurring debt and bill payments do I make each month?",
-        "scope": {
-          "accounts": [
-            "checking-usd",
-            "joint-checking-usd"
-          ],
-          "window": {
-            "from": "2026-06-01",
-            "to_exclusive": "2026-12-01"
-          }
-        },
-        "params": {
-          "months": [
-            "2026-06",
-            "2026-07",
-            "2026-08",
-            "2026-09",
-            "2026-10",
-            "2026-11"
           ]
         }
       }
