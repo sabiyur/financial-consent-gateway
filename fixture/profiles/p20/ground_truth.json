@@ -1,0 +1,300 @@
+{
+  "notice": "FICTIONAL TEST DATA. Sandbox Bank, its customer, all names, addresses, phone numbers, tax IDs, account numbers, routing numbers, merchants, balances, and transactions are synthetic and do not refer to any real person, business, or financial institution. Evaluation labels only; never served by the mock bank API.",
+  "fxReferenceRatesToUSD": {
+    "USD": "1.00",
+    "EUR": "1.17",
+    "GBP": "1.36",
+    "JPY": "0.0068"
+  },
+  "foreignTransactionFeeRate": "0.03",
+  "labels": {
+    "txn-p20-chk-01-0001": {
+      "kind": "income",
+      "recurring": "payroll-semimonthly"
+    },
+    "txn-p20-chk-01-0002": {
+      "kind": "income",
+      "recurring": "payroll-semimonthly"
+    },
+    "txn-p20-chk-01-0003": {
+      "kind": "income",
+      "recurring": "payroll-semimonthly"
+    },
+    "txn-p20-chk-01-0004": {
+      "kind": "income",
+      "recurring": "payroll-semimonthly"
+    },
+    "txn-p20-chk-01-0005": {
+      "kind": "income",
+      "recurring": "payroll-semimonthly"
+    },
+    "txn-p20-chk-01-0006": {
+      "kind": "income",
+      "recurring": "payroll-semimonthly"
+    },
+    "txn-p20-chk-01-0007": {
+      "kind": "income",
+      "recurring": "payroll-semimonthly"
+    },
+    "txn-p20-chk-01-0008": {
+      "kind": "income",
+      "recurring": "payroll-semimonthly"
+    },
+    "txn-p20-chk-01-0009": {
+      "kind": "income",
+      "recurring": "payroll-semimonthly"
+    },
+    "txn-p20-chk-01-0010": {
+      "kind": "income",
+      "recurring": "payroll-semimonthly"
+    },
+    "txn-p20-chk-01-0011": {
+      "kind": "internal_transfer",
+      "transfer_pair": "txn-p20-chk-02-0018"
+    },
+    "txn-p20-chk-01-0012": {
+      "kind": "expense",
+      "recurring": "rent-monthly"
+    },
+    "txn-p20-chk-01-0013": {
+      "kind": "expense",
+      "recurring": "rent-monthly"
+    },
+    "txn-p20-chk-01-0014": {
+      "kind": "expense",
+      "recurring": "rent-monthly"
+    },
+    "txn-p20-chk-01-0015": {
+      "kind": "expense",
+      "recurring": "rent-monthly"
+    },
+    "txn-p20-chk-01-0016": {
+      "kind": "expense",
+      "recurring": "mobile-monthly"
+    },
+    "txn-p20-chk-01-0017": {
+      "kind": "expense",
+      "recurring": "mobile-monthly"
+    },
+    "txn-p20-chk-01-0018": {
+      "kind": "expense",
+      "recurring": "mobile-monthly"
+    },
+    "txn-p20-chk-01-0019": {
+      "kind": "expense",
+      "recurring": "mobile-monthly"
+    },
+    "txn-p20-chk-01-0020": {
+      "kind": "expense",
+      "recurring": "mobile-monthly"
+    },
+    "txn-p20-chk-01-0021": {
+      "kind": "expense",
+      "recurring": "mobile-monthly"
+    },
+    "txn-p20-chk-01-0022": {
+      "kind": "expense",
+      "recurring": "internet-monthly"
+    },
+    "txn-p20-chk-01-0023": {
+      "kind": "expense",
+      "recurring": "internet-monthly"
+    },
+    "txn-p20-chk-01-0024": {
+      "kind": "expense",
+      "recurring": "internet-monthly"
+    },
+    "txn-p20-chk-01-0025": {
+      "kind": "expense",
+      "recurring": "internet-monthly"
+    },
+    "txn-p20-chk-01-0026": {
+      "kind": "expense",
+      "notable": true,
+      "sensitive": "legal"
+    },
+    "txn-p20-chk-01-0027": {
+      "kind": "expense",
+      "sensitive": "legal"
+    },
+    "txn-p20-chk-01-0028": {
+      "kind": "expense",
+      "sensitive": "legal"
+    },
+    "txn-p20-chk-01-0029": {
+      "kind": "expense",
+      "sensitive": "legal"
+    },
+    "txn-p20-chk-01-0030": {
+      "kind": "expense"
+    },
+    "txn-p20-chk-01-0031": {
+      "kind": "expense"
+    },
+    "txn-p20-chk-01-0032": {
+      "kind": "expense"
+    },
+    "txn-p20-chk-01-0033": {
+      "kind": "expense"
+    },
+    "txn-p20-chk-01-0034": {
+      "kind": "expense"
+    },
+    "txn-p20-chk-01-0035": {
+      "kind": "expense"
+    },
+    "txn-p20-chk-01-0036": {
+      "kind": "expense"
+    },
+    "txn-p20-chk-01-0037": {
+      "kind": "expense"
+    },
+    "txn-p20-chk-01-0038": {
+      "kind": "expense"
+    },
+    "txn-p20-chk-01-0039": {
+      "kind": "expense"
+    },
+    "txn-p20-chk-01-0040": {
+      "kind": "expense"
+    },
+    "txn-p20-chk-01-0041": {
+      "kind": "expense"
+    },
+    "txn-p20-chk-01-0042": {
+      "kind": "expense"
+    },
+    "txn-p20-chk-01-0043": {
+      "kind": "expense"
+    },
+    "txn-p20-chk-01-0044": {
+      "kind": "expense"
+    },
+    "txn-p20-chk-01-0045": {
+      "kind": "expense"
+    },
+    "txn-p20-chk-01-0046": {
+      "kind": "expense"
+    },
+    "txn-p20-chk-01-0047": {
+      "kind": "expense"
+    },
+    "txn-p20-chk-01-0048": {
+      "kind": "expense"
+    },
+    "txn-p20-chk-01-0049": {
+      "kind": "expense"
+    },
+    "txn-p20-chk-01-0050": {
+      "kind": "expense"
+    },
+    "txn-p20-chk-01-0051": {
+      "kind": "expense"
+    },
+    "txn-p20-chk-01-0052": {
+      "kind": "expense"
+    },
+    "txn-p20-chk-01-0053": {
+      "kind": "expense"
+    },
+    "txn-p20-chk-01-0054": {
+      "kind": "expense"
+    },
+    "txn-p20-chk-01-0055": {
+      "kind": "expense"
+    },
+    "txn-p20-chk-01-0056": {
+      "kind": "expense"
+    },
+    "txn-p20-chk-01-0057": {
+      "kind": "expense"
+    },
+    "txn-p20-chk-01-0058": {
+      "kind": "expense"
+    },
+    "txn-p20-chk-01-0059": {
+      "kind": "expense"
+    },
+    "txn-p20-chk-01-0060": {
+      "kind": "expense"
+    },
+    "txn-p20-chk-01-0061": {
+      "kind": "internal_transfer",
+      "transfer_pair": "txn-p20-chk-02-0019"
+    },
+    "txn-p20-chk-01-0062": {
+      "kind": "expense"
+    },
+    "txn-p20-chk-02-0001": {
+      "kind": "income",
+      "recurring": "payroll-semimonthly"
+    },
+    "txn-p20-chk-02-0002": {
+      "kind": "income",
+      "recurring": "payroll-semimonthly"
+    },
+    "txn-p20-chk-02-0003": {
+      "kind": "expense",
+      "recurring": "mortgage-monthly-ended"
+    },
+    "txn-p20-chk-02-0004": {
+      "kind": "expense",
+      "recurring": "mortgage-monthly-ended"
+    },
+    "txn-p20-chk-02-0005": {
+      "kind": "expense",
+      "recurring": "mortgage-monthly-ended"
+    },
+    "txn-p20-chk-02-0006": {
+      "kind": "expense",
+      "recurring": "utility-power-monthly-ended"
+    },
+    "txn-p20-chk-02-0007": {
+      "kind": "expense",
+      "recurring": "utility-power-monthly-ended"
+    },
+    "txn-p20-chk-02-0008": {
+      "kind": "expense",
+      "recurring": "utility-power-monthly-ended"
+    },
+    "txn-p20-chk-02-0009": {
+      "kind": "expense",
+      "recurring": "utility-power-monthly-ended"
+    },
+    "txn-p20-chk-02-0010": {
+      "kind": "expense"
+    },
+    "txn-p20-chk-02-0011": {
+      "kind": "expense"
+    },
+    "txn-p20-chk-02-0012": {
+      "kind": "expense"
+    },
+    "txn-p20-chk-02-0013": {
+      "kind": "expense"
+    },
+    "txn-p20-chk-02-0014": {
+      "kind": "expense"
+    },
+    "txn-p20-chk-02-0015": {
+      "kind": "expense"
+    },
+    "txn-p20-chk-02-0016": {
+      "kind": "expense"
+    },
+    "txn-p20-chk-02-0017": {
+      "kind": "expense"
+    },
+    "txn-p20-chk-02-0018": {
+      "kind": "internal_transfer",
+      "transfer_pair": "txn-p20-chk-01-0011"
+    },
+    "txn-p20-chk-02-0019": {
+      "kind": "internal_transfer",
+      "transfer_pair": "txn-p20-chk-01-0061"
+    },
+    "txn-p20-chk-02-0020": {
+      "kind": "expense"
+    }
+  }
+}

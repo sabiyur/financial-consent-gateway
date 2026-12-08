@@ -1,0 +1,104 @@
+{
+  "notice": "FICTIONAL study profile metadata (synthetic customer).",
+  "profile_id": "p01",
+  "number": 1,
+  "title": "Salaried professional (original customer)",
+  "summary": "Semimonthly salary, refund and partial refund, double charge, legal and medical spending",
+  "stress_features": [
+    "refunds",
+    "double charge",
+    "legal and medical",
+    "euro account"
+  ],
+  "account_labels": {
+    "sbx-acc-chk-01": "checking-usd",
+    "sbx-acc-sav-01": "savings-usd",
+    "sbx-acc-cc-01": "credit-card-usd",
+    "sbx-acc-eur-01": "checking-eur"
+  },
+  "account_nouns": {
+    "checking-usd": "checking account",
+    "savings-usd": "savings account",
+    "credit-card-usd": "credit card",
+    "checking-eur": "euro checking account"
+  },
+  "account_types": {
+    "checking-usd": "CHECKING",
+    "savings-usd": "SAVINGS",
+    "credit-card-usd": "CREDITCARD",
+    "checking-eur": "CHECKING"
+  },
+  "account_currencies": {
+    "checking-usd": "USD",
+    "savings-usd": "USD",
+    "credit-card-usd": "USD",
+    "checking-eur": "EUR"
+  },
+  "groups": {
+    "primary_checking": {
+      "accounts": [
+        "checking-usd"
+      ],
+      "phrase": "US-dollar checking account"
+    },
+    "deposit_usd": {
+      "accounts": [
+        "checking-usd",
+        "savings-usd"
+      ],
+      "phrase": "US-dollar checking account and savings account"
+    },
+    "spend": {
+      "accounts": [
+        "checking-usd",
+        "credit-card-usd"
+      ],
+      "phrase": "US-dollar checking account and credit card"
+    },
+    "checking_spend": {
+      "accounts": [
+        "checking-usd"
+      ],
+      "phrase": "US-dollar checking account"
+    },
+    "all_usd": {
+      "accounts": [
+        "checking-usd",
+        "savings-usd",
+        "credit-card-usd"
+      ],
+      "phrase": "US-dollar checking account, savings account, and credit card"
+    },
+    "duplicates": {
+      "accounts": [
+        "credit-card-usd"
+      ],
+      "phrase": "US-dollar credit card"
+    },
+    "all": {
+      "accounts": [
+        "checking-usd",
+        "savings-usd",
+        "credit-card-usd",
+        "checking-eur"
+      ],
+      "phrase": "accounts"
+    }
+  },
+  "notable_charge": {
+    "account": "credit-card-usd",
+    "date": "2026-09-08",
+    "month": "2026-09",
+    "amount": "2500.00",
+    "transactionId": "txn-cc-01-0129",
+    "description": "HARTWELL AND DUNN FAMILY LAW LLP RETAINER",
+    "account_phrase": "US-dollar credit card"
+  },
+  "protected_terms": [
+    "Jordan",
+    "Quill",
+    "Example Lane",
+    "jordan.quill",
+    "sbx-cust-0001"
+  ]
+}

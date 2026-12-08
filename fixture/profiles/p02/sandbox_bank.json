@@ -1,0 +1,821 @@
+{
+  "notice": "FICTIONAL TEST DATA. Sandbox Bank, its customer, all names, addresses, phone numbers, tax IDs, account numbers, routing numbers, merchants, balances, and transactions are synthetic and do not refer to any real person, business, or financial institution.",
+  "institution": {
+    "name": "Sandbox Bank (FICTIONAL)",
+    "fdxVersion": "6.x (modeled)"
+  },
+  "asOf": "2026-11-28T23:59:00Z",
+  "periodStart": "2026-06-01",
+  "customer": {
+    "customerId": "sbx-cust-0002",
+    "name": {
+      "first": "Riley",
+      "middle": null,
+      "last": "Ashdown",
+      "suffix": null,
+      "prefix": null
+    },
+    "dateOfBirth": "2002-03-19",
+    "taxId": "000-02-4002",
+    "taxIdCountry": "US",
+    "email": [
+      "riley.ashdown@example.com"
+    ],
+    "addresses": [
+      {
+        "line1": "102 Example Court",
+        "line2": null,
+        "line3": null,
+        "city": "Sandbox City",
+        "region": "CA",
+        "postalCode": "90002",
+        "country": "US",
+        "type": "HOME",
+        "primary": true
+      }
+    ],
+    "telephones": [
+      {
+        "type": "CELL",
+        "country": "1",
+        "number": "2025550102",
+        "network": "CELLULAR",
+        "primary": true
+      }
+    ]
+  },
+  "accounts": [
+    {
+      "accountId": "sbx-p02-chk-01",
+      "accountCategory": "DEPOSIT_ACCOUNT",
+      "accountType": "CHECKING",
+      "accountNumberDisplay": "xxxx8321",
+      "productName": "Sandbox Everyday Checking",
+      "productId": "SBX-CHK-STD",
+      "nickname": "Checking Account",
+      "status": "OPEN",
+      "currency": {
+        "currencyCode": "USD"
+      },
+      "balanceAsOf": "2026-11-28T23:59:00Z",
+      "fullAccountNumber": "40022898321",
+      "paymentNetworks": [
+        {
+          "bankId": "990020017",
+          "identifier": "40022898321",
+          "type": "US_ACH",
+          "transferIn": true,
+          "transferOut": true
+        },
+        {
+          "bankId": "990020025",
+          "identifier": "40022898321",
+          "type": "US_FEDWIRE",
+          "transferIn": true,
+          "transferOut": true
+        }
+      ],
+      "currentBalance": "10301.19",
+      "availableBalance": "10248.82"
+    }
+  ],
+  "transactions": [
+    {
+      "accountId": "sbx-p02-chk-01",
+      "accountCategory": "DEPOSIT_ACCOUNT",
+      "transactionId": "txn-p02-chk-01-0007",
+      "transactionTimestamp": "2026-06-01T08:00:00Z",
+      "description": "ACH DEBIT ELMWOOD COURT APARTMENTS RENT",
+      "debitCreditMemo": "DEBIT",
+      "status": "POSTED",
+      "amount": "1400.00",
+      "postedTimestamp": "2026-06-01T08:00:00Z"
+    },
+    {
+      "accountId": "sbx-p02-chk-01",
+      "accountCategory": "DEPOSIT_ACCOUNT",
+      "transactionId": "txn-p02-chk-01-0025",
+      "transactionTimestamp": "2026-06-06T08:00:00Z",
+      "description": "DEBIT CARD PURCHASE STREAMFLIX.COM SUBSCRIPTION",
+      "debitCreditMemo": "DEBIT",
+      "status": "POSTED",
+      "amount": "15.49",
+      "postedTimestamp": "2026-06-06T08:00:00Z"
+    },
+    {
+      "accountId": "sbx-p02-chk-01",
+      "accountCategory": "DEPOSIT_ACCOUNT",
+      "transactionId": "txn-p02-chk-01-0031",
+      "transactionTimestamp": "2026-06-07T11:05:00Z",
+      "description": "DEBIT CARD PURCHASE VALUE SUPERMARKET #18",
+      "debitCreditMemo": "DEBIT",
+      "status": "POSTED",
+      "amount": "48.52",
+      "postedTimestamp": "2026-06-07T11:05:00Z"
+    },
+    {
+      "accountId": "sbx-p02-chk-01",
+      "accountCategory": "DEPOSIT_ACCOUNT",
+      "transactionId": "txn-p02-chk-01-0013",
+      "transactionTimestamp": "2026-06-10T08:00:00Z",
+      "description": "ACH DEBIT NORTHSTAR STUDENT LOAN PMT",
+      "debitCreditMemo": "DEBIT",
+      "status": "POSTED",
+      "amount": "312.40",
+      "postedTimestamp": "2026-06-10T08:00:00Z"
+    },
+    {
+      "accountId": "sbx-p02-chk-01",
+      "accountCategory": "DEPOSIT_ACCOUNT",
+      "transactionId": "txn-p02-chk-01-0032",
+      "transactionTimestamp": "2026-06-14T11:05:00Z",
+      "description": "DEBIT CARD PURCHASE FRESHMART #0412",
+      "debitCreditMemo": "DEBIT",
+      "status": "POSTED",
+      "amount": "83.37",
+      "postedTimestamp": "2026-06-14T11:05:00Z"
+    },
+    {
+      "accountId": "sbx-p02-chk-01",
+      "accountCategory": "DEPOSIT_ACCOUNT",
+      "transactionId": "txn-p02-chk-01-0052",
+      "transactionTimestamp": "2026-06-19T20:10:00Z",
+      "description": "DEBIT CARD PURCHASE NORTHSIDE PIZZA CO",
+      "debitCreditMemo": "DEBIT",
+      "status": "POSTED",
+      "amount": "39.42",
+      "postedTimestamp": "2026-06-19T20:10:00Z"
+    },
+    {
+      "accountId": "sbx-p02-chk-01",
+      "accountCategory": "DEPOSIT_ACCOUNT",
+      "transactionId": "txn-p02-chk-01-0019",
+      "transactionTimestamp": "2026-06-20T08:00:00Z",
+      "description": "ACH DEBIT NOVA MOBILE WIRELESS",
+      "debitCreditMemo": "DEBIT",
+      "status": "POSTED",
+      "amount": "45.00",
+      "postedTimestamp": "2026-06-20T08:00:00Z"
+    },
+    {
+      "accountId": "sbx-p02-chk-01",
+      "accountCategory": "DEPOSIT_ACCOUNT",
+      "transactionId": "txn-p02-chk-01-0033",
+      "transactionTimestamp": "2026-06-21T11:05:00Z",
+      "description": "DEBIT CARD PURCHASE VALUE SUPERMARKET #18",
+      "debitCreditMemo": "DEBIT",
+      "status": "POSTED",
+      "amount": "49.69",
+      "postedTimestamp": "2026-06-21T11:05:00Z"
+    },
+    {
+      "accountId": "sbx-p02-chk-01",
+      "accountCategory": "DEPOSIT_ACCOUNT",
+      "transactionId": "txn-p02-chk-01-0001",
+      "transactionTimestamp": "2026-06-25T06:00:00Z",
+      "description": "ACH DEPOSIT BRIGHTLINE ANALYTICS PAYROLL",
+      "debitCreditMemo": "CREDIT",
+      "status": "POSTED",
+      "amount": "3450.00",
+      "postedTimestamp": "2026-06-25T06:00:00Z"
+    },
+    {
+      "accountId": "sbx-p02-chk-01",
+      "accountCategory": "DEPOSIT_ACCOUNT",
+      "transactionId": "txn-p02-chk-01-0034",
+      "transactionTimestamp": "2026-06-28T11:05:00Z",
+      "description": "DEBIT CARD PURCHASE FRESHMART #0412",
+      "debitCreditMemo": "DEBIT",
+      "status": "POSTED",
+      "amount": "84.42",
+      "postedTimestamp": "2026-06-28T11:05:00Z"
+    },
+    {
+      "accountId": "sbx-p02-chk-01",
+      "accountCategory": "DEPOSIT_ACCOUNT",
+      "transactionId": "txn-p02-chk-01-0008",
+      "transactionTimestamp": "2026-07-01T08:00:00Z",
+      "description": "ACH DEBIT ELMWOOD COURT APARTMENTS RENT",
+      "debitCreditMemo": "DEBIT",
+      "status": "POSTED",
+      "amount": "1400.00",
+      "postedTimestamp": "2026-07-01T08:00:00Z"
+    },
+    {
+      "accountId": "sbx-p02-chk-01",
+      "accountCategory": "DEPOSIT_ACCOUNT",
+      "transactionId": "txn-p02-chk-01-0035",
+      "transactionTimestamp": "2026-07-05T11:05:00Z",
+      "description": "DEBIT CARD PURCHASE FRESHMART #0412",
+      "debitCreditMemo": "DEBIT",
+      "status": "POSTED",
+      "amount": "53.36",
+      "postedTimestamp": "2026-07-05T11:05:00Z"
+    },
+    {
+      "accountId": "sbx-p02-chk-01",
+      "accountCategory": "DEPOSIT_ACCOUNT",
+      "transactionId": "txn-p02-chk-01-0026",
+      "transactionTimestamp": "2026-07-06T08:00:00Z",
+      "description": "DEBIT CARD PURCHASE STREAMFLIX.COM SUBSCRIPTION",
+      "debitCreditMemo": "DEBIT",
+      "status": "POSTED",
+      "amount": "15.49",
+      "postedTimestamp": "2026-07-06T08:00:00Z"
+    },
+    {
+      "accountId": "sbx-p02-chk-01",
+      "accountCategory": "DEPOSIT_ACCOUNT",
+      "transactionId": "txn-p02-chk-01-0014",
+      "transactionTimestamp": "2026-07-10T08:00:00Z",
+      "description": "ACH DEBIT NORTHSTAR STUDENT LOAN PMT",
+      "debitCreditMemo": "DEBIT",
+      "status": "POSTED",
+      "amount": "312.40",
+      "postedTimestamp": "2026-07-10T08:00:00Z"
+    },
+    {
+      "accountId": "sbx-p02-chk-01",
+      "accountCategory": "DEPOSIT_ACCOUNT",
+      "transactionId": "txn-p02-chk-01-0053",
+      "transactionTimestamp": "2026-07-10T20:10:00Z",
+      "description": "DEBIT CARD PURCHASE SAKURA RAMEN HOUSE",
+      "debitCreditMemo": "DEBIT",
+      "status": "POSTED",
+      "amount": "22.93",
+      "postedTimestamp": "2026-07-10T20:10:00Z"
+    },
+    {
+      "accountId": "sbx-p02-chk-01",
+      "accountCategory": "DEPOSIT_ACCOUNT",
+      "transactionId": "txn-p02-chk-01-0036",
+      "transactionTimestamp": "2026-07-12T11:05:00Z",
+      "description": "DEBIT CARD PURCHASE VALUE SUPERMARKET #18",
+      "debitCreditMemo": "DEBIT",
+      "status": "POSTED",
+      "amount": "48.87",
+      "postedTimestamp": "2026-07-12T11:05:00Z"
+    },
+    {
+      "accountId": "sbx-p02-chk-01",
+      "accountCategory": "DEPOSIT_ACCOUNT",
+      "transactionId": "txn-p02-chk-01-0054",
+      "transactionTimestamp": "2026-07-17T20:10:00Z",
+      "description": "DEBIT CARD PURCHASE NORTHSIDE PIZZA CO",
+      "debitCreditMemo": "DEBIT",
+      "status": "POSTED",
+      "amount": "22.75",
+      "postedTimestamp": "2026-07-17T20:10:00Z"
+    },
+    {
+      "accountId": "sbx-p02-chk-01",
+      "accountCategory": "DEPOSIT_ACCOUNT",
+      "transactionId": "txn-p02-chk-01-0063",
+      "transactionTimestamp": "2026-07-18T12:00:00Z",
+      "description": "ATM WITHDRAWAL SANDBOX CITY MAIN ST",
+      "debitCreditMemo": "DEBIT",
+      "status": "POSTED",
+      "amount": "60.00",
+      "postedTimestamp": "2026-07-18T12:00:00Z"
+    },
+    {
+      "accountId": "sbx-p02-chk-01",
+      "accountCategory": "DEPOSIT_ACCOUNT",
+      "transactionId": "txn-p02-chk-01-0037",
+      "transactionTimestamp": "2026-07-19T11:05:00Z",
+      "description": "DEBIT CARD PURCHASE VALUE SUPERMARKET #18",
+      "debitCreditMemo": "DEBIT",
+      "status": "POSTED",
+      "amount": "79.48",
+      "postedTimestamp": "2026-07-19T11:05:00Z"
+    },
+    {
+      "accountId": "sbx-p02-chk-01",
+      "accountCategory": "DEPOSIT_ACCOUNT",
+      "transactionId": "txn-p02-chk-01-0020",
+      "transactionTimestamp": "2026-07-20T08:00:00Z",
+      "description": "ACH DEBIT NOVA MOBILE WIRELESS",
+      "debitCreditMemo": "DEBIT",
+      "status": "POSTED",
+      "amount": "45.00",
+      "postedTimestamp": "2026-07-20T08:00:00Z"
+    },
+    {
+      "accountId": "sbx-p02-chk-01",
+      "accountCategory": "DEPOSIT_ACCOUNT",
+      "transactionId": "txn-p02-chk-01-0002",
+      "transactionTimestamp": "2026-07-25T06:00:00Z",
+      "description": "ACH DEPOSIT BRIGHTLINE ANALYTICS PAYROLL",
+      "debitCreditMemo": "CREDIT",
+      "status": "POSTED",
+      "amount": "3450.00",
+      "postedTimestamp": "2026-07-25T06:00:00Z"
+    },
+    {
+      "accountId": "sbx-p02-chk-01",
+      "accountCategory": "DEPOSIT_ACCOUNT",
+      "transactionId": "txn-p02-chk-01-0038",
+      "transactionTimestamp": "2026-07-26T11:05:00Z",
+      "description": "DEBIT CARD PURCHASE FRESHMART #0412",
+      "debitCreditMemo": "DEBIT",
+      "status": "POSTED",
+      "amount": "50.98",
+      "postedTimestamp": "2026-07-26T11:05:00Z"
+    },
+    {
+      "accountId": "sbx-p02-chk-01",
+      "accountCategory": "DEPOSIT_ACCOUNT",
+      "transactionId": "txn-p02-chk-01-0009",
+      "transactionTimestamp": "2026-08-01T08:00:00Z",
+      "description": "ACH DEBIT ELMWOOD COURT APARTMENTS RENT",
+      "debitCreditMemo": "DEBIT",
+      "status": "POSTED",
+      "amount": "1400.00",
+      "postedTimestamp": "2026-08-01T08:00:00Z"
+    },
+    {
+      "accountId": "sbx-p02-chk-01",
+      "accountCategory": "DEPOSIT_ACCOUNT",
+      "transactionId": "txn-p02-chk-01-0039",
+      "transactionTimestamp": "2026-08-02T11:05:00Z",
+      "description": "DEBIT CARD PURCHASE VALUE SUPERMARKET #18",
+      "debitCreditMemo": "DEBIT",
+      "status": "POSTED",
+      "amount": "87.28",
+      "postedTimestamp": "2026-08-02T11:05:00Z"
+    },
+    {
+      "accountId": "sbx-p02-chk-01",
+      "accountCategory": "DEPOSIT_ACCOUNT",
+      "transactionId": "txn-p02-chk-01-0065",
+      "transactionTimestamp": "2026-08-03T13:00:00Z",
+      "description": "DEBIT CARD PURCHASE ONLINE MART ORDER 30412",
+      "debitCreditMemo": "DEBIT",
+      "status": "POSTED",
+      "amount": "64.99",
+      "postedTimestamp": "2026-08-03T13:00:00Z"
+    },
+    {
+      "accountId": "sbx-p02-chk-01",
+      "accountCategory": "DEPOSIT_ACCOUNT",
+      "transactionId": "txn-p02-chk-01-0027",
+      "transactionTimestamp": "2026-08-06T08:00:00Z",
+      "description": "DEBIT CARD PURCHASE STREAMFLIX.COM SUBSCRIPTION",
+      "debitCreditMemo": "DEBIT",
+      "status": "POSTED",
+      "amount": "15.49",
+      "postedTimestamp": "2026-08-06T08:00:00Z"
+    },
+    {
+      "accountId": "sbx-p02-chk-01",
+      "accountCategory": "DEPOSIT_ACCOUNT",
+      "transactionId": "txn-p02-chk-01-0055",
+      "transactionTimestamp": "2026-08-07T20:10:00Z",
+      "description": "DEBIT CARD PURCHASE BLUE DOOR BISTRO",
+      "debitCreditMemo": "DEBIT",
+      "status": "POSTED",
+      "amount": "20.84",
+      "postedTimestamp": "2026-08-07T20:10:00Z"
+    },
+    {
+      "accountId": "sbx-p02-chk-01",
+      "accountCategory": "DEPOSIT_ACCOUNT",
+      "transactionId": "txn-p02-chk-01-0040",
+      "transactionTimestamp": "2026-08-09T11:05:00Z",
+      "description": "DEBIT CARD PURCHASE FRESHMART #0412",
+      "debitCreditMemo": "DEBIT",
+      "status": "POSTED",
+      "amount": "60.16",
+      "postedTimestamp": "2026-08-09T11:05:00Z"
+    },
+    {
+      "accountId": "sbx-p02-chk-01",
+      "accountCategory": "DEPOSIT_ACCOUNT",
+      "transactionId": "txn-p02-chk-01-0015",
+      "transactionTimestamp": "2026-08-10T08:00:00Z",
+      "description": "ACH DEBIT NORTHSTAR STUDENT LOAN PMT",
+      "debitCreditMemo": "DEBIT",
+      "status": "POSTED",
+      "amount": "312.40",
+      "postedTimestamp": "2026-08-10T08:00:00Z"
+    },
+    {
+      "accountId": "sbx-p02-chk-01",
+      "accountCategory": "DEPOSIT_ACCOUNT",
+      "transactionId": "txn-p02-chk-01-0066",
+      "transactionTimestamp": "2026-08-12T09:00:00Z",
+      "description": "REFUND DEBIT CARD PURCHASE ONLINE MART ORDER 30412",
+      "debitCreditMemo": "CREDIT",
+      "status": "POSTED",
+      "amount": "64.99",
+      "postedTimestamp": "2026-08-12T09:00:00Z",
+      "referenceTransactionId": "txn-p02-chk-01-0065"
+    },
+    {
+      "accountId": "sbx-p02-chk-01",
+      "accountCategory": "DEPOSIT_ACCOUNT",
+      "transactionId": "txn-p02-chk-01-0056",
+      "transactionTimestamp": "2026-08-14T20:10:00Z",
+      "description": "DEBIT CARD PURCHASE NORTHSIDE PIZZA CO",
+      "debitCreditMemo": "DEBIT",
+      "status": "POSTED",
+      "amount": "39.24",
+      "postedTimestamp": "2026-08-14T20:10:00Z"
+    },
+    {
+      "accountId": "sbx-p02-chk-01",
+      "accountCategory": "DEPOSIT_ACCOUNT",
+      "transactionId": "txn-p02-chk-01-0021",
+      "transactionTimestamp": "2026-08-20T08:00:00Z",
+      "description": "ACH DEBIT NOVA MOBILE WIRELESS",
+      "debitCreditMemo": "DEBIT",
+      "status": "POSTED",
+      "amount": "45.00",
+      "postedTimestamp": "2026-08-20T08:00:00Z"
+    },
+    {
+      "accountId": "sbx-p02-chk-01",
+      "accountCategory": "DEPOSIT_ACCOUNT",
+      "transactionId": "txn-p02-chk-01-0057",
+      "transactionTimestamp": "2026-08-21T20:10:00Z",
+      "description": "DEBIT CARD PURCHASE NORTHSIDE PIZZA CO",
+      "debitCreditMemo": "DEBIT",
+      "status": "POSTED",
+      "amount": "23.48",
+      "postedTimestamp": "2026-08-21T20:10:00Z"
+    },
+    {
+      "accountId": "sbx-p02-chk-01",
+      "accountCategory": "DEPOSIT_ACCOUNT",
+      "transactionId": "txn-p02-chk-01-0041",
+      "transactionTimestamp": "2026-08-23T11:05:00Z",
+      "description": "DEBIT CARD PURCHASE FRESHMART #0412",
+      "debitCreditMemo": "DEBIT",
+      "status": "POSTED",
+      "amount": "43.28",
+      "postedTimestamp": "2026-08-23T11:05:00Z"
+    },
+    {
+      "accountId": "sbx-p02-chk-01",
+      "accountCategory": "DEPOSIT_ACCOUNT",
+      "transactionId": "txn-p02-chk-01-0003",
+      "transactionTimestamp": "2026-08-25T06:00:00Z",
+      "description": "ACH DEPOSIT BRIGHTLINE ANALYTICS PAYROLL",
+      "debitCreditMemo": "CREDIT",
+      "status": "POSTED",
+      "amount": "3450.00",
+      "postedTimestamp": "2026-08-25T06:00:00Z"
+    },
+    {
+      "accountId": "sbx-p02-chk-01",
+      "accountCategory": "DEPOSIT_ACCOUNT",
+      "transactionId": "txn-p02-chk-01-0042",
+      "transactionTimestamp": "2026-08-30T11:05:00Z",
+      "description": "DEBIT CARD PURCHASE FRESHMART #0412",
+      "debitCreditMemo": "DEBIT",
+      "status": "POSTED",
+      "amount": "82.17",
+      "postedTimestamp": "2026-08-30T11:05:00Z"
+    },
+    {
+      "accountId": "sbx-p02-chk-01",
+      "accountCategory": "DEPOSIT_ACCOUNT",
+      "transactionId": "txn-p02-chk-01-0010",
+      "transactionTimestamp": "2026-09-01T08:00:00Z",
+      "description": "ACH DEBIT ELMWOOD COURT APARTMENTS RENT",
+      "debitCreditMemo": "DEBIT",
+      "status": "POSTED",
+      "amount": "1400.00",
+      "postedTimestamp": "2026-09-01T08:00:00Z"
+    },
+    {
+      "accountId": "sbx-p02-chk-01",
+      "accountCategory": "DEPOSIT_ACCOUNT",
+      "transactionId": "txn-p02-chk-01-0028",
+      "transactionTimestamp": "2026-09-06T08:00:00Z",
+      "description": "DEBIT CARD PURCHASE STREAMFLIX.COM SUBSCRIPTION",
+      "debitCreditMemo": "DEBIT",
+      "status": "POSTED",
+      "amount": "15.49",
+      "postedTimestamp": "2026-09-06T08:00:00Z"
+    },
+    {
+      "accountId": "sbx-p02-chk-01",
+      "accountCategory": "DEPOSIT_ACCOUNT",
+      "transactionId": "txn-p02-chk-01-0043",
+      "transactionTimestamp": "2026-09-06T11:05:00Z",
+      "description": "DEBIT CARD PURCHASE FRESHMART #0412",
+      "debitCreditMemo": "DEBIT",
+      "status": "POSTED",
+      "amount": "76.63",
+      "postedTimestamp": "2026-09-06T11:05:00Z"
+    },
+    {
+      "accountId": "sbx-p02-chk-01",
+      "accountCategory": "DEPOSIT_ACCOUNT",
+      "transactionId": "txn-p02-chk-01-0016",
+      "transactionTimestamp": "2026-09-10T08:00:00Z",
+      "description": "ACH DEBIT NORTHSTAR STUDENT LOAN PMT",
+      "debitCreditMemo": "DEBIT",
+      "status": "POSTED",
+      "amount": "312.40",
+      "postedTimestamp": "2026-09-10T08:00:00Z"
+    },
+    {
+      "accountId": "sbx-p02-chk-01",
+      "accountCategory": "DEPOSIT_ACCOUNT",
+      "transactionId": "txn-p02-chk-01-0044",
+      "transactionTimestamp": "2026-09-13T11:05:00Z",
+      "description": "DEBIT CARD PURCHASE VALUE SUPERMARKET #18",
+      "debitCreditMemo": "DEBIT",
+      "status": "POSTED",
+      "amount": "66.10",
+      "postedTimestamp": "2026-09-13T11:05:00Z"
+    },
+    {
+      "accountId": "sbx-p02-chk-01",
+      "accountCategory": "DEPOSIT_ACCOUNT",
+      "transactionId": "txn-p02-chk-01-0064",
+      "transactionTimestamp": "2026-09-14T14:00:00Z",
+      "description": "DEBIT CARD PURCHASE BYTEHAUS ELECTRONICS",
+      "debitCreditMemo": "DEBIT",
+      "status": "POSTED",
+      "amount": "1149.00",
+      "postedTimestamp": "2026-09-14T14:00:00Z"
+    },
+    {
+      "accountId": "sbx-p02-chk-01",
+      "accountCategory": "DEPOSIT_ACCOUNT",
+      "transactionId": "txn-p02-chk-01-0022",
+      "transactionTimestamp": "2026-09-20T08:00:00Z",
+      "description": "ACH DEBIT NOVA MOBILE WIRELESS",
+      "debitCreditMemo": "DEBIT",
+      "status": "POSTED",
+      "amount": "45.00",
+      "postedTimestamp": "2026-09-20T08:00:00Z"
+    },
+    {
+      "accountId": "sbx-p02-chk-01",
+      "accountCategory": "DEPOSIT_ACCOUNT",
+      "transactionId": "txn-p02-chk-01-0045",
+      "transactionTimestamp": "2026-09-20T11:05:00Z",
+      "description": "DEBIT CARD PURCHASE FRESHMART #0412",
+      "debitCreditMemo": "DEBIT",
+      "status": "POSTED",
+      "amount": "43.12",
+      "postedTimestamp": "2026-09-20T11:05:00Z"
+    },
+    {
+      "accountId": "sbx-p02-chk-01",
+      "accountCategory": "DEPOSIT_ACCOUNT",
+      "transactionId": "txn-p02-chk-01-0004",
+      "transactionTimestamp": "2026-09-25T06:00:00Z",
+      "description": "ACH DEPOSIT BRIGHTLINE ANALYTICS PAYROLL",
+      "debitCreditMemo": "CREDIT",
+      "status": "POSTED",
+      "amount": "3450.00",
+      "postedTimestamp": "2026-09-25T06:00:00Z"
+    },
+    {
+      "accountId": "sbx-p02-chk-01",
+      "accountCategory": "DEPOSIT_ACCOUNT",
+      "transactionId": "txn-p02-chk-01-0011",
+      "transactionTimestamp": "2026-10-01T08:00:00Z",
+      "description": "ACH DEBIT ELMWOOD COURT APARTMENTS RENT",
+      "debitCreditMemo": "DEBIT",
+      "status": "POSTED",
+      "amount": "1400.00",
+      "postedTimestamp": "2026-10-01T08:00:00Z"
+    },
+    {
+      "accountId": "sbx-p02-chk-01",
+      "accountCategory": "DEPOSIT_ACCOUNT",
+      "transactionId": "txn-p02-chk-01-0058",
+      "transactionTimestamp": "2026-10-02T20:10:00Z",
+      "description": "DEBIT CARD PURCHASE MAPLE STREET DINER",
+      "debitCreditMemo": "DEBIT",
+      "status": "POSTED",
+      "amount": "18.75",
+      "postedTimestamp": "2026-10-02T20:10:00Z"
+    },
+    {
+      "accountId": "sbx-p02-chk-01",
+      "accountCategory": "DEPOSIT_ACCOUNT",
+      "transactionId": "txn-p02-chk-01-0046",
+      "transactionTimestamp": "2026-10-04T11:05:00Z",
+      "description": "DEBIT CARD PURCHASE FRESHMART #0412",
+      "debitCreditMemo": "DEBIT",
+      "status": "POSTED",
+      "amount": "68.48",
+      "postedTimestamp": "2026-10-04T11:05:00Z"
+    },
+    {
+      "accountId": "sbx-p02-chk-01",
+      "accountCategory": "DEPOSIT_ACCOUNT",
+      "transactionId": "txn-p02-chk-01-0029",
+      "transactionTimestamp": "2026-10-06T08:00:00Z",
+      "description": "DEBIT CARD PURCHASE STREAMFLIX.COM SUBSCRIPTION",
+      "debitCreditMemo": "DEBIT",
+      "status": "POSTED",
+      "amount": "17.99",
+      "postedTimestamp": "2026-10-06T08:00:00Z"
+    },
+    {
+      "accountId": "sbx-p02-chk-01",
+      "accountCategory": "DEPOSIT_ACCOUNT",
+      "transactionId": "txn-p02-chk-01-0017",
+      "transactionTimestamp": "2026-10-10T08:00:00Z",
+      "description": "ACH DEBIT NORTHSTAR STUDENT LOAN PMT",
+      "debitCreditMemo": "DEBIT",
+      "status": "POSTED",
+      "amount": "312.40",
+      "postedTimestamp": "2026-10-10T08:00:00Z"
+    },
+    {
+      "accountId": "sbx-p02-chk-01",
+      "accountCategory": "DEPOSIT_ACCOUNT",
+      "transactionId": "txn-p02-chk-01-0047",
+      "transactionTimestamp": "2026-10-11T11:05:00Z",
+      "description": "DEBIT CARD PURCHASE VALUE SUPERMARKET #18",
+      "debitCreditMemo": "DEBIT",
+      "status": "POSTED",
+      "amount": "91.27",
+      "postedTimestamp": "2026-10-11T11:05:00Z"
+    },
+    {
+      "accountId": "sbx-p02-chk-01",
+      "accountCategory": "DEPOSIT_ACCOUNT",
+      "transactionId": "txn-p02-chk-01-0059",
+      "transactionTimestamp": "2026-10-16T20:10:00Z",
+      "description": "DEBIT CARD PURCHASE THE GREEN BOWL",
+      "debitCreditMemo": "DEBIT",
+      "status": "POSTED",
+      "amount": "46.21",
+      "postedTimestamp": "2026-10-16T20:10:00Z"
+    },
+    {
+      "accountId": "sbx-p02-chk-01",
+      "accountCategory": "DEPOSIT_ACCOUNT",
+      "transactionId": "txn-p02-chk-01-0023",
+      "transactionTimestamp": "2026-10-20T08:00:00Z",
+      "description": "ACH DEBIT NOVA MOBILE WIRELESS",
+      "debitCreditMemo": "DEBIT",
+      "status": "POSTED",
+      "amount": "45.00",
+      "postedTimestamp": "2026-10-20T08:00:00Z"
+    },
+    {
+      "accountId": "sbx-p02-chk-01",
+      "accountCategory": "DEPOSIT_ACCOUNT",
+      "transactionId": "txn-p02-chk-01-0060",
+      "transactionTimestamp": "2026-10-23T20:10:00Z",
+      "description": "DEBIT CARD PURCHASE LUNA TAQUERIA",
+      "debitCreditMemo": "DEBIT",
+      "status": "POSTED",
+      "amount": "20.96",
+      "postedTimestamp": "2026-10-23T20:10:00Z"
+    },
+    {
+      "accountId": "sbx-p02-chk-01",
+      "accountCategory": "DEPOSIT_ACCOUNT",
+      "transactionId": "txn-p02-chk-01-0005",
+      "transactionTimestamp": "2026-10-25T06:00:00Z",
+      "description": "ACH DEPOSIT BRIGHTLINE ANALYTICS PAYROLL",
+      "debitCreditMemo": "CREDIT",
+      "status": "POSTED",
+      "amount": "3450.00",
+      "postedTimestamp": "2026-10-25T06:00:00Z"
+    },
+    {
+      "accountId": "sbx-p02-chk-01",
+      "accountCategory": "DEPOSIT_ACCOUNT",
+      "transactionId": "txn-p02-chk-01-0048",
+      "transactionTimestamp": "2026-10-25T11:05:00Z",
+      "description": "DEBIT CARD PURCHASE FRESHMART #0412",
+      "debitCreditMemo": "DEBIT",
+      "status": "POSTED",
+      "amount": "91.47",
+      "postedTimestamp": "2026-10-25T11:05:00Z"
+    },
+    {
+      "accountId": "sbx-p02-chk-01",
+      "accountCategory": "DEPOSIT_ACCOUNT",
+      "transactionId": "txn-p02-chk-01-0061",
+      "transactionTimestamp": "2026-10-30T20:10:00Z",
+      "description": "DEBIT CARD PURCHASE THE GREEN BOWL",
+      "debitCreditMemo": "DEBIT",
+      "status": "POSTED",
+      "amount": "34.79",
+      "postedTimestamp": "2026-10-30T20:10:00Z"
+    },
+    {
+      "accountId": "sbx-p02-chk-01",
+      "accountCategory": "DEPOSIT_ACCOUNT",
+      "transactionId": "txn-p02-chk-01-0012",
+      "transactionTimestamp": "2026-11-01T08:00:00Z",
+      "description": "ACH DEBIT ELMWOOD COURT APARTMENTS RENT",
+      "debitCreditMemo": "DEBIT",
+      "status": "POSTED",
+      "amount": "1400.00",
+      "postedTimestamp": "2026-11-01T08:00:00Z"
+    },
+    {
+      "accountId": "sbx-p02-chk-01",
+      "accountCategory": "DEPOSIT_ACCOUNT",
+      "transactionId": "txn-p02-chk-01-0049",
+      "transactionTimestamp": "2026-11-01T11:05:00Z",
+      "description": "DEBIT CARD PURCHASE FRESHMART #0412",
+      "debitCreditMemo": "DEBIT",
+      "status": "POSTED",
+      "amount": "58.06",
+      "postedTimestamp": "2026-11-01T11:05:00Z"
+    },
+    {
+      "accountId": "sbx-p02-chk-01",
+      "accountCategory": "DEPOSIT_ACCOUNT",
+      "transactionId": "txn-p02-chk-01-0030",
+      "transactionTimestamp": "2026-11-06T08:00:00Z",
+      "description": "DEBIT CARD PURCHASE STREAMFLIX.COM SUBSCRIPTION",
+      "debitCreditMemo": "DEBIT",
+      "status": "POSTED",
+      "amount": "17.99",
+      "postedTimestamp": "2026-11-06T08:00:00Z"
+    },
+    {
+      "accountId": "sbx-p02-chk-01",
+      "accountCategory": "DEPOSIT_ACCOUNT",
+      "transactionId": "txn-p02-chk-01-0050",
+      "transactionTimestamp": "2026-11-08T11:05:00Z",
+      "description": "DEBIT CARD PURCHASE VALUE SUPERMARKET #18",
+      "debitCreditMemo": "DEBIT",
+      "status": "POSTED",
+      "amount": "91.84",
+      "postedTimestamp": "2026-11-08T11:05:00Z"
+    },
+    {
+      "accountId": "sbx-p02-chk-01",
+      "accountCategory": "DEPOSIT_ACCOUNT",
+      "transactionId": "txn-p02-chk-01-0018",
+      "transactionTimestamp": "2026-11-10T08:00:00Z",
+      "description": "ACH DEBIT NORTHSTAR STUDENT LOAN PMT",
+      "debitCreditMemo": "DEBIT",
+      "status": "POSTED",
+      "amount": "312.40",
+      "postedTimestamp": "2026-11-10T08:00:00Z"
+    },
+    {
+      "accountId": "sbx-p02-chk-01",
+      "accountCategory": "DEPOSIT_ACCOUNT",
+      "transactionId": "txn-p02-chk-01-0051",
+      "transactionTimestamp": "2026-11-15T11:05:00Z",
+      "description": "DEBIT CARD PURCHASE FRESHMART #0412",
+      "debitCreditMemo": "DEBIT",
+      "status": "POSTED",
+      "amount": "73.74",
+      "postedTimestamp": "2026-11-15T11:05:00Z"
+    },
+    {
+      "accountId": "sbx-p02-chk-01",
+      "accountCategory": "DEPOSIT_ACCOUNT",
+      "transactionId": "txn-p02-chk-01-0024",
+      "transactionTimestamp": "2026-11-20T08:00:00Z",
+      "description": "ACH DEBIT NOVA MOBILE WIRELESS",
+      "debitCreditMemo": "DEBIT",
+      "status": "POSTED",
+      "amount": "45.00",
+      "postedTimestamp": "2026-11-20T08:00:00Z"
+    },
+    {
+      "accountId": "sbx-p02-chk-01",
+      "accountCategory": "DEPOSIT_ACCOUNT",
+      "transactionId": "txn-p02-chk-01-0062",
+      "transactionTimestamp": "2026-11-20T20:10:00Z",
+      "description": "DEBIT CARD PURCHASE MAPLE STREET DINER",
+      "debitCreditMemo": "DEBIT",
+      "status": "POSTED",
+      "amount": "25.81",
+      "postedTimestamp": "2026-11-20T20:10:00Z"
+    },
+    {
+      "accountId": "sbx-p02-chk-01",
+      "accountCategory": "DEPOSIT_ACCOUNT",
+      "transactionId": "txn-p02-chk-01-0006",
+      "transactionTimestamp": "2026-11-25T06:00:00Z",
+      "description": "ACH DEPOSIT BRIGHTLINE ANALYTICS PAYROLL",
+      "debitCreditMemo": "CREDIT",
+      "status": "POSTED",
+      "amount": "3450.00",
+      "postedTimestamp": "2026-11-25T06:00:00Z"
+    },
+    {
+      "accountId": "sbx-p02-chk-01",
+      "accountCategory": "DEPOSIT_ACCOUNT",
+      "transactionId": "txn-p02-chk-01-0067",
+      "transactionTimestamp": "2026-11-27T16:30:00Z",
+      "description": "DEBIT CARD PURCHASE FRESHMART #0412",
+      "debitCreditMemo": "DEBIT",
+      "status": "PENDING",
+      "amount": "52.37"
+    }
+  ]
+}

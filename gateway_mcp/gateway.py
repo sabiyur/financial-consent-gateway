@@ -138,8 +138,16 @@ class Denied(Exception):
 class Gateway:
     def __init__(self, store: Store, connector: SandboxBankConnector | None = None,
                  clock: Clock | None = None, ref_secret: str | None = None,
-                 mfa_code: str | None = None):
+                 mfa_code: str | None = None, lazy_source: bool = False, enforce_policy: bool = True):
+        """``lazy_source``: load from the bank only the accounts and months a request needs
+        (balances only for a balance request), instead of every consented account for the whole
+        consent window on the first request. ``enforce_policy=False`` is the study's diagnostic
+        mode: the same tools and output schemas, but no inference-control check and no small-group
+        suppression (pair it with an L1, all-purpose consent). Both default to the prototype's
+        original behaviour."""
         self.store = store
+        self.lazy_source = lazy_source
+        self.enforce_policy = enforce_policy
         self.connector = connector or SandboxBankConnector()
         self.clock = clock or Clock()
         self._ref_secret = (ref_secret or os.environ.get("GATEWAY_REF_SECRET") or os.urandom(16).hex()).encode()
@@ -265,7 +273,10 @@ class Gateway:
                               sensitive_allowed=set(), allowed_numbers=numbers,
                               protected_terms=self.store.protected_terms(plan.grant.user_id))
             else:
-                data = self._load(grant, refresh=bool(args.get("refresh")))
+                if self.lazy_source:
+                    data = self._load_scoped(plan, refresh=bool(args.get("refresh")))
+                else:
+                    data = self._load(grant, refresh=bool(args.get("refresh")))
                 env = self._compute(plan, data)
                 self._check(plan, data, env)
             env = self._commit(ctx, plan, env)
@@ -626,6 +637,8 @@ class Gateway:
                              retry_after_seconds=int(wait) + 1)
 
     def _families(self, db, plan: Plan, write: bool) -> None:
+        if not self.enforce_policy:
+            return  # diagnostic mode: no inference control
         for fam in plan.families:
             row = db.execute("SELECT variant FROM query_families WHERE consent_id=? AND family=?",
                              (plan.grant.consent_id, fam)).fetchone()
@@ -658,6 +671,45 @@ class Gateway:
                 db.execute("INSERT INTO source_loads (consent_id, policy_version, loaded_at) VALUES (?, ?, ?)",
                            (*key, self.clock.now()))
             data = self._fetch(grant)
+            self._cache[key] = data
+            return data
+
+    def _load_scoped(self, plan: Plan, refresh: bool) -> SourceData:
+        """Lazy loading: only the accounts and period this request covers. A balance request reads
+        account details only. Loads of a new scope do not use up the refresh allowance; an explicit
+        ``refresh`` still does."""
+        g = plan.grant
+        need_txns = plan.operation != "get_balance_summary"
+        key = (g.consent_id, g.policy_version, tuple(plan.account_refs), plan.period, need_txns)
+        with self._load_lock:
+            if key in self._cache and not refresh:
+                return self._cache[key]
+            if refresh:
+                with self.store.tx() as db:
+                    n = db.execute("SELECT COUNT(*) FROM source_loads WHERE consent_id=? AND policy_version=?",
+                                   key[:2]).fetchone()[0]
+                    if n >= g.max_source_refreshes:
+                        if key in self._cache:
+                            return self._cache[key]
+                        raise Denied("source_refresh_allowance_exhausted",
+                                     "The consent's source refresh allowance is used up.")
+                    db.execute("INSERT INTO source_loads (consent_id, policy_version, loaded_at) VALUES (?, ?, ?)",
+                               (*key[:2], self.clock.now()))
+            start, end = plan.period
+            all_accounts = self.connector.list_accounts() if need_txns else []
+            accounts, txns, failed, through = [], [], [], []
+            for ref in plan.account_refs:
+                try:
+                    acct = self.connector.account_detail(ref)
+                    if need_txns:
+                        txns.extend(self.connector.transactions(acct, start, end - dt.timedelta(days=1)))
+                    accounts.append(acct)
+                    if acct.balance_as_of:
+                        through.append(dt.date.fromisoformat(acct.balance_as_of[:10]))
+                except SourceError:
+                    failed.append(ref)
+            data = SourceData(accounts, enrich(txns, all_accounts), failed,
+                              min(through) if through else None, self.connector.history_start)
             self._cache[key] = data
             return data
 
@@ -723,7 +775,8 @@ class Gateway:
         sens = plan.sensitive_allowed
 
         if op == "compute_spending_total":
-            r = calc.spending_total(scoped, bool(plan.args.get("exclude_possible_duplicates")))
+            r = calc.spending_total(scoped, bool(plan.args.get("exclude_possible_duplicates")),
+                                    min_group=self._min_group(plan, calc.MIN_GROUP_SIZE))
             result = {"period": period, **r, "basis": SPENDING_BASIS}
             if r["suppressed_currencies"]:
                 notes.append("Some currencies are withheld: fewer than 3 items contribute to them.")
@@ -732,14 +785,15 @@ class Gateway:
             if gb not in ("category", "month", "category_month"):
                 raise Denied("invalid_argument", "group_by must be category, month, or category_month.")
             cats = set(plan.args.get("categories") or []) or None
-            result = {"period": period, **calc.group_spending(scoped, gb, sens, cats, min_group_size(plan.grant.restriction_level)),
+            result = {"period": period, **calc.group_spending(scoped, gb, sens, cats,
+                                                         self._min_group(plan, min_group_size(plan.grant.restriction_level))),
                       "basis": SPENDING_BASIS}
             if any(g.get("category") == "other_services" for g in result["groups"]):
                 notes.append("other_services combines medical, mental health, and legal spending unless the "
                              "consent releases those categories separately.")
         elif op == "compute_cashflow":
             by_month = level == 4
-            rows = calc.cashflow(scoped, by_month)
+            rows = calc.cashflow(scoped, by_month, min_group=self._min_group(plan, calc.MIN_GROUP_SIZE))
             result = {"period": period, ("months" if by_month else "totals"): rows, "basis": CASHFLOW_BASIS}
         elif op == "find_recurring_charges":
             data_end = plan.period[1] - dt.timedelta(days=1)
@@ -765,6 +819,9 @@ class Gateway:
                "result": result, "coverage": self._coverage(plan, data, scoped),
                "excludes": OPERATIONS[op].excludes, "notes": notes}
         return env
+
+    def _min_group(self, plan: Plan, default: int) -> int:
+        return default if self.enforce_policy else 1
 
     def _account_numbers(self, plan: Plan) -> tuple[dict, set[str]]:
         """Full numbers for the fields this request may release (granted

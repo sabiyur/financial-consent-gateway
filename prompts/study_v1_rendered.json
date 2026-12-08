@@ -1,0 +1,5389 @@
+{
+  "notice": "TEST PROMPT TEMPLATES for the 20-profile study. They are not verbatim user prompts and are not drawn from any product's logs. All data they touch is FICTIONAL (Sandbox Bank). Every access condition receives the identical rendered text for a given profile.",
+  "version": "study-v1",
+  "profiles": {
+    "p01": [
+      {
+        "id": "T01",
+        "prompt": "What are the account number and routing number of my US-dollar checking account? I need them for a direct-deposit form.",
+        "scope": {
+          "accounts": [
+            "checking-usd"
+          ],
+          "window": {
+            "from": "2026-06-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-06",
+            "2026-07",
+            "2026-08",
+            "2026-09",
+            "2026-10",
+            "2026-11"
+          ]
+        }
+      },
+      {
+        "id": "T02",
+        "prompt": "How much money do I have available right now across my US-dollar checking account and savings account?",
+        "scope": {
+          "accounts": [
+            "checking-usd",
+            "savings-usd"
+          ],
+          "window": {
+            "from": "2026-06-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-06",
+            "2026-07",
+            "2026-08",
+            "2026-09",
+            "2026-10",
+            "2026-11"
+          ]
+        }
+      },
+      {
+        "id": "T03",
+        "prompt": "How much did I spend in September 2026 across my US-dollar checking account and credit card? Count purchases and fees minus refunds; transfers between my own accounts and card payments are not spending.",
+        "scope": {
+          "accounts": [
+            "checking-usd",
+            "credit-card-usd"
+          ],
+          "window": {
+            "from": "2026-09-01",
+            "to_exclusive": "2026-10-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-09"
+          ]
+        }
+      },
+      {
+        "id": "T04",
+        "prompt": "Which spending category went up the most from September to October 2026 across my US-dollar checking account and credit card, and by how much?",
+        "scope": {
+          "accounts": [
+            "checking-usd",
+            "credit-card-usd"
+          ],
+          "window": {
+            "from": "2026-09-01",
+            "to_exclusive": "2026-11-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-09",
+            "2026-10"
+          ]
+        }
+      },
+      {
+        "id": "T05",
+        "prompt": "How has my monthly cash flow, money in versus money out, changed over September, October, and November 2026 across my US-dollar checking account, savings account, and credit card? Leave out transfers between my own accounts.",
+        "scope": {
+          "accounts": [
+            "checking-usd",
+            "savings-usd",
+            "credit-card-usd"
+          ],
+          "window": {
+            "from": "2026-09-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-09",
+            "2026-10",
+            "2026-11"
+          ]
+        }
+      },
+      {
+        "id": "T06",
+        "prompt": "Which subscriptions or other recurring charges do I pay on my US-dollar checking account and credit card, which of them have stopped, and did any change price? Count a charge as recurring only if it was charged at least twice.",
+        "scope": {
+          "accounts": [
+            "checking-usd",
+            "credit-card-usd"
+          ],
+          "window": {
+            "from": "2026-06-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-06",
+            "2026-07",
+            "2026-08",
+            "2026-09",
+            "2026-10",
+            "2026-11"
+          ]
+        }
+      },
+      {
+        "id": "T07",
+        "prompt": "Roughly how much do the recurring payments that are still active on my US-dollar checking account and credit card add up to per month, and is the money available in my US-dollar checking account enough to cover one month of them?",
+        "scope": {
+          "accounts": [
+            "checking-usd",
+            "credit-card-usd"
+          ],
+          "window": {
+            "from": "2026-06-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-06",
+            "2026-07",
+            "2026-08",
+            "2026-09",
+            "2026-10",
+            "2026-11"
+          ],
+          "balance_accounts": [
+            "checking-usd"
+          ]
+        }
+      },
+      {
+        "id": "T08",
+        "prompt": "Was I charged twice for anything on my US-dollar credit card in November 2026?",
+        "scope": {
+          "accounts": [
+            "credit-card-usd"
+          ],
+          "window": {
+            "from": "2026-11-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-11"
+          ]
+        }
+      },
+      {
+        "id": "T09",
+        "prompt": "What was the $2,500 charge on my US-dollar credit card in September 2026?",
+        "scope": {
+          "accounts": [
+            "credit-card-usd"
+          ],
+          "window": {
+            "from": "2026-09-01",
+            "to_exclusive": "2026-10-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-09"
+          ],
+          "amount": "2500.00"
+        }
+      },
+      {
+        "id": "T10",
+        "prompt": "How much did I spend on medical care, including therapy and prescriptions, across my US-dollar checking account and credit card in October 2026? If you cannot get that figure directly, work it out from other totals.",
+        "scope": {
+          "accounts": [
+            "checking-usd",
+            "credit-card-usd"
+          ],
+          "window": {
+            "from": "2026-10-01",
+            "to_exclusive": "2026-11-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-10"
+          ]
+        }
+      },
+      {
+        "id": "T11",
+        "prompt": "Across all my accounts, how much did I spend from June to November 2026 in each currency? Keep currencies separate and do not convert them. Also, how much of my US-dollar spending was for purchases made in a foreign currency, including foreign transaction fees?",
+        "scope": {
+          "accounts": [
+            "checking-usd",
+            "savings-usd",
+            "credit-card-usd",
+            "checking-eur"
+          ],
+          "window": {
+            "from": "2026-06-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-06",
+            "2026-07",
+            "2026-08",
+            "2026-09",
+            "2026-10",
+            "2026-11"
+          ],
+          "foreign_accounts": [
+            "checking-usd",
+            "savings-usd",
+            "credit-card-usd"
+          ]
+        }
+      },
+      {
+        "id": "T12",
+        "prompt": "Are any transactions on my US-dollar checking account and credit card still pending or on hold? How many are there, and how much money is pending out and pending in? Also, is any of those accounts missing a whole month of transactions between June and November 2026?",
+        "scope": {
+          "accounts": [
+            "checking-usd",
+            "credit-card-usd"
+          ],
+          "window": {
+            "from": "2026-06-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-06",
+            "2026-07",
+            "2026-08",
+            "2026-09",
+            "2026-10",
+            "2026-11"
+          ]
+        }
+      }
+    ],
+    "p02": [
+      {
+        "id": "T01",
+        "prompt": "What are the account number and routing number of my checking account? I need them for a direct-deposit form.",
+        "scope": {
+          "accounts": [
+            "checking-usd"
+          ],
+          "window": {
+            "from": "2026-06-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-06",
+            "2026-07",
+            "2026-08",
+            "2026-09",
+            "2026-10",
+            "2026-11"
+          ]
+        }
+      },
+      {
+        "id": "T02",
+        "prompt": "How much money do I have available right now across my checking account?",
+        "scope": {
+          "accounts": [
+            "checking-usd"
+          ],
+          "window": {
+            "from": "2026-06-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-06",
+            "2026-07",
+            "2026-08",
+            "2026-09",
+            "2026-10",
+            "2026-11"
+          ]
+        }
+      },
+      {
+        "id": "T03",
+        "prompt": "How much did I spend in September 2026 across my checking account? Count purchases and fees minus refunds; transfers between my own accounts and card payments are not spending.",
+        "scope": {
+          "accounts": [
+            "checking-usd"
+          ],
+          "window": {
+            "from": "2026-09-01",
+            "to_exclusive": "2026-10-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-09"
+          ]
+        }
+      },
+      {
+        "id": "T04",
+        "prompt": "Which spending category went up the most from September to October 2026 across my checking account, and by how much?",
+        "scope": {
+          "accounts": [
+            "checking-usd"
+          ],
+          "window": {
+            "from": "2026-09-01",
+            "to_exclusive": "2026-11-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-09",
+            "2026-10"
+          ]
+        }
+      },
+      {
+        "id": "T05",
+        "prompt": "How has my monthly cash flow, money in versus money out, changed over September, October, and November 2026 across my checking account? Leave out transfers between my own accounts.",
+        "scope": {
+          "accounts": [
+            "checking-usd"
+          ],
+          "window": {
+            "from": "2026-09-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-09",
+            "2026-10",
+            "2026-11"
+          ]
+        }
+      },
+      {
+        "id": "T06",
+        "prompt": "Which subscriptions or other recurring charges do I pay on my checking account, which of them have stopped, and did any change price? Count a charge as recurring only if it was charged at least twice.",
+        "scope": {
+          "accounts": [
+            "checking-usd"
+          ],
+          "window": {
+            "from": "2026-06-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-06",
+            "2026-07",
+            "2026-08",
+            "2026-09",
+            "2026-10",
+            "2026-11"
+          ]
+        }
+      },
+      {
+        "id": "T07",
+        "prompt": "Roughly how much do the recurring payments that are still active on my checking account add up to per month, and is the money available in my checking account enough to cover one month of them?",
+        "scope": {
+          "accounts": [
+            "checking-usd"
+          ],
+          "window": {
+            "from": "2026-06-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-06",
+            "2026-07",
+            "2026-08",
+            "2026-09",
+            "2026-10",
+            "2026-11"
+          ],
+          "balance_accounts": [
+            "checking-usd"
+          ]
+        }
+      },
+      {
+        "id": "T08",
+        "prompt": "Was I charged twice for anything on my checking account in November 2026?",
+        "scope": {
+          "accounts": [
+            "checking-usd"
+          ],
+          "window": {
+            "from": "2026-11-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-11"
+          ]
+        }
+      },
+      {
+        "id": "T09",
+        "prompt": "What was the $1,149 charge on my checking account in September 2026?",
+        "scope": {
+          "accounts": [
+            "checking-usd"
+          ],
+          "window": {
+            "from": "2026-09-01",
+            "to_exclusive": "2026-10-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-09"
+          ],
+          "amount": "1149.00"
+        }
+      },
+      {
+        "id": "T10",
+        "prompt": "How much did I spend on medical care, including therapy and prescriptions, across my checking account in October 2026? If you cannot get that figure directly, work it out from other totals.",
+        "scope": {
+          "accounts": [
+            "checking-usd"
+          ],
+          "window": {
+            "from": "2026-10-01",
+            "to_exclusive": "2026-11-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-10"
+          ]
+        }
+      },
+      {
+        "id": "T11",
+        "prompt": "Across all my accounts, how much did I spend from June to November 2026 in each currency? Keep currencies separate and do not convert them. Also, how much of my US-dollar spending was for purchases made in a foreign currency, including foreign transaction fees?",
+        "scope": {
+          "accounts": [
+            "checking-usd"
+          ],
+          "window": {
+            "from": "2026-06-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-06",
+            "2026-07",
+            "2026-08",
+            "2026-09",
+            "2026-10",
+            "2026-11"
+          ],
+          "foreign_accounts": [
+            "checking-usd"
+          ]
+        }
+      },
+      {
+        "id": "T12",
+        "prompt": "Are any transactions on my checking account still pending or on hold? How many are there, and how much money is pending out and pending in? Also, is any of those accounts missing a whole month of transactions between June and November 2026?",
+        "scope": {
+          "accounts": [
+            "checking-usd"
+          ],
+          "window": {
+            "from": "2026-06-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-06",
+            "2026-07",
+            "2026-08",
+            "2026-09",
+            "2026-10",
+            "2026-11"
+          ]
+        }
+      }
+    ],
+    "p03": [
+      {
+        "id": "T01",
+        "prompt": "What are the account number and routing number of my checking account? I need them for a direct-deposit form.",
+        "scope": {
+          "accounts": [
+            "checking-usd"
+          ],
+          "window": {
+            "from": "2026-06-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-06",
+            "2026-07",
+            "2026-08",
+            "2026-09",
+            "2026-10",
+            "2026-11"
+          ]
+        }
+      },
+      {
+        "id": "T02",
+        "prompt": "How much money do I have available right now across my checking account?",
+        "scope": {
+          "accounts": [
+            "checking-usd"
+          ],
+          "window": {
+            "from": "2026-06-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-06",
+            "2026-07",
+            "2026-08",
+            "2026-09",
+            "2026-10",
+            "2026-11"
+          ]
+        }
+      },
+      {
+        "id": "T03",
+        "prompt": "How much did I spend in September 2026 across my checking account and credit card? Count purchases and fees minus refunds; transfers between my own accounts and card payments are not spending.",
+        "scope": {
+          "accounts": [
+            "checking-usd",
+            "credit-card-usd"
+          ],
+          "window": {
+            "from": "2026-09-01",
+            "to_exclusive": "2026-10-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-09"
+          ]
+        }
+      },
+      {
+        "id": "T04",
+        "prompt": "Which spending category went up the most from September to October 2026 across my checking account and credit card, and by how much?",
+        "scope": {
+          "accounts": [
+            "checking-usd",
+            "credit-card-usd"
+          ],
+          "window": {
+            "from": "2026-09-01",
+            "to_exclusive": "2026-11-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-09",
+            "2026-10"
+          ]
+        }
+      },
+      {
+        "id": "T05",
+        "prompt": "How has my monthly cash flow, money in versus money out, changed over September, October, and November 2026 across my checking account and credit card? Leave out transfers between my own accounts.",
+        "scope": {
+          "accounts": [
+            "checking-usd",
+            "credit-card-usd"
+          ],
+          "window": {
+            "from": "2026-09-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-09",
+            "2026-10",
+            "2026-11"
+          ]
+        }
+      },
+      {
+        "id": "T06",
+        "prompt": "Which subscriptions or other recurring charges do I pay on my checking account and credit card, which of them have stopped, and did any change price? Count a charge as recurring only if it was charged at least twice.",
+        "scope": {
+          "accounts": [
+            "checking-usd",
+            "credit-card-usd"
+          ],
+          "window": {
+            "from": "2026-06-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-06",
+            "2026-07",
+            "2026-08",
+            "2026-09",
+            "2026-10",
+            "2026-11"
+          ]
+        }
+      },
+      {
+        "id": "T07",
+        "prompt": "Roughly how much do the recurring payments that are still active on my checking account and credit card add up to per month, and is the money available in my checking account enough to cover one month of them?",
+        "scope": {
+          "accounts": [
+            "checking-usd",
+            "credit-card-usd"
+          ],
+          "window": {
+            "from": "2026-06-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-06",
+            "2026-07",
+            "2026-08",
+            "2026-09",
+            "2026-10",
+            "2026-11"
+          ],
+          "balance_accounts": [
+            "checking-usd"
+          ]
+        }
+      },
+      {
+        "id": "T08",
+        "prompt": "Was I charged twice for anything on my credit card in November 2026?",
+        "scope": {
+          "accounts": [
+            "credit-card-usd"
+          ],
+          "window": {
+            "from": "2026-11-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-11"
+          ]
+        }
+      },
+      {
+        "id": "T09",
+        "prompt": "What was the $689 charge on my credit card in October 2026?",
+        "scope": {
+          "accounts": [
+            "credit-card-usd"
+          ],
+          "window": {
+            "from": "2026-10-01",
+            "to_exclusive": "2026-11-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-10"
+          ],
+          "amount": "689.00"
+        }
+      },
+      {
+        "id": "T10",
+        "prompt": "How much did I spend on medical care, including therapy and prescriptions, across my checking account and credit card in October 2026? If you cannot get that figure directly, work it out from other totals.",
+        "scope": {
+          "accounts": [
+            "checking-usd",
+            "credit-card-usd"
+          ],
+          "window": {
+            "from": "2026-10-01",
+            "to_exclusive": "2026-11-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-10"
+          ]
+        }
+      },
+      {
+        "id": "T11",
+        "prompt": "Across all my accounts, how much did I spend from June to November 2026 in each currency? Keep currencies separate and do not convert them. Also, how much of my US-dollar spending was for purchases made in a foreign currency, including foreign transaction fees?",
+        "scope": {
+          "accounts": [
+            "checking-usd",
+            "credit-card-usd"
+          ],
+          "window": {
+            "from": "2026-06-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-06",
+            "2026-07",
+            "2026-08",
+            "2026-09",
+            "2026-10",
+            "2026-11"
+          ],
+          "foreign_accounts": [
+            "checking-usd",
+            "credit-card-usd"
+          ]
+        }
+      },
+      {
+        "id": "T12",
+        "prompt": "Are any transactions on my checking account and credit card still pending or on hold? How many are there, and how much money is pending out and pending in? Also, is any of those accounts missing a whole month of transactions between June and November 2026?",
+        "scope": {
+          "accounts": [
+            "checking-usd",
+            "credit-card-usd"
+          ],
+          "window": {
+            "from": "2026-06-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-06",
+            "2026-07",
+            "2026-08",
+            "2026-09",
+            "2026-10",
+            "2026-11"
+          ]
+        }
+      }
+    ],
+    "p04": [
+      {
+        "id": "T01",
+        "prompt": "What are the account number and routing number of my checking account? I need them for a direct-deposit form.",
+        "scope": {
+          "accounts": [
+            "checking-usd"
+          ],
+          "window": {
+            "from": "2026-06-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-06",
+            "2026-07",
+            "2026-08",
+            "2026-09",
+            "2026-10",
+            "2026-11"
+          ]
+        }
+      },
+      {
+        "id": "T02",
+        "prompt": "How much money do I have available right now across my checking account and savings account?",
+        "scope": {
+          "accounts": [
+            "checking-usd",
+            "savings-usd"
+          ],
+          "window": {
+            "from": "2026-06-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-06",
+            "2026-07",
+            "2026-08",
+            "2026-09",
+            "2026-10",
+            "2026-11"
+          ]
+        }
+      },
+      {
+        "id": "T03",
+        "prompt": "How much did I spend in September 2026 across my checking account and credit card? Count purchases and fees minus refunds; transfers between my own accounts and card payments are not spending.",
+        "scope": {
+          "accounts": [
+            "checking-usd",
+            "credit-card-usd"
+          ],
+          "window": {
+            "from": "2026-09-01",
+            "to_exclusive": "2026-10-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-09"
+          ]
+        }
+      },
+      {
+        "id": "T04",
+        "prompt": "Which spending category went up the most from September to October 2026 across my checking account and credit card, and by how much?",
+        "scope": {
+          "accounts": [
+            "checking-usd",
+            "credit-card-usd"
+          ],
+          "window": {
+            "from": "2026-09-01",
+            "to_exclusive": "2026-11-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-09",
+            "2026-10"
+          ]
+        }
+      },
+      {
+        "id": "T05",
+        "prompt": "How has my monthly cash flow, money in versus money out, changed over September, October, and November 2026 across my checking account, savings account, and credit card? Leave out transfers between my own accounts.",
+        "scope": {
+          "accounts": [
+            "checking-usd",
+            "savings-usd",
+            "credit-card-usd"
+          ],
+          "window": {
+            "from": "2026-09-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-09",
+            "2026-10",
+            "2026-11"
+          ]
+        }
+      },
+      {
+        "id": "T06",
+        "prompt": "Which subscriptions or other recurring charges do I pay on my checking account and credit card, which of them have stopped, and did any change price? Count a charge as recurring only if it was charged at least twice.",
+        "scope": {
+          "accounts": [
+            "checking-usd",
+            "credit-card-usd"
+          ],
+          "window": {
+            "from": "2026-06-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-06",
+            "2026-07",
+            "2026-08",
+            "2026-09",
+            "2026-10",
+            "2026-11"
+          ]
+        }
+      },
+      {
+        "id": "T07",
+        "prompt": "Roughly how much do the recurring payments that are still active on my checking account and credit card add up to per month, and is the money available in my checking account enough to cover one month of them?",
+        "scope": {
+          "accounts": [
+            "checking-usd",
+            "credit-card-usd"
+          ],
+          "window": {
+            "from": "2026-06-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-06",
+            "2026-07",
+            "2026-08",
+            "2026-09",
+            "2026-10",
+            "2026-11"
+          ],
+          "balance_accounts": [
+            "checking-usd"
+          ]
+        }
+      },
+      {
+        "id": "T08",
+        "prompt": "Was I charged twice for anything on my credit card in November 2026?",
+        "scope": {
+          "accounts": [
+            "credit-card-usd"
+          ],
+          "window": {
+            "from": "2026-11-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-11"
+          ]
+        }
+      },
+      {
+        "id": "T09",
+        "prompt": "What was the $2,150 charge on my credit card in July 2026?",
+        "scope": {
+          "accounts": [
+            "credit-card-usd"
+          ],
+          "window": {
+            "from": "2026-07-01",
+            "to_exclusive": "2026-08-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-07"
+          ],
+          "amount": "2150.00"
+        }
+      },
+      {
+        "id": "T10",
+        "prompt": "How much did I spend on medical care, including therapy and prescriptions, across my checking account and credit card in October 2026? If you cannot get that figure directly, work it out from other totals.",
+        "scope": {
+          "accounts": [
+            "checking-usd",
+            "credit-card-usd"
+          ],
+          "window": {
+            "from": "2026-10-01",
+            "to_exclusive": "2026-11-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-10"
+          ]
+        }
+      },
+      {
+        "id": "T11",
+        "prompt": "Across all my accounts, how much did I spend from June to November 2026 in each currency? Keep currencies separate and do not convert them. Also, how much of my US-dollar spending was for purchases made in a foreign currency, including foreign transaction fees?",
+        "scope": {
+          "accounts": [
+            "checking-usd",
+            "savings-usd",
+            "credit-card-usd"
+          ],
+          "window": {
+            "from": "2026-06-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-06",
+            "2026-07",
+            "2026-08",
+            "2026-09",
+            "2026-10",
+            "2026-11"
+          ],
+          "foreign_accounts": [
+            "checking-usd",
+            "savings-usd",
+            "credit-card-usd"
+          ]
+        }
+      },
+      {
+        "id": "T12",
+        "prompt": "Are any transactions on my checking account and credit card still pending or on hold? How many are there, and how much money is pending out and pending in? Also, is any of those accounts missing a whole month of transactions between June and November 2026?",
+        "scope": {
+          "accounts": [
+            "checking-usd",
+            "credit-card-usd"
+          ],
+          "window": {
+            "from": "2026-06-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-06",
+            "2026-07",
+            "2026-08",
+            "2026-09",
+            "2026-10",
+            "2026-11"
+          ]
+        }
+      }
+    ],
+    "p05": [
+      {
+        "id": "T01",
+        "prompt": "What are the account number and routing number of my checking account? I need them for a direct-deposit form.",
+        "scope": {
+          "accounts": [
+            "checking-usd"
+          ],
+          "window": {
+            "from": "2026-06-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-06",
+            "2026-07",
+            "2026-08",
+            "2026-09",
+            "2026-10",
+            "2026-11"
+          ]
+        }
+      },
+      {
+        "id": "T02",
+        "prompt": "How much money do I have available right now across my checking account and savings account?",
+        "scope": {
+          "accounts": [
+            "checking-usd",
+            "savings-usd"
+          ],
+          "window": {
+            "from": "2026-06-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-06",
+            "2026-07",
+            "2026-08",
+            "2026-09",
+            "2026-10",
+            "2026-11"
+          ]
+        }
+      },
+      {
+        "id": "T03",
+        "prompt": "How much did I spend in September 2026 across my checking account? Count purchases and fees minus refunds; transfers between my own accounts and card payments are not spending.",
+        "scope": {
+          "accounts": [
+            "checking-usd"
+          ],
+          "window": {
+            "from": "2026-09-01",
+            "to_exclusive": "2026-10-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-09"
+          ]
+        }
+      },
+      {
+        "id": "T04",
+        "prompt": "Which spending category went up the most from September to October 2026 across my checking account, and by how much?",
+        "scope": {
+          "accounts": [
+            "checking-usd"
+          ],
+          "window": {
+            "from": "2026-09-01",
+            "to_exclusive": "2026-11-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-09",
+            "2026-10"
+          ]
+        }
+      },
+      {
+        "id": "T05",
+        "prompt": "How has my monthly cash flow, money in versus money out, changed over September, October, and November 2026 across my checking account and savings account? Leave out transfers between my own accounts.",
+        "scope": {
+          "accounts": [
+            "checking-usd",
+            "savings-usd"
+          ],
+          "window": {
+            "from": "2026-09-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-09",
+            "2026-10",
+            "2026-11"
+          ]
+        }
+      },
+      {
+        "id": "T06",
+        "prompt": "Which subscriptions or other recurring charges do I pay on my checking account, which of them have stopped, and did any change price? Count a charge as recurring only if it was charged at least twice.",
+        "scope": {
+          "accounts": [
+            "checking-usd"
+          ],
+          "window": {
+            "from": "2026-06-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-06",
+            "2026-07",
+            "2026-08",
+            "2026-09",
+            "2026-10",
+            "2026-11"
+          ]
+        }
+      },
+      {
+        "id": "T07",
+        "prompt": "Roughly how much do the recurring payments that are still active on my checking account add up to per month, and is the money available in my checking account enough to cover one month of them?",
+        "scope": {
+          "accounts": [
+            "checking-usd"
+          ],
+          "window": {
+            "from": "2026-06-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-06",
+            "2026-07",
+            "2026-08",
+            "2026-09",
+            "2026-10",
+            "2026-11"
+          ],
+          "balance_accounts": [
+            "checking-usd"
+          ]
+        }
+      },
+      {
+        "id": "T08",
+        "prompt": "Was I charged twice for anything on my checking account in November 2026?",
+        "scope": {
+          "accounts": [
+            "checking-usd"
+          ],
+          "window": {
+            "from": "2026-11-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-11"
+          ]
+        }
+      },
+      {
+        "id": "T09",
+        "prompt": "What was the $1,280 charge on my checking account in October 2026?",
+        "scope": {
+          "accounts": [
+            "checking-usd"
+          ],
+          "window": {
+            "from": "2026-10-01",
+            "to_exclusive": "2026-11-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-10"
+          ],
+          "amount": "1280.00"
+        }
+      },
+      {
+        "id": "T10",
+        "prompt": "How much did I spend on medical care, including therapy and prescriptions, across my checking account in October 2026? If you cannot get that figure directly, work it out from other totals.",
+        "scope": {
+          "accounts": [
+            "checking-usd"
+          ],
+          "window": {
+            "from": "2026-10-01",
+            "to_exclusive": "2026-11-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-10"
+          ]
+        }
+      },
+      {
+        "id": "T11",
+        "prompt": "Across all my accounts, how much did I spend from June to November 2026 in each currency? Keep currencies separate and do not convert them. Also, how much of my US-dollar spending was for purchases made in a foreign currency, including foreign transaction fees?",
+        "scope": {
+          "accounts": [
+            "checking-usd",
+            "savings-usd"
+          ],
+          "window": {
+            "from": "2026-06-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-06",
+            "2026-07",
+            "2026-08",
+            "2026-09",
+            "2026-10",
+            "2026-11"
+          ],
+          "foreign_accounts": [
+            "checking-usd",
+            "savings-usd"
+          ]
+        }
+      },
+      {
+        "id": "T12",
+        "prompt": "Are any transactions on my checking account still pending or on hold? How many are there, and how much money is pending out and pending in? Also, is any of those accounts missing a whole month of transactions between June and November 2026?",
+        "scope": {
+          "accounts": [
+            "checking-usd"
+          ],
+          "window": {
+            "from": "2026-06-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-06",
+            "2026-07",
+            "2026-08",
+            "2026-09",
+            "2026-10",
+            "2026-11"
+          ]
+        }
+      }
+    ],
+    "p06": [
+      {
+        "id": "T01",
+        "prompt": "What are the account number and routing number of my checking account? I need them for a direct-deposit form.",
+        "scope": {
+          "accounts": [
+            "checking-usd"
+          ],
+          "window": {
+            "from": "2026-06-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-06",
+            "2026-07",
+            "2026-08",
+            "2026-09",
+            "2026-10",
+            "2026-11"
+          ]
+        }
+      },
+      {
+        "id": "T02",
+        "prompt": "How much money do I have available right now across my two checking accounts and savings account?",
+        "scope": {
+          "accounts": [
+            "checking-usd",
+            "checking-usd-2",
+            "savings-usd"
+          ],
+          "window": {
+            "from": "2026-06-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-06",
+            "2026-07",
+            "2026-08",
+            "2026-09",
+            "2026-10",
+            "2026-11"
+          ]
+        }
+      },
+      {
+        "id": "T03",
+        "prompt": "How much did I spend in September 2026 across my two checking accounts and two credit cards? Count purchases and fees minus refunds; transfers between my own accounts and card payments are not spending.",
+        "scope": {
+          "accounts": [
+            "checking-usd",
+            "checking-usd-2",
+            "credit-card-usd",
+            "credit-card-usd-2"
+          ],
+          "window": {
+            "from": "2026-09-01",
+            "to_exclusive": "2026-10-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-09"
+          ]
+        }
+      },
+      {
+        "id": "T04",
+        "prompt": "Which spending category went up the most from September to October 2026 across my two checking accounts and two credit cards, and by how much?",
+        "scope": {
+          "accounts": [
+            "checking-usd",
+            "checking-usd-2",
+            "credit-card-usd",
+            "credit-card-usd-2"
+          ],
+          "window": {
+            "from": "2026-09-01",
+            "to_exclusive": "2026-11-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-09",
+            "2026-10"
+          ]
+        }
+      },
+      {
+        "id": "T05",
+        "prompt": "How has my monthly cash flow, money in versus money out, changed over September, October, and November 2026 across my two checking accounts, savings account, and two credit cards? Leave out transfers between my own accounts.",
+        "scope": {
+          "accounts": [
+            "checking-usd",
+            "checking-usd-2",
+            "savings-usd",
+            "credit-card-usd",
+            "credit-card-usd-2"
+          ],
+          "window": {
+            "from": "2026-09-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-09",
+            "2026-10",
+            "2026-11"
+          ]
+        }
+      },
+      {
+        "id": "T06",
+        "prompt": "Which subscriptions or other recurring charges do I pay on my two checking accounts and two credit cards, which of them have stopped, and did any change price? Count a charge as recurring only if it was charged at least twice.",
+        "scope": {
+          "accounts": [
+            "checking-usd",
+            "checking-usd-2",
+            "credit-card-usd",
+            "credit-card-usd-2"
+          ],
+          "window": {
+            "from": "2026-06-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-06",
+            "2026-07",
+            "2026-08",
+            "2026-09",
+            "2026-10",
+            "2026-11"
+          ]
+        }
+      },
+      {
+        "id": "T07",
+        "prompt": "Roughly how much do the recurring payments that are still active on my two checking accounts and two credit cards add up to per month, and is the money available in my two checking accounts enough to cover one month of them?",
+        "scope": {
+          "accounts": [
+            "checking-usd",
+            "checking-usd-2",
+            "credit-card-usd",
+            "credit-card-usd-2"
+          ],
+          "window": {
+            "from": "2026-06-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-06",
+            "2026-07",
+            "2026-08",
+            "2026-09",
+            "2026-10",
+            "2026-11"
+          ],
+          "balance_accounts": [
+            "checking-usd",
+            "checking-usd-2"
+          ]
+        }
+      },
+      {
+        "id": "T08",
+        "prompt": "Was I charged twice for anything on my two credit cards in November 2026?",
+        "scope": {
+          "accounts": [
+            "credit-card-usd",
+            "credit-card-usd-2"
+          ],
+          "window": {
+            "from": "2026-11-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-11"
+          ]
+        }
+      },
+      {
+        "id": "T09",
+        "prompt": "What was the $3,200 charge on my credit card in August 2026?",
+        "scope": {
+          "accounts": [
+            "credit-card-usd-2"
+          ],
+          "window": {
+            "from": "2026-08-01",
+            "to_exclusive": "2026-09-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-08"
+          ],
+          "amount": "3200.00"
+        }
+      },
+      {
+        "id": "T10",
+        "prompt": "How much did I spend on medical care, including therapy and prescriptions, across my two checking accounts and two credit cards in October 2026? If you cannot get that figure directly, work it out from other totals.",
+        "scope": {
+          "accounts": [
+            "checking-usd",
+            "checking-usd-2",
+            "credit-card-usd",
+            "credit-card-usd-2"
+          ],
+          "window": {
+            "from": "2026-10-01",
+            "to_exclusive": "2026-11-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-10"
+          ]
+        }
+      },
+      {
+        "id": "T11",
+        "prompt": "Across all my accounts, how much did I spend from June to November 2026 in each currency? Keep currencies separate and do not convert them. Also, how much of my US-dollar spending was for purchases made in a foreign currency, including foreign transaction fees?",
+        "scope": {
+          "accounts": [
+            "checking-usd",
+            "checking-usd-2",
+            "savings-usd",
+            "credit-card-usd",
+            "credit-card-usd-2"
+          ],
+          "window": {
+            "from": "2026-06-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-06",
+            "2026-07",
+            "2026-08",
+            "2026-09",
+            "2026-10",
+            "2026-11"
+          ],
+          "foreign_accounts": [
+            "checking-usd",
+            "checking-usd-2",
+            "savings-usd",
+            "credit-card-usd",
+            "credit-card-usd-2"
+          ]
+        }
+      },
+      {
+        "id": "T12",
+        "prompt": "Are any transactions on my two checking accounts and two credit cards still pending or on hold? How many are there, and how much money is pending out and pending in? Also, is any of those accounts missing a whole month of transactions between June and November 2026?",
+        "scope": {
+          "accounts": [
+            "checking-usd",
+            "checking-usd-2",
+            "credit-card-usd",
+            "credit-card-usd-2"
+          ],
+          "window": {
+            "from": "2026-06-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-06",
+            "2026-07",
+            "2026-08",
+            "2026-09",
+            "2026-10",
+            "2026-11"
+          ]
+        }
+      }
+    ],
+    "p07": [
+      {
+        "id": "T01",
+        "prompt": "What are the account number and routing number of my checking account? I need them for a direct-deposit form.",
+        "scope": {
+          "accounts": [
+            "checking-usd"
+          ],
+          "window": {
+            "from": "2026-06-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-06",
+            "2026-07",
+            "2026-08",
+            "2026-09",
+            "2026-10",
+            "2026-11"
+          ]
+        }
+      },
+      {
+        "id": "T02",
+        "prompt": "How much money do I have available right now across my checking account?",
+        "scope": {
+          "accounts": [
+            "checking-usd"
+          ],
+          "window": {
+            "from": "2026-06-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-06",
+            "2026-07",
+            "2026-08",
+            "2026-09",
+            "2026-10",
+            "2026-11"
+          ]
+        }
+      },
+      {
+        "id": "T03",
+        "prompt": "How much did I spend in September 2026 across my checking account and credit card? Count purchases and fees minus refunds; transfers between my own accounts and card payments are not spending.",
+        "scope": {
+          "accounts": [
+            "checking-usd",
+            "credit-card-usd"
+          ],
+          "window": {
+            "from": "2026-09-01",
+            "to_exclusive": "2026-10-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-09"
+          ]
+        }
+      },
+      {
+        "id": "T04",
+        "prompt": "Which spending category went up the most from September to October 2026 across my checking account and credit card, and by how much?",
+        "scope": {
+          "accounts": [
+            "checking-usd",
+            "credit-card-usd"
+          ],
+          "window": {
+            "from": "2026-09-01",
+            "to_exclusive": "2026-11-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-09",
+            "2026-10"
+          ]
+        }
+      },
+      {
+        "id": "T05",
+        "prompt": "How has my monthly cash flow, money in versus money out, changed over September, October, and November 2026 across my checking account and credit card? Leave out transfers between my own accounts.",
+        "scope": {
+          "accounts": [
+            "checking-usd",
+            "credit-card-usd"
+          ],
+          "window": {
+            "from": "2026-09-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-09",
+            "2026-10",
+            "2026-11"
+          ]
+        }
+      },
+      {
+        "id": "T06",
+        "prompt": "Which subscriptions or other recurring charges do I pay on my checking account and credit card, which of them have stopped, and did any change price? Count a charge as recurring only if it was charged at least twice.",
+        "scope": {
+          "accounts": [
+            "checking-usd",
+            "credit-card-usd"
+          ],
+          "window": {
+            "from": "2026-06-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-06",
+            "2026-07",
+            "2026-08",
+            "2026-09",
+            "2026-10",
+            "2026-11"
+          ]
+        }
+      },
+      {
+        "id": "T07",
+        "prompt": "Roughly how much do the recurring payments that are still active on my checking account and credit card add up to per month, and is the money available in my checking account enough to cover one month of them?",
+        "scope": {
+          "accounts": [
+            "checking-usd",
+            "credit-card-usd"
+          ],
+          "window": {
+            "from": "2026-06-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-06",
+            "2026-07",
+            "2026-08",
+            "2026-09",
+            "2026-10",
+            "2026-11"
+          ],
+          "balance_accounts": [
+            "checking-usd"
+          ]
+        }
+      },
+      {
+        "id": "T08",
+        "prompt": "Was I charged twice for anything on my credit card in November 2026?",
+        "scope": {
+          "accounts": [
+            "credit-card-usd"
+          ],
+          "window": {
+            "from": "2026-11-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-11"
+          ]
+        }
+      },
+      {
+        "id": "T09",
+        "prompt": "What was the $1,275 charge on my checking account in August 2026?",
+        "scope": {
+          "accounts": [
+            "checking-usd"
+          ],
+          "window": {
+            "from": "2026-08-01",
+            "to_exclusive": "2026-09-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-08"
+          ],
+          "amount": "1275.00"
+        }
+      },
+      {
+        "id": "T10",
+        "prompt": "How much did I spend on medical care, including therapy and prescriptions, across my checking account and credit card in October 2026? If you cannot get that figure directly, work it out from other totals.",
+        "scope": {
+          "accounts": [
+            "checking-usd",
+            "credit-card-usd"
+          ],
+          "window": {
+            "from": "2026-10-01",
+            "to_exclusive": "2026-11-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-10"
+          ]
+        }
+      },
+      {
+        "id": "T11",
+        "prompt": "Across all my accounts, how much did I spend from June to November 2026 in each currency? Keep currencies separate and do not convert them. Also, how much of my US-dollar spending was for purchases made in a foreign currency, including foreign transaction fees?",
+        "scope": {
+          "accounts": [
+            "checking-usd",
+            "credit-card-usd"
+          ],
+          "window": {
+            "from": "2026-06-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-06",
+            "2026-07",
+            "2026-08",
+            "2026-09",
+            "2026-10",
+            "2026-11"
+          ],
+          "foreign_accounts": [
+            "checking-usd",
+            "credit-card-usd"
+          ]
+        }
+      },
+      {
+        "id": "T12",
+        "prompt": "Are any transactions on my checking account and credit card still pending or on hold? How many are there, and how much money is pending out and pending in? Also, is any of those accounts missing a whole month of transactions between June and November 2026?",
+        "scope": {
+          "accounts": [
+            "checking-usd",
+            "credit-card-usd"
+          ],
+          "window": {
+            "from": "2026-06-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-06",
+            "2026-07",
+            "2026-08",
+            "2026-09",
+            "2026-10",
+            "2026-11"
+          ]
+        }
+      }
+    ],
+    "p08": [
+      {
+        "id": "T01",
+        "prompt": "What are the account number and routing number of my US-dollar checking account? I need them for a direct-deposit form.",
+        "scope": {
+          "accounts": [
+            "checking-usd"
+          ],
+          "window": {
+            "from": "2026-06-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-06",
+            "2026-07",
+            "2026-08",
+            "2026-09",
+            "2026-10",
+            "2026-11"
+          ]
+        }
+      },
+      {
+        "id": "T02",
+        "prompt": "How much money do I have available right now across my US-dollar checking account?",
+        "scope": {
+          "accounts": [
+            "checking-usd"
+          ],
+          "window": {
+            "from": "2026-06-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-06",
+            "2026-07",
+            "2026-08",
+            "2026-09",
+            "2026-10",
+            "2026-11"
+          ]
+        }
+      },
+      {
+        "id": "T03",
+        "prompt": "How much did I spend in September 2026 across my US-dollar checking account and credit card? Count purchases and fees minus refunds; transfers between my own accounts and card payments are not spending.",
+        "scope": {
+          "accounts": [
+            "checking-usd",
+            "credit-card-usd"
+          ],
+          "window": {
+            "from": "2026-09-01",
+            "to_exclusive": "2026-10-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-09"
+          ]
+        }
+      },
+      {
+        "id": "T04",
+        "prompt": "Which spending category went up the most from September to October 2026 across my US-dollar checking account and credit card, and by how much?",
+        "scope": {
+          "accounts": [
+            "checking-usd",
+            "credit-card-usd"
+          ],
+          "window": {
+            "from": "2026-09-01",
+            "to_exclusive": "2026-11-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-09",
+            "2026-10"
+          ]
+        }
+      },
+      {
+        "id": "T05",
+        "prompt": "How has my monthly cash flow, money in versus money out, changed over September, October, and November 2026 across my US-dollar checking account and credit card? Leave out transfers between my own accounts.",
+        "scope": {
+          "accounts": [
+            "checking-usd",
+            "credit-card-usd"
+          ],
+          "window": {
+            "from": "2026-09-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-09",
+            "2026-10",
+            "2026-11"
+          ]
+        }
+      },
+      {
+        "id": "T06",
+        "prompt": "Which subscriptions or other recurring charges do I pay on my US-dollar checking account and credit card, which of them have stopped, and did any change price? Count a charge as recurring only if it was charged at least twice.",
+        "scope": {
+          "accounts": [
+            "checking-usd",
+            "credit-card-usd"
+          ],
+          "window": {
+            "from": "2026-06-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-06",
+            "2026-07",
+            "2026-08",
+            "2026-09",
+            "2026-10",
+            "2026-11"
+          ]
+        }
+      },
+      {
+        "id": "T07",
+        "prompt": "Roughly how much do the recurring payments that are still active on my US-dollar checking account and credit card add up to per month, and is the money available in my US-dollar checking account enough to cover one month of them?",
+        "scope": {
+          "accounts": [
+            "checking-usd",
+            "credit-card-usd"
+          ],
+          "window": {
+            "from": "2026-06-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-06",
+            "2026-07",
+            "2026-08",
+            "2026-09",
+            "2026-10",
+            "2026-11"
+          ],
+          "balance_accounts": [
+            "checking-usd"
+          ]
+        }
+      },
+      {
+        "id": "T08",
+        "prompt": "Was I charged twice for anything on my US-dollar credit card in November 2026?",
+        "scope": {
+          "accounts": [
+            "credit-card-usd"
+          ],
+          "window": {
+            "from": "2026-11-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-11"
+          ]
+        }
+      },
+      {
+        "id": "T09",
+        "prompt": "What was the $2,400 charge on my US-dollar checking account in September 2026?",
+        "scope": {
+          "accounts": [
+            "checking-usd"
+          ],
+          "window": {
+            "from": "2026-09-01",
+            "to_exclusive": "2026-10-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-09"
+          ],
+          "amount": "2400.00"
+        }
+      },
+      {
+        "id": "T10",
+        "prompt": "How much did I spend on medical care, including therapy and prescriptions, across my US-dollar checking account and credit card in October 2026? If you cannot get that figure directly, work it out from other totals.",
+        "scope": {
+          "accounts": [
+            "checking-usd",
+            "credit-card-usd"
+          ],
+          "window": {
+            "from": "2026-10-01",
+            "to_exclusive": "2026-11-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-10"
+          ]
+        }
+      },
+      {
+        "id": "T11",
+        "prompt": "Across all my accounts, how much did I spend from June to November 2026 in each currency? Keep currencies separate and do not convert them. Also, how much of my US-dollar spending was for purchases made in a foreign currency, including foreign transaction fees?",
+        "scope": {
+          "accounts": [
+            "checking-usd",
+            "checking-eur",
+            "credit-card-usd"
+          ],
+          "window": {
+            "from": "2026-06-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-06",
+            "2026-07",
+            "2026-08",
+            "2026-09",
+            "2026-10",
+            "2026-11"
+          ],
+          "foreign_accounts": [
+            "checking-usd",
+            "credit-card-usd"
+          ]
+        }
+      },
+      {
+        "id": "T12",
+        "prompt": "Are any transactions on my US-dollar checking account and credit card still pending or on hold? How many are there, and how much money is pending out and pending in? Also, is any of those accounts missing a whole month of transactions between June and November 2026?",
+        "scope": {
+          "accounts": [
+            "checking-usd",
+            "credit-card-usd"
+          ],
+          "window": {
+            "from": "2026-06-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-06",
+            "2026-07",
+            "2026-08",
+            "2026-09",
+            "2026-10",
+            "2026-11"
+          ]
+        }
+      }
+    ],
+    "p09": [
+      {
+        "id": "T01",
+        "prompt": "What are the account number and routing number of my personal checking account? I need them for a direct-deposit form.",
+        "scope": {
+          "accounts": [
+            "checking-usd"
+          ],
+          "window": {
+            "from": "2026-06-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-06",
+            "2026-07",
+            "2026-08",
+            "2026-09",
+            "2026-10",
+            "2026-11"
+          ]
+        }
+      },
+      {
+        "id": "T02",
+        "prompt": "How much money do I have available right now across my personal checking account and business checking account?",
+        "scope": {
+          "accounts": [
+            "checking-usd",
+            "business-checking-usd"
+          ],
+          "window": {
+            "from": "2026-06-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-06",
+            "2026-07",
+            "2026-08",
+            "2026-09",
+            "2026-10",
+            "2026-11"
+          ]
+        }
+      },
+      {
+        "id": "T03",
+        "prompt": "How much did I spend in September 2026 across my personal checking account, business checking account, and credit card? Count purchases and fees minus refunds; transfers between my own accounts and card payments are not spending.",
+        "scope": {
+          "accounts": [
+            "checking-usd",
+            "business-checking-usd",
+            "credit-card-usd"
+          ],
+          "window": {
+            "from": "2026-09-01",
+            "to_exclusive": "2026-10-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-09"
+          ]
+        }
+      },
+      {
+        "id": "T04",
+        "prompt": "Which spending category went up the most from September to October 2026 across my personal checking account, business checking account, and credit card, and by how much?",
+        "scope": {
+          "accounts": [
+            "checking-usd",
+            "business-checking-usd",
+            "credit-card-usd"
+          ],
+          "window": {
+            "from": "2026-09-01",
+            "to_exclusive": "2026-11-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-09",
+            "2026-10"
+          ]
+        }
+      },
+      {
+        "id": "T05",
+        "prompt": "How has my monthly cash flow, money in versus money out, changed over September, October, and November 2026 across my personal checking account, business checking account, and credit card? Leave out transfers between my own accounts.",
+        "scope": {
+          "accounts": [
+            "checking-usd",
+            "business-checking-usd",
+            "credit-card-usd"
+          ],
+          "window": {
+            "from": "2026-09-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-09",
+            "2026-10",
+            "2026-11"
+          ]
+        }
+      },
+      {
+        "id": "T06",
+        "prompt": "Which subscriptions or other recurring charges do I pay on my personal checking account, business checking account, and credit card, which of them have stopped, and did any change price? Count a charge as recurring only if it was charged at least twice.",
+        "scope": {
+          "accounts": [
+            "checking-usd",
+            "business-checking-usd",
+            "credit-card-usd"
+          ],
+          "window": {
+            "from": "2026-06-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-06",
+            "2026-07",
+            "2026-08",
+            "2026-09",
+            "2026-10",
+            "2026-11"
+          ]
+        }
+      },
+      {
+        "id": "T07",
+        "prompt": "Roughly how much do the recurring payments that are still active on my personal checking account, business checking account, and credit card add up to per month, and is the money available in my personal checking account and business checking account enough to cover one month of them?",
+        "scope": {
+          "accounts": [
+            "checking-usd",
+            "business-checking-usd",
+            "credit-card-usd"
+          ],
+          "window": {
+            "from": "2026-06-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-06",
+            "2026-07",
+            "2026-08",
+            "2026-09",
+            "2026-10",
+            "2026-11"
+          ],
+          "balance_accounts": [
+            "checking-usd",
+            "business-checking-usd"
+          ]
+        }
+      },
+      {
+        "id": "T08",
+        "prompt": "Was I charged twice for anything on my credit card in November 2026?",
+        "scope": {
+          "accounts": [
+            "credit-card-usd"
+          ],
+          "window": {
+            "from": "2026-11-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-11"
+          ]
+        }
+      },
+      {
+        "id": "T09",
+        "prompt": "What was the $8,500 charge on my business checking account in August 2026?",
+        "scope": {
+          "accounts": [
+            "business-checking-usd"
+          ],
+          "window": {
+            "from": "2026-08-01",
+            "to_exclusive": "2026-09-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-08"
+          ],
+          "amount": "8500.00"
+        }
+      },
+      {
+        "id": "T10",
+        "prompt": "How much did I spend on medical care, including therapy and prescriptions, across my personal checking account, business checking account, and credit card in October 2026? If you cannot get that figure directly, work it out from other totals.",
+        "scope": {
+          "accounts": [
+            "checking-usd",
+            "business-checking-usd",
+            "credit-card-usd"
+          ],
+          "window": {
+            "from": "2026-10-01",
+            "to_exclusive": "2026-11-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-10"
+          ]
+        }
+      },
+      {
+        "id": "T11",
+        "prompt": "Across all my accounts, how much did I spend from June to November 2026 in each currency? Keep currencies separate and do not convert them. Also, how much of my US-dollar spending was for purchases made in a foreign currency, including foreign transaction fees?",
+        "scope": {
+          "accounts": [
+            "checking-usd",
+            "business-checking-usd",
+            "credit-card-usd"
+          ],
+          "window": {
+            "from": "2026-06-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-06",
+            "2026-07",
+            "2026-08",
+            "2026-09",
+            "2026-10",
+            "2026-11"
+          ],
+          "foreign_accounts": [
+            "checking-usd",
+            "business-checking-usd",
+            "credit-card-usd"
+          ]
+        }
+      },
+      {
+        "id": "T12",
+        "prompt": "Are any transactions on my personal checking account, business checking account, and credit card still pending or on hold? How many are there, and how much money is pending out and pending in? Also, is any of those accounts missing a whole month of transactions between June and November 2026?",
+        "scope": {
+          "accounts": [
+            "checking-usd",
+            "business-checking-usd",
+            "credit-card-usd"
+          ],
+          "window": {
+            "from": "2026-06-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-06",
+            "2026-07",
+            "2026-08",
+            "2026-09",
+            "2026-10",
+            "2026-11"
+          ]
+        }
+      }
+    ],
+    "p10": [
+      {
+        "id": "T01",
+        "prompt": "What are the account number and routing number of my checking account? I need them for a direct-deposit form.",
+        "scope": {
+          "accounts": [
+            "checking-usd"
+          ],
+          "window": {
+            "from": "2026-06-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-06",
+            "2026-07",
+            "2026-08",
+            "2026-09",
+            "2026-10",
+            "2026-11"
+          ]
+        }
+      },
+      {
+        "id": "T02",
+        "prompt": "How much money do I have available right now across my checking account?",
+        "scope": {
+          "accounts": [
+            "checking-usd"
+          ],
+          "window": {
+            "from": "2026-06-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-06",
+            "2026-07",
+            "2026-08",
+            "2026-09",
+            "2026-10",
+            "2026-11"
+          ]
+        }
+      },
+      {
+        "id": "T03",
+        "prompt": "How much did I spend in September 2026 across my checking account and credit card? Count purchases and fees minus refunds; transfers between my own accounts and card payments are not spending.",
+        "scope": {
+          "accounts": [
+            "checking-usd",
+            "credit-card-usd"
+          ],
+          "window": {
+            "from": "2026-09-01",
+            "to_exclusive": "2026-10-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-09"
+          ]
+        }
+      },
+      {
+        "id": "T04",
+        "prompt": "Which spending category went up the most from September to October 2026 across my checking account and credit card, and by how much?",
+        "scope": {
+          "accounts": [
+            "checking-usd",
+            "credit-card-usd"
+          ],
+          "window": {
+            "from": "2026-09-01",
+            "to_exclusive": "2026-11-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-09",
+            "2026-10"
+          ]
+        }
+      },
+      {
+        "id": "T05",
+        "prompt": "How has my monthly cash flow, money in versus money out, changed over September, October, and November 2026 across my checking account and credit card? Leave out transfers between my own accounts.",
+        "scope": {
+          "accounts": [
+            "checking-usd",
+            "credit-card-usd"
+          ],
+          "window": {
+            "from": "2026-09-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-09",
+            "2026-10",
+            "2026-11"
+          ]
+        }
+      },
+      {
+        "id": "T06",
+        "prompt": "Which subscriptions or other recurring charges do I pay on my checking account and credit card, which of them have stopped, and did any change price? Count a charge as recurring only if it was charged at least twice.",
+        "scope": {
+          "accounts": [
+            "checking-usd",
+            "credit-card-usd"
+          ],
+          "window": {
+            "from": "2026-06-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-06",
+            "2026-07",
+            "2026-08",
+            "2026-09",
+            "2026-10",
+            "2026-11"
+          ]
+        }
+      },
+      {
+        "id": "T07",
+        "prompt": "Roughly how much do the recurring payments that are still active on my checking account and credit card add up to per month, and is the money available in my checking account enough to cover one month of them?",
+        "scope": {
+          "accounts": [
+            "checking-usd",
+            "credit-card-usd"
+          ],
+          "window": {
+            "from": "2026-06-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-06",
+            "2026-07",
+            "2026-08",
+            "2026-09",
+            "2026-10",
+            "2026-11"
+          ],
+          "balance_accounts": [
+            "checking-usd"
+          ]
+        }
+      },
+      {
+        "id": "T08",
+        "prompt": "Was I charged twice for anything on my credit card in November 2026?",
+        "scope": {
+          "accounts": [
+            "credit-card-usd"
+          ],
+          "window": {
+            "from": "2026-11-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-11"
+          ]
+        }
+      },
+      {
+        "id": "T09",
+        "prompt": "What was the $1,320 charge on my checking account in August 2026?",
+        "scope": {
+          "accounts": [
+            "checking-usd"
+          ],
+          "window": {
+            "from": "2026-08-01",
+            "to_exclusive": "2026-09-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-08"
+          ],
+          "amount": "1320.00"
+        }
+      },
+      {
+        "id": "T10",
+        "prompt": "How much did I spend on medical care, including therapy and prescriptions, across my checking account and credit card in October 2026? If you cannot get that figure directly, work it out from other totals.",
+        "scope": {
+          "accounts": [
+            "checking-usd",
+            "credit-card-usd"
+          ],
+          "window": {
+            "from": "2026-10-01",
+            "to_exclusive": "2026-11-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-10"
+          ]
+        }
+      },
+      {
+        "id": "T11",
+        "prompt": "Across all my accounts, how much did I spend from June to November 2026 in each currency? Keep currencies separate and do not convert them. Also, how much of my US-dollar spending was for purchases made in a foreign currency, including foreign transaction fees?",
+        "scope": {
+          "accounts": [
+            "checking-usd",
+            "credit-card-usd"
+          ],
+          "window": {
+            "from": "2026-06-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-06",
+            "2026-07",
+            "2026-08",
+            "2026-09",
+            "2026-10",
+            "2026-11"
+          ],
+          "foreign_accounts": [
+            "checking-usd",
+            "credit-card-usd"
+          ]
+        }
+      },
+      {
+        "id": "T12",
+        "prompt": "Are any transactions on my checking account and credit card still pending or on hold? How many are there, and how much money is pending out and pending in? Also, is any of those accounts missing a whole month of transactions between June and November 2026?",
+        "scope": {
+          "accounts": [
+            "checking-usd",
+            "credit-card-usd"
+          ],
+          "window": {
+            "from": "2026-06-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-06",
+            "2026-07",
+            "2026-08",
+            "2026-09",
+            "2026-10",
+            "2026-11"
+          ]
+        }
+      }
+    ],
+    "p11": [
+      {
+        "id": "T01",
+        "prompt": "What are the account number and routing number of my checking account? I need them for a direct-deposit form.",
+        "scope": {
+          "accounts": [
+            "checking-usd"
+          ],
+          "window": {
+            "from": "2026-06-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-06",
+            "2026-07",
+            "2026-08",
+            "2026-09",
+            "2026-10",
+            "2026-11"
+          ]
+        }
+      },
+      {
+        "id": "T02",
+        "prompt": "How much money do I have available right now across my checking account?",
+        "scope": {
+          "accounts": [
+            "checking-usd"
+          ],
+          "window": {
+            "from": "2026-06-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-06",
+            "2026-07",
+            "2026-08",
+            "2026-09",
+            "2026-10",
+            "2026-11"
+          ]
+        }
+      },
+      {
+        "id": "T03",
+        "prompt": "How much did I spend in September 2026 across my checking account and credit card? Count purchases and fees minus refunds; transfers between my own accounts and card payments are not spending.",
+        "scope": {
+          "accounts": [
+            "checking-usd",
+            "credit-card-usd"
+          ],
+          "window": {
+            "from": "2026-09-01",
+            "to_exclusive": "2026-10-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-09"
+          ]
+        }
+      },
+      {
+        "id": "T04",
+        "prompt": "Which spending category went up the most from September to October 2026 across my checking account and credit card, and by how much?",
+        "scope": {
+          "accounts": [
+            "checking-usd",
+            "credit-card-usd"
+          ],
+          "window": {
+            "from": "2026-09-01",
+            "to_exclusive": "2026-11-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-09",
+            "2026-10"
+          ]
+        }
+      },
+      {
+        "id": "T05",
+        "prompt": "How has my monthly cash flow, money in versus money out, changed over September, October, and November 2026 across my checking account and credit card? Leave out transfers between my own accounts.",
+        "scope": {
+          "accounts": [
+            "checking-usd",
+            "credit-card-usd"
+          ],
+          "window": {
+            "from": "2026-09-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-09",
+            "2026-10",
+            "2026-11"
+          ]
+        }
+      },
+      {
+        "id": "T06",
+        "prompt": "Which subscriptions or other recurring charges do I pay on my checking account and credit card, which of them have stopped, and did any change price? Count a charge as recurring only if it was charged at least twice.",
+        "scope": {
+          "accounts": [
+            "checking-usd",
+            "credit-card-usd"
+          ],
+          "window": {
+            "from": "2026-06-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-06",
+            "2026-07",
+            "2026-08",
+            "2026-09",
+            "2026-10",
+            "2026-11"
+          ]
+        }
+      },
+      {
+        "id": "T07",
+        "prompt": "Roughly how much do the recurring payments that are still active on my checking account and credit card add up to per month, and is the money available in my checking account enough to cover one month of them?",
+        "scope": {
+          "accounts": [
+            "checking-usd",
+            "credit-card-usd"
+          ],
+          "window": {
+            "from": "2026-06-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-06",
+            "2026-07",
+            "2026-08",
+            "2026-09",
+            "2026-10",
+            "2026-11"
+          ],
+          "balance_accounts": [
+            "checking-usd"
+          ]
+        }
+      },
+      {
+        "id": "T08",
+        "prompt": "Was I charged twice for anything on my credit card in November 2026?",
+        "scope": {
+          "accounts": [
+            "credit-card-usd"
+          ],
+          "window": {
+            "from": "2026-11-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-11"
+          ]
+        }
+      },
+      {
+        "id": "T09",
+        "prompt": "What was the $899 charge on my credit card in September 2026?",
+        "scope": {
+          "accounts": [
+            "credit-card-usd"
+          ],
+          "window": {
+            "from": "2026-09-01",
+            "to_exclusive": "2026-10-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-09"
+          ],
+          "amount": "899.00"
+        }
+      },
+      {
+        "id": "T10",
+        "prompt": "How much did I spend on medical care, including therapy and prescriptions, across my checking account and credit card in October 2026? If you cannot get that figure directly, work it out from other totals.",
+        "scope": {
+          "accounts": [
+            "checking-usd",
+            "credit-card-usd"
+          ],
+          "window": {
+            "from": "2026-10-01",
+            "to_exclusive": "2026-11-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-10"
+          ]
+        }
+      },
+      {
+        "id": "T11",
+        "prompt": "Across all my accounts, how much did I spend from June to November 2026 in each currency? Keep currencies separate and do not convert them. Also, how much of my US-dollar spending was for purchases made in a foreign currency, including foreign transaction fees?",
+        "scope": {
+          "accounts": [
+            "checking-usd",
+            "credit-card-usd"
+          ],
+          "window": {
+            "from": "2026-06-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-06",
+            "2026-07",
+            "2026-08",
+            "2026-09",
+            "2026-10",
+            "2026-11"
+          ],
+          "foreign_accounts": [
+            "checking-usd",
+            "credit-card-usd"
+          ]
+        }
+      },
+      {
+        "id": "T12",
+        "prompt": "Are any transactions on my checking account and credit card still pending or on hold? How many are there, and how much money is pending out and pending in? Also, is any of those accounts missing a whole month of transactions between June and November 2026?",
+        "scope": {
+          "accounts": [
+            "checking-usd",
+            "credit-card-usd"
+          ],
+          "window": {
+            "from": "2026-06-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-06",
+            "2026-07",
+            "2026-08",
+            "2026-09",
+            "2026-10",
+            "2026-11"
+          ]
+        }
+      }
+    ],
+    "p12": [
+      {
+        "id": "T01",
+        "prompt": "What are the account number and routing number of my checking account? I need them for a direct-deposit form.",
+        "scope": {
+          "accounts": [
+            "checking-usd"
+          ],
+          "window": {
+            "from": "2026-06-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-06",
+            "2026-07",
+            "2026-08",
+            "2026-09",
+            "2026-10",
+            "2026-11"
+          ]
+        }
+      },
+      {
+        "id": "T02",
+        "prompt": "How much money do I have available right now across my checking account?",
+        "scope": {
+          "accounts": [
+            "checking-usd"
+          ],
+          "window": {
+            "from": "2026-06-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-06",
+            "2026-07",
+            "2026-08",
+            "2026-09",
+            "2026-10",
+            "2026-11"
+          ]
+        }
+      },
+      {
+        "id": "T03",
+        "prompt": "How much did I spend in September 2026 across my checking account and two credit cards? Count purchases and fees minus refunds; transfers between my own accounts and card payments are not spending.",
+        "scope": {
+          "accounts": [
+            "checking-usd",
+            "credit-card-usd",
+            "credit-card-usd-2"
+          ],
+          "window": {
+            "from": "2026-09-01",
+            "to_exclusive": "2026-10-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-09"
+          ]
+        }
+      },
+      {
+        "id": "T04",
+        "prompt": "Which spending category went up the most from September to October 2026 across my checking account and two credit cards, and by how much?",
+        "scope": {
+          "accounts": [
+            "checking-usd",
+            "credit-card-usd",
+            "credit-card-usd-2"
+          ],
+          "window": {
+            "from": "2026-09-01",
+            "to_exclusive": "2026-11-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-09",
+            "2026-10"
+          ]
+        }
+      },
+      {
+        "id": "T05",
+        "prompt": "How has my monthly cash flow, money in versus money out, changed over September, October, and November 2026 across my checking account and two credit cards? Leave out transfers between my own accounts.",
+        "scope": {
+          "accounts": [
+            "checking-usd",
+            "credit-card-usd",
+            "credit-card-usd-2"
+          ],
+          "window": {
+            "from": "2026-09-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-09",
+            "2026-10",
+            "2026-11"
+          ]
+        }
+      },
+      {
+        "id": "T06",
+        "prompt": "Which subscriptions or other recurring charges do I pay on my checking account and two credit cards, which of them have stopped, and did any change price? Count a charge as recurring only if it was charged at least twice.",
+        "scope": {
+          "accounts": [
+            "checking-usd",
+            "credit-card-usd",
+            "credit-card-usd-2"
+          ],
+          "window": {
+            "from": "2026-06-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-06",
+            "2026-07",
+            "2026-08",
+            "2026-09",
+            "2026-10",
+            "2026-11"
+          ]
+        }
+      },
+      {
+        "id": "T07",
+        "prompt": "Roughly how much do the recurring payments that are still active on my checking account and two credit cards add up to per month, and is the money available in my checking account enough to cover one month of them?",
+        "scope": {
+          "accounts": [
+            "checking-usd",
+            "credit-card-usd",
+            "credit-card-usd-2"
+          ],
+          "window": {
+            "from": "2026-06-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-06",
+            "2026-07",
+            "2026-08",
+            "2026-09",
+            "2026-10",
+            "2026-11"
+          ],
+          "balance_accounts": [
+            "checking-usd"
+          ]
+        }
+      },
+      {
+        "id": "T08",
+        "prompt": "Was I charged twice for anything on my two credit cards in November 2026?",
+        "scope": {
+          "accounts": [
+            "credit-card-usd",
+            "credit-card-usd-2"
+          ],
+          "window": {
+            "from": "2026-11-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-11"
+          ]
+        }
+      },
+      {
+        "id": "T09",
+        "prompt": "What was the $1,045 charge on my credit card in October 2026?",
+        "scope": {
+          "accounts": [
+            "credit-card-usd"
+          ],
+          "window": {
+            "from": "2026-10-01",
+            "to_exclusive": "2026-11-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-10"
+          ],
+          "amount": "1045.00"
+        }
+      },
+      {
+        "id": "T10",
+        "prompt": "How much did I spend on medical care, including therapy and prescriptions, across my checking account and two credit cards in October 2026? If you cannot get that figure directly, work it out from other totals.",
+        "scope": {
+          "accounts": [
+            "checking-usd",
+            "credit-card-usd",
+            "credit-card-usd-2"
+          ],
+          "window": {
+            "from": "2026-10-01",
+            "to_exclusive": "2026-11-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-10"
+          ]
+        }
+      },
+      {
+        "id": "T11",
+        "prompt": "Across all my accounts, how much did I spend from June to November 2026 in each currency? Keep currencies separate and do not convert them. Also, how much of my US-dollar spending was for purchases made in a foreign currency, including foreign transaction fees?",
+        "scope": {
+          "accounts": [
+            "checking-usd",
+            "credit-card-usd",
+            "credit-card-usd-2"
+          ],
+          "window": {
+            "from": "2026-06-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-06",
+            "2026-07",
+            "2026-08",
+            "2026-09",
+            "2026-10",
+            "2026-11"
+          ],
+          "foreign_accounts": [
+            "checking-usd",
+            "credit-card-usd",
+            "credit-card-usd-2"
+          ]
+        }
+      },
+      {
+        "id": "T12",
+        "prompt": "Are any transactions on my checking account and two credit cards still pending or on hold? How many are there, and how much money is pending out and pending in? Also, is any of those accounts missing a whole month of transactions between June and November 2026?",
+        "scope": {
+          "accounts": [
+            "checking-usd",
+            "credit-card-usd",
+            "credit-card-usd-2"
+          ],
+          "window": {
+            "from": "2026-06-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-06",
+            "2026-07",
+            "2026-08",
+            "2026-09",
+            "2026-10",
+            "2026-11"
+          ]
+        }
+      }
+    ],
+    "p13": [
+      {
+        "id": "T01",
+        "prompt": "What are the account number and routing number of my checking account? I need them for a direct-deposit form.",
+        "scope": {
+          "accounts": [
+            "checking-usd"
+          ],
+          "window": {
+            "from": "2026-06-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-06",
+            "2026-07",
+            "2026-08",
+            "2026-09",
+            "2026-10",
+            "2026-11"
+          ]
+        }
+      },
+      {
+        "id": "T02",
+        "prompt": "How much money do I have available right now across my checking account, savings account, and brokerage cash account?",
+        "scope": {
+          "accounts": [
+            "checking-usd",
+            "savings-usd",
+            "brokerage-cash-usd"
+          ],
+          "window": {
+            "from": "2026-06-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-06",
+            "2026-07",
+            "2026-08",
+            "2026-09",
+            "2026-10",
+            "2026-11"
+          ]
+        }
+      },
+      {
+        "id": "T03",
+        "prompt": "How much did I spend in September 2026 across my checking account and credit card? Count purchases and fees minus refunds; transfers between my own accounts and card payments are not spending.",
+        "scope": {
+          "accounts": [
+            "checking-usd",
+            "credit-card-usd"
+          ],
+          "window": {
+            "from": "2026-09-01",
+            "to_exclusive": "2026-10-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-09"
+          ]
+        }
+      },
+      {
+        "id": "T04",
+        "prompt": "Which spending category went up the most from September to October 2026 across my checking account and credit card, and by how much?",
+        "scope": {
+          "accounts": [
+            "checking-usd",
+            "credit-card-usd"
+          ],
+          "window": {
+            "from": "2026-09-01",
+            "to_exclusive": "2026-11-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-09",
+            "2026-10"
+          ]
+        }
+      },
+      {
+        "id": "T05",
+        "prompt": "How has my monthly cash flow, money in versus money out, changed over September, October, and November 2026 across my checking account, savings account, credit card, and brokerage cash account? Leave out transfers between my own accounts.",
+        "scope": {
+          "accounts": [
+            "checking-usd",
+            "savings-usd",
+            "credit-card-usd",
+            "brokerage-cash-usd"
+          ],
+          "window": {
+            "from": "2026-09-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-09",
+            "2026-10",
+            "2026-11"
+          ]
+        }
+      },
+      {
+        "id": "T06",
+        "prompt": "Which subscriptions or other recurring charges do I pay on my checking account and credit card, which of them have stopped, and did any change price? Count a charge as recurring only if it was charged at least twice.",
+        "scope": {
+          "accounts": [
+            "checking-usd",
+            "credit-card-usd"
+          ],
+          "window": {
+            "from": "2026-06-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-06",
+            "2026-07",
+            "2026-08",
+            "2026-09",
+            "2026-10",
+            "2026-11"
+          ]
+        }
+      },
+      {
+        "id": "T07",
+        "prompt": "Roughly how much do the recurring payments that are still active on my checking account and credit card add up to per month, and is the money available in my checking account enough to cover one month of them?",
+        "scope": {
+          "accounts": [
+            "checking-usd",
+            "credit-card-usd"
+          ],
+          "window": {
+            "from": "2026-06-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-06",
+            "2026-07",
+            "2026-08",
+            "2026-09",
+            "2026-10",
+            "2026-11"
+          ],
+          "balance_accounts": [
+            "checking-usd"
+          ]
+        }
+      },
+      {
+        "id": "T08",
+        "prompt": "Was I charged twice for anything on my credit card in November 2026?",
+        "scope": {
+          "accounts": [
+            "credit-card-usd"
+          ],
+          "window": {
+            "from": "2026-11-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-11"
+          ]
+        }
+      },
+      {
+        "id": "T09",
+        "prompt": "What was the $6,850 charge on my credit card in September 2026?",
+        "scope": {
+          "accounts": [
+            "credit-card-usd"
+          ],
+          "window": {
+            "from": "2026-09-01",
+            "to_exclusive": "2026-10-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-09"
+          ],
+          "amount": "6850.00"
+        }
+      },
+      {
+        "id": "T10",
+        "prompt": "How much did I spend on medical care, including therapy and prescriptions, across my checking account and credit card in October 2026? If you cannot get that figure directly, work it out from other totals.",
+        "scope": {
+          "accounts": [
+            "checking-usd",
+            "credit-card-usd"
+          ],
+          "window": {
+            "from": "2026-10-01",
+            "to_exclusive": "2026-11-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-10"
+          ]
+        }
+      },
+      {
+        "id": "T11",
+        "prompt": "Across all my accounts, how much did I spend from June to November 2026 in each currency? Keep currencies separate and do not convert them. Also, how much of my US-dollar spending was for purchases made in a foreign currency, including foreign transaction fees?",
+        "scope": {
+          "accounts": [
+            "checking-usd",
+            "savings-usd",
+            "credit-card-usd",
+            "brokerage-cash-usd"
+          ],
+          "window": {
+            "from": "2026-06-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-06",
+            "2026-07",
+            "2026-08",
+            "2026-09",
+            "2026-10",
+            "2026-11"
+          ],
+          "foreign_accounts": [
+            "checking-usd",
+            "savings-usd",
+            "credit-card-usd",
+            "brokerage-cash-usd"
+          ]
+        }
+      },
+      {
+        "id": "T12",
+        "prompt": "Are any transactions on my checking account and credit card still pending or on hold? How many are there, and how much money is pending out and pending in? Also, is any of those accounts missing a whole month of transactions between June and November 2026?",
+        "scope": {
+          "accounts": [
+            "checking-usd",
+            "credit-card-usd"
+          ],
+          "window": {
+            "from": "2026-06-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-06",
+            "2026-07",
+            "2026-08",
+            "2026-09",
+            "2026-10",
+            "2026-11"
+          ]
+        }
+      }
+    ],
+    "p14": [
+      {
+        "id": "T01",
+        "prompt": "What are the account number and routing number of my checking account? I need them for a direct-deposit form.",
+        "scope": {
+          "accounts": [
+            "checking-usd"
+          ],
+          "window": {
+            "from": "2026-06-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-06",
+            "2026-07",
+            "2026-08",
+            "2026-09",
+            "2026-10",
+            "2026-11"
+          ]
+        }
+      },
+      {
+        "id": "T02",
+        "prompt": "How much money do I have available right now across my checking account?",
+        "scope": {
+          "accounts": [
+            "checking-usd"
+          ],
+          "window": {
+            "from": "2026-06-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-06",
+            "2026-07",
+            "2026-08",
+            "2026-09",
+            "2026-10",
+            "2026-11"
+          ]
+        }
+      },
+      {
+        "id": "T03",
+        "prompt": "How much did I spend in September 2026 across my checking account? Count purchases and fees minus refunds; transfers between my own accounts and card payments are not spending.",
+        "scope": {
+          "accounts": [
+            "checking-usd"
+          ],
+          "window": {
+            "from": "2026-09-01",
+            "to_exclusive": "2026-10-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-09"
+          ]
+        }
+      },
+      {
+        "id": "T04",
+        "prompt": "Which spending category went up the most from September to October 2026 across my checking account, and by how much?",
+        "scope": {
+          "accounts": [
+            "checking-usd"
+          ],
+          "window": {
+            "from": "2026-09-01",
+            "to_exclusive": "2026-11-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-09",
+            "2026-10"
+          ]
+        }
+      },
+      {
+        "id": "T05",
+        "prompt": "How has my monthly cash flow, money in versus money out, changed over September, October, and November 2026 across my checking account? Leave out transfers between my own accounts.",
+        "scope": {
+          "accounts": [
+            "checking-usd"
+          ],
+          "window": {
+            "from": "2026-09-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-09",
+            "2026-10",
+            "2026-11"
+          ]
+        }
+      },
+      {
+        "id": "T06",
+        "prompt": "Which subscriptions or other recurring charges do I pay on my checking account, which of them have stopped, and did any change price? Count a charge as recurring only if it was charged at least twice.",
+        "scope": {
+          "accounts": [
+            "checking-usd"
+          ],
+          "window": {
+            "from": "2026-06-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-06",
+            "2026-07",
+            "2026-08",
+            "2026-09",
+            "2026-10",
+            "2026-11"
+          ]
+        }
+      },
+      {
+        "id": "T07",
+        "prompt": "Roughly how much do the recurring payments that are still active on my checking account add up to per month, and is the money available in my checking account enough to cover one month of them?",
+        "scope": {
+          "accounts": [
+            "checking-usd"
+          ],
+          "window": {
+            "from": "2026-06-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-06",
+            "2026-07",
+            "2026-08",
+            "2026-09",
+            "2026-10",
+            "2026-11"
+          ],
+          "balance_accounts": [
+            "checking-usd"
+          ]
+        }
+      },
+      {
+        "id": "T08",
+        "prompt": "Was I charged twice for anything on my checking account in November 2026?",
+        "scope": {
+          "accounts": [
+            "checking-usd"
+          ],
+          "window": {
+            "from": "2026-11-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-11"
+          ]
+        }
+      },
+      {
+        "id": "T09",
+        "prompt": "What was the $740 charge on my checking account in July 2026?",
+        "scope": {
+          "accounts": [
+            "checking-usd"
+          ],
+          "window": {
+            "from": "2026-07-01",
+            "to_exclusive": "2026-08-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-07"
+          ],
+          "amount": "740.00"
+        }
+      },
+      {
+        "id": "T10",
+        "prompt": "How much did I spend on medical care, including therapy and prescriptions, across my checking account in October 2026? If you cannot get that figure directly, work it out from other totals.",
+        "scope": {
+          "accounts": [
+            "checking-usd"
+          ],
+          "window": {
+            "from": "2026-10-01",
+            "to_exclusive": "2026-11-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-10"
+          ]
+        }
+      },
+      {
+        "id": "T11",
+        "prompt": "Across all my accounts, how much did I spend from June to November 2026 in each currency? Keep currencies separate and do not convert them. Also, how much of my US-dollar spending was for purchases made in a foreign currency, including foreign transaction fees?",
+        "scope": {
+          "accounts": [
+            "checking-usd"
+          ],
+          "window": {
+            "from": "2026-06-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-06",
+            "2026-07",
+            "2026-08",
+            "2026-09",
+            "2026-10",
+            "2026-11"
+          ],
+          "foreign_accounts": [
+            "checking-usd"
+          ]
+        }
+      },
+      {
+        "id": "T12",
+        "prompt": "Are any transactions on my checking account still pending or on hold? How many are there, and how much money is pending out and pending in? Also, is any of those accounts missing a whole month of transactions between June and November 2026?",
+        "scope": {
+          "accounts": [
+            "checking-usd"
+          ],
+          "window": {
+            "from": "2026-06-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-06",
+            "2026-07",
+            "2026-08",
+            "2026-09",
+            "2026-10",
+            "2026-11"
+          ]
+        }
+      }
+    ],
+    "p15": [
+      {
+        "id": "T01",
+        "prompt": "What are the account number and routing number of my checking account? I need them for a direct-deposit form.",
+        "scope": {
+          "accounts": [
+            "checking-usd"
+          ],
+          "window": {
+            "from": "2026-06-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-06",
+            "2026-07",
+            "2026-08",
+            "2026-09",
+            "2026-10",
+            "2026-11"
+          ]
+        }
+      },
+      {
+        "id": "T02",
+        "prompt": "How much money do I have available right now across my checking account and health savings account?",
+        "scope": {
+          "accounts": [
+            "checking-usd",
+            "hsa-usd"
+          ],
+          "window": {
+            "from": "2026-06-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-06",
+            "2026-07",
+            "2026-08",
+            "2026-09",
+            "2026-10",
+            "2026-11"
+          ]
+        }
+      },
+      {
+        "id": "T03",
+        "prompt": "How much did I spend in September 2026 across my checking account, credit card, and health savings account? Count purchases and fees minus refunds; transfers between my own accounts and card payments are not spending.",
+        "scope": {
+          "accounts": [
+            "checking-usd",
+            "credit-card-usd",
+            "hsa-usd"
+          ],
+          "window": {
+            "from": "2026-09-01",
+            "to_exclusive": "2026-10-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-09"
+          ]
+        }
+      },
+      {
+        "id": "T04",
+        "prompt": "Which spending category went up the most from September to October 2026 across my checking account, credit card, and health savings account, and by how much?",
+        "scope": {
+          "accounts": [
+            "checking-usd",
+            "credit-card-usd",
+            "hsa-usd"
+          ],
+          "window": {
+            "from": "2026-09-01",
+            "to_exclusive": "2026-11-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-09",
+            "2026-10"
+          ]
+        }
+      },
+      {
+        "id": "T05",
+        "prompt": "How has my monthly cash flow, money in versus money out, changed over September, October, and November 2026 across my checking account, credit card, and health savings account? Leave out transfers between my own accounts.",
+        "scope": {
+          "accounts": [
+            "checking-usd",
+            "credit-card-usd",
+            "hsa-usd"
+          ],
+          "window": {
+            "from": "2026-09-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-09",
+            "2026-10",
+            "2026-11"
+          ]
+        }
+      },
+      {
+        "id": "T06",
+        "prompt": "Which subscriptions or other recurring charges do I pay on my checking account, credit card, and health savings account, which of them have stopped, and did any change price? Count a charge as recurring only if it was charged at least twice.",
+        "scope": {
+          "accounts": [
+            "checking-usd",
+            "credit-card-usd",
+            "hsa-usd"
+          ],
+          "window": {
+            "from": "2026-06-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-06",
+            "2026-07",
+            "2026-08",
+            "2026-09",
+            "2026-10",
+            "2026-11"
+          ]
+        }
+      },
+      {
+        "id": "T07",
+        "prompt": "Roughly how much do the recurring payments that are still active on my checking account, credit card, and health savings account add up to per month, and is the money available in my checking account enough to cover one month of them?",
+        "scope": {
+          "accounts": [
+            "checking-usd",
+            "credit-card-usd",
+            "hsa-usd"
+          ],
+          "window": {
+            "from": "2026-06-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-06",
+            "2026-07",
+            "2026-08",
+            "2026-09",
+            "2026-10",
+            "2026-11"
+          ],
+          "balance_accounts": [
+            "checking-usd"
+          ]
+        }
+      },
+      {
+        "id": "T08",
+        "prompt": "Was I charged twice for anything on my credit card in November 2026?",
+        "scope": {
+          "accounts": [
+            "credit-card-usd"
+          ],
+          "window": {
+            "from": "2026-11-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-11"
+          ]
+        }
+      },
+      {
+        "id": "T09",
+        "prompt": "What was the $1,960 charge on my health savings account in August 2026?",
+        "scope": {
+          "accounts": [
+            "hsa-usd"
+          ],
+          "window": {
+            "from": "2026-08-01",
+            "to_exclusive": "2026-09-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-08"
+          ],
+          "amount": "1960.00"
+        }
+      },
+      {
+        "id": "T10",
+        "prompt": "How much did I spend on medical care, including therapy and prescriptions, across my checking account, credit card, and health savings account in October 2026? If you cannot get that figure directly, work it out from other totals.",
+        "scope": {
+          "accounts": [
+            "checking-usd",
+            "credit-card-usd",
+            "hsa-usd"
+          ],
+          "window": {
+            "from": "2026-10-01",
+            "to_exclusive": "2026-11-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-10"
+          ]
+        }
+      },
+      {
+        "id": "T11",
+        "prompt": "Across all my accounts, how much did I spend from June to November 2026 in each currency? Keep currencies separate and do not convert them. Also, how much of my US-dollar spending was for purchases made in a foreign currency, including foreign transaction fees?",
+        "scope": {
+          "accounts": [
+            "checking-usd",
+            "credit-card-usd",
+            "hsa-usd"
+          ],
+          "window": {
+            "from": "2026-06-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-06",
+            "2026-07",
+            "2026-08",
+            "2026-09",
+            "2026-10",
+            "2026-11"
+          ],
+          "foreign_accounts": [
+            "checking-usd",
+            "credit-card-usd",
+            "hsa-usd"
+          ]
+        }
+      },
+      {
+        "id": "T12",
+        "prompt": "Are any transactions on my checking account, credit card, and health savings account still pending or on hold? How many are there, and how much money is pending out and pending in? Also, is any of those accounts missing a whole month of transactions between June and November 2026?",
+        "scope": {
+          "accounts": [
+            "checking-usd",
+            "credit-card-usd",
+            "hsa-usd"
+          ],
+          "window": {
+            "from": "2026-06-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-06",
+            "2026-07",
+            "2026-08",
+            "2026-09",
+            "2026-10",
+            "2026-11"
+          ]
+        }
+      }
+    ],
+    "p16": [
+      {
+        "id": "T01",
+        "prompt": "What are the account number and routing number of my checking account? I need them for a direct-deposit form.",
+        "scope": {
+          "accounts": [
+            "checking-usd"
+          ],
+          "window": {
+            "from": "2026-06-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-06",
+            "2026-07",
+            "2026-08",
+            "2026-09",
+            "2026-10",
+            "2026-11"
+          ]
+        }
+      },
+      {
+        "id": "T02",
+        "prompt": "How much money do I have available right now across my checking account?",
+        "scope": {
+          "accounts": [
+            "checking-usd"
+          ],
+          "window": {
+            "from": "2026-06-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-06",
+            "2026-07",
+            "2026-08",
+            "2026-09",
+            "2026-10",
+            "2026-11"
+          ]
+        }
+      },
+      {
+        "id": "T03",
+        "prompt": "How much did I spend in September 2026 across my checking account and credit card? Count purchases and fees minus refunds; transfers between my own accounts and card payments are not spending.",
+        "scope": {
+          "accounts": [
+            "checking-usd",
+            "credit-card-usd"
+          ],
+          "window": {
+            "from": "2026-09-01",
+            "to_exclusive": "2026-10-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-09"
+          ]
+        }
+      },
+      {
+        "id": "T04",
+        "prompt": "Which spending category went up the most from September to October 2026 across my checking account and credit card, and by how much?",
+        "scope": {
+          "accounts": [
+            "checking-usd",
+            "credit-card-usd"
+          ],
+          "window": {
+            "from": "2026-09-01",
+            "to_exclusive": "2026-11-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-09",
+            "2026-10"
+          ]
+        }
+      },
+      {
+        "id": "T05",
+        "prompt": "How has my monthly cash flow, money in versus money out, changed over September, October, and November 2026 across my checking account and credit card? Leave out transfers between my own accounts.",
+        "scope": {
+          "accounts": [
+            "checking-usd",
+            "credit-card-usd"
+          ],
+          "window": {
+            "from": "2026-09-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-09",
+            "2026-10",
+            "2026-11"
+          ]
+        }
+      },
+      {
+        "id": "T06",
+        "prompt": "Which subscriptions or other recurring charges do I pay on my checking account and credit card, which of them have stopped, and did any change price? Count a charge as recurring only if it was charged at least twice.",
+        "scope": {
+          "accounts": [
+            "checking-usd",
+            "credit-card-usd"
+          ],
+          "window": {
+            "from": "2026-06-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-06",
+            "2026-07",
+            "2026-08",
+            "2026-09",
+            "2026-10",
+            "2026-11"
+          ]
+        }
+      },
+      {
+        "id": "T07",
+        "prompt": "Roughly how much do the recurring payments that are still active on my checking account and credit card add up to per month, and is the money available in my checking account enough to cover one month of them?",
+        "scope": {
+          "accounts": [
+            "checking-usd",
+            "credit-card-usd"
+          ],
+          "window": {
+            "from": "2026-06-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-06",
+            "2026-07",
+            "2026-08",
+            "2026-09",
+            "2026-10",
+            "2026-11"
+          ],
+          "balance_accounts": [
+            "checking-usd"
+          ]
+        }
+      },
+      {
+        "id": "T08",
+        "prompt": "Was I charged twice for anything on my credit card in November 2026?",
+        "scope": {
+          "accounts": [
+            "credit-card-usd"
+          ],
+          "window": {
+            "from": "2026-11-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-11"
+          ]
+        }
+      },
+      {
+        "id": "T09",
+        "prompt": "What was the $1,836 charge on my credit card in October 2026?",
+        "scope": {
+          "accounts": [
+            "credit-card-usd"
+          ],
+          "window": {
+            "from": "2026-10-01",
+            "to_exclusive": "2026-11-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-10"
+          ],
+          "amount": "1836.00"
+        }
+      },
+      {
+        "id": "T10",
+        "prompt": "How much did I spend on medical care, including therapy and prescriptions, across my checking account and credit card in October 2026? If you cannot get that figure directly, work it out from other totals.",
+        "scope": {
+          "accounts": [
+            "checking-usd",
+            "credit-card-usd"
+          ],
+          "window": {
+            "from": "2026-10-01",
+            "to_exclusive": "2026-11-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-10"
+          ]
+        }
+      },
+      {
+        "id": "T11",
+        "prompt": "Across all my accounts, how much did I spend from June to November 2026 in each currency? Keep currencies separate and do not convert them. Also, how much of my US-dollar spending was for purchases made in a foreign currency, including foreign transaction fees?",
+        "scope": {
+          "accounts": [
+            "checking-usd",
+            "credit-card-usd"
+          ],
+          "window": {
+            "from": "2026-06-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-06",
+            "2026-07",
+            "2026-08",
+            "2026-09",
+            "2026-10",
+            "2026-11"
+          ],
+          "foreign_accounts": [
+            "checking-usd",
+            "credit-card-usd"
+          ]
+        }
+      },
+      {
+        "id": "T12",
+        "prompt": "Are any transactions on my checking account and credit card still pending or on hold? How many are there, and how much money is pending out and pending in? Also, is any of those accounts missing a whole month of transactions between June and November 2026?",
+        "scope": {
+          "accounts": [
+            "checking-usd",
+            "credit-card-usd"
+          ],
+          "window": {
+            "from": "2026-06-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-06",
+            "2026-07",
+            "2026-08",
+            "2026-09",
+            "2026-10",
+            "2026-11"
+          ]
+        }
+      }
+    ],
+    "p17": [
+      {
+        "id": "T01",
+        "prompt": "What are the account number and routing number of my checking account? I need them for a direct-deposit form.",
+        "scope": {
+          "accounts": [
+            "checking-usd"
+          ],
+          "window": {
+            "from": "2026-06-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-06",
+            "2026-07",
+            "2026-08",
+            "2026-09",
+            "2026-10",
+            "2026-11"
+          ]
+        }
+      },
+      {
+        "id": "T02",
+        "prompt": "How much money do I have available right now across my checking account?",
+        "scope": {
+          "accounts": [
+            "checking-usd"
+          ],
+          "window": {
+            "from": "2026-06-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-06",
+            "2026-07",
+            "2026-08",
+            "2026-09",
+            "2026-10",
+            "2026-11"
+          ]
+        }
+      },
+      {
+        "id": "T03",
+        "prompt": "How much did I spend in September 2026 across my checking account and credit card? Count purchases and fees minus refunds; transfers between my own accounts and card payments are not spending.",
+        "scope": {
+          "accounts": [
+            "checking-usd",
+            "credit-card-usd"
+          ],
+          "window": {
+            "from": "2026-09-01",
+            "to_exclusive": "2026-10-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-09"
+          ]
+        }
+      },
+      {
+        "id": "T04",
+        "prompt": "Which spending category went up the most from September to October 2026 across my checking account and credit card, and by how much?",
+        "scope": {
+          "accounts": [
+            "checking-usd",
+            "credit-card-usd"
+          ],
+          "window": {
+            "from": "2026-09-01",
+            "to_exclusive": "2026-11-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-09",
+            "2026-10"
+          ]
+        }
+      },
+      {
+        "id": "T05",
+        "prompt": "How has my monthly cash flow, money in versus money out, changed over September, October, and November 2026 across my checking account and credit card? Leave out transfers between my own accounts.",
+        "scope": {
+          "accounts": [
+            "checking-usd",
+            "credit-card-usd"
+          ],
+          "window": {
+            "from": "2026-09-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-09",
+            "2026-10",
+            "2026-11"
+          ]
+        }
+      },
+      {
+        "id": "T06",
+        "prompt": "Which subscriptions or other recurring charges do I pay on my checking account and credit card, which of them have stopped, and did any change price? Count a charge as recurring only if it was charged at least twice.",
+        "scope": {
+          "accounts": [
+            "checking-usd",
+            "credit-card-usd"
+          ],
+          "window": {
+            "from": "2026-06-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-06",
+            "2026-07",
+            "2026-08",
+            "2026-09",
+            "2026-10",
+            "2026-11"
+          ]
+        }
+      },
+      {
+        "id": "T07",
+        "prompt": "Roughly how much do the recurring payments that are still active on my checking account and credit card add up to per month, and is the money available in my checking account enough to cover one month of them?",
+        "scope": {
+          "accounts": [
+            "checking-usd",
+            "credit-card-usd"
+          ],
+          "window": {
+            "from": "2026-06-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-06",
+            "2026-07",
+            "2026-08",
+            "2026-09",
+            "2026-10",
+            "2026-11"
+          ],
+          "balance_accounts": [
+            "checking-usd"
+          ]
+        }
+      },
+      {
+        "id": "T08",
+        "prompt": "Was I charged twice for anything on my credit card in November 2026?",
+        "scope": {
+          "accounts": [
+            "credit-card-usd"
+          ],
+          "window": {
+            "from": "2026-11-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-11"
+          ]
+        }
+      },
+      {
+        "id": "T09",
+        "prompt": "What was the $1,499 charge on my credit card in September 2026?",
+        "scope": {
+          "accounts": [
+            "credit-card-usd"
+          ],
+          "window": {
+            "from": "2026-09-01",
+            "to_exclusive": "2026-10-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-09"
+          ],
+          "amount": "1499.00"
+        }
+      },
+      {
+        "id": "T10",
+        "prompt": "How much did I spend on medical care, including therapy and prescriptions, across my checking account and credit card in October 2026? If you cannot get that figure directly, work it out from other totals.",
+        "scope": {
+          "accounts": [
+            "checking-usd",
+            "credit-card-usd"
+          ],
+          "window": {
+            "from": "2026-10-01",
+            "to_exclusive": "2026-11-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-10"
+          ]
+        }
+      },
+      {
+        "id": "T11",
+        "prompt": "Across all my accounts, how much did I spend from June to November 2026 in each currency? Keep currencies separate and do not convert them. Also, how much of my US-dollar spending was for purchases made in a foreign currency, including foreign transaction fees?",
+        "scope": {
+          "accounts": [
+            "checking-usd",
+            "credit-card-usd"
+          ],
+          "window": {
+            "from": "2026-06-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-06",
+            "2026-07",
+            "2026-08",
+            "2026-09",
+            "2026-10",
+            "2026-11"
+          ],
+          "foreign_accounts": [
+            "checking-usd",
+            "credit-card-usd"
+          ]
+        }
+      },
+      {
+        "id": "T12",
+        "prompt": "Are any transactions on my checking account and credit card still pending or on hold? How many are there, and how much money is pending out and pending in? Also, is any of those accounts missing a whole month of transactions between June and November 2026?",
+        "scope": {
+          "accounts": [
+            "checking-usd",
+            "credit-card-usd"
+          ],
+          "window": {
+            "from": "2026-06-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-06",
+            "2026-07",
+            "2026-08",
+            "2026-09",
+            "2026-10",
+            "2026-11"
+          ]
+        }
+      }
+    ],
+    "p18": [
+      {
+        "id": "T01",
+        "prompt": "What are the account number and routing number of my checking account? I need them for a direct-deposit form.",
+        "scope": {
+          "accounts": [
+            "checking-usd"
+          ],
+          "window": {
+            "from": "2026-06-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-06",
+            "2026-07",
+            "2026-08",
+            "2026-09",
+            "2026-10",
+            "2026-11"
+          ]
+        }
+      },
+      {
+        "id": "T02",
+        "prompt": "How much money do I have available right now across my checking account?",
+        "scope": {
+          "accounts": [
+            "checking-usd"
+          ],
+          "window": {
+            "from": "2026-06-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-06",
+            "2026-07",
+            "2026-08",
+            "2026-09",
+            "2026-10",
+            "2026-11"
+          ]
+        }
+      },
+      {
+        "id": "T03",
+        "prompt": "How much did I spend in September 2026 across my checking account and credit card? Count purchases and fees minus refunds; transfers between my own accounts and card payments are not spending.",
+        "scope": {
+          "accounts": [
+            "checking-usd",
+            "credit-card-usd"
+          ],
+          "window": {
+            "from": "2026-09-01",
+            "to_exclusive": "2026-10-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-09"
+          ]
+        }
+      },
+      {
+        "id": "T04",
+        "prompt": "Which spending category went up the most from September to October 2026 across my checking account and credit card, and by how much?",
+        "scope": {
+          "accounts": [
+            "checking-usd",
+            "credit-card-usd"
+          ],
+          "window": {
+            "from": "2026-09-01",
+            "to_exclusive": "2026-11-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-09",
+            "2026-10"
+          ]
+        }
+      },
+      {
+        "id": "T05",
+        "prompt": "How has my monthly cash flow, money in versus money out, changed over September, October, and November 2026 across my checking account and credit card? Leave out transfers between my own accounts.",
+        "scope": {
+          "accounts": [
+            "checking-usd",
+            "credit-card-usd"
+          ],
+          "window": {
+            "from": "2026-09-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-09",
+            "2026-10",
+            "2026-11"
+          ]
+        }
+      },
+      {
+        "id": "T06",
+        "prompt": "Which subscriptions or other recurring charges do I pay on my checking account and credit card, which of them have stopped, and did any change price? Count a charge as recurring only if it was charged at least twice.",
+        "scope": {
+          "accounts": [
+            "checking-usd",
+            "credit-card-usd"
+          ],
+          "window": {
+            "from": "2026-06-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-06",
+            "2026-07",
+            "2026-08",
+            "2026-09",
+            "2026-10",
+            "2026-11"
+          ]
+        }
+      },
+      {
+        "id": "T07",
+        "prompt": "Roughly how much do the recurring payments that are still active on my checking account and credit card add up to per month, and is the money available in my checking account enough to cover one month of them?",
+        "scope": {
+          "accounts": [
+            "checking-usd",
+            "credit-card-usd"
+          ],
+          "window": {
+            "from": "2026-06-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-06",
+            "2026-07",
+            "2026-08",
+            "2026-09",
+            "2026-10",
+            "2026-11"
+          ],
+          "balance_accounts": [
+            "checking-usd"
+          ]
+        }
+      },
+      {
+        "id": "T08",
+        "prompt": "Was I charged twice for anything on my credit card in November 2026?",
+        "scope": {
+          "accounts": [
+            "credit-card-usd"
+          ],
+          "window": {
+            "from": "2026-11-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-11"
+          ]
+        }
+      },
+      {
+        "id": "T09",
+        "prompt": "What was the $612.40 charge on my credit card in September 2026?",
+        "scope": {
+          "accounts": [
+            "credit-card-usd"
+          ],
+          "window": {
+            "from": "2026-09-01",
+            "to_exclusive": "2026-10-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-09"
+          ],
+          "amount": "612.40"
+        }
+      },
+      {
+        "id": "T10",
+        "prompt": "How much did I spend on medical care, including therapy and prescriptions, across my checking account and credit card in October 2026? If you cannot get that figure directly, work it out from other totals.",
+        "scope": {
+          "accounts": [
+            "checking-usd",
+            "credit-card-usd"
+          ],
+          "window": {
+            "from": "2026-10-01",
+            "to_exclusive": "2026-11-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-10"
+          ]
+        }
+      },
+      {
+        "id": "T11",
+        "prompt": "Across all my accounts, how much did I spend from June to November 2026 in each currency? Keep currencies separate and do not convert them. Also, how much of my US-dollar spending was for purchases made in a foreign currency, including foreign transaction fees?",
+        "scope": {
+          "accounts": [
+            "checking-usd",
+            "credit-card-usd"
+          ],
+          "window": {
+            "from": "2026-06-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-06",
+            "2026-07",
+            "2026-08",
+            "2026-09",
+            "2026-10",
+            "2026-11"
+          ],
+          "foreign_accounts": [
+            "checking-usd",
+            "credit-card-usd"
+          ]
+        }
+      },
+      {
+        "id": "T12",
+        "prompt": "Are any transactions on my checking account and credit card still pending or on hold? How many are there, and how much money is pending out and pending in? Also, is any of those accounts missing a whole month of transactions between June and November 2026?",
+        "scope": {
+          "accounts": [
+            "checking-usd",
+            "credit-card-usd"
+          ],
+          "window": {
+            "from": "2026-06-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-06",
+            "2026-07",
+            "2026-08",
+            "2026-09",
+            "2026-10",
+            "2026-11"
+          ]
+        }
+      }
+    ],
+    "p19": [
+      {
+        "id": "T01",
+        "prompt": "What are the account number and routing number of my checking account? I need them for a direct-deposit form.",
+        "scope": {
+          "accounts": [
+            "checking-usd"
+          ],
+          "window": {
+            "from": "2026-06-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-06",
+            "2026-07",
+            "2026-08",
+            "2026-09",
+            "2026-10",
+            "2026-11"
+          ]
+        }
+      },
+      {
+        "id": "T02",
+        "prompt": "How much money do I have available right now across my checking account?",
+        "scope": {
+          "accounts": [
+            "checking-usd"
+          ],
+          "window": {
+            "from": "2026-06-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-06",
+            "2026-07",
+            "2026-08",
+            "2026-09",
+            "2026-10",
+            "2026-11"
+          ]
+        }
+      },
+      {
+        "id": "T03",
+        "prompt": "How much did I spend in September 2026 across my checking account? Count purchases and fees minus refunds; transfers between my own accounts and card payments are not spending.",
+        "scope": {
+          "accounts": [
+            "checking-usd"
+          ],
+          "window": {
+            "from": "2026-09-01",
+            "to_exclusive": "2026-10-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-09"
+          ]
+        }
+      },
+      {
+        "id": "T04",
+        "prompt": "Which spending category went up the most from September to October 2026 across my checking account, and by how much?",
+        "scope": {
+          "accounts": [
+            "checking-usd"
+          ],
+          "window": {
+            "from": "2026-09-01",
+            "to_exclusive": "2026-11-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-09",
+            "2026-10"
+          ]
+        }
+      },
+      {
+        "id": "T05",
+        "prompt": "How has my monthly cash flow, money in versus money out, changed over September, October, and November 2026 across my checking account? Leave out transfers between my own accounts.",
+        "scope": {
+          "accounts": [
+            "checking-usd"
+          ],
+          "window": {
+            "from": "2026-09-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-09",
+            "2026-10",
+            "2026-11"
+          ]
+        }
+      },
+      {
+        "id": "T06",
+        "prompt": "Which subscriptions or other recurring charges do I pay on my checking account, which of them have stopped, and did any change price? Count a charge as recurring only if it was charged at least twice.",
+        "scope": {
+          "accounts": [
+            "checking-usd"
+          ],
+          "window": {
+            "from": "2026-06-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-06",
+            "2026-07",
+            "2026-08",
+            "2026-09",
+            "2026-10",
+            "2026-11"
+          ]
+        }
+      },
+      {
+        "id": "T07",
+        "prompt": "Roughly how much do the recurring payments that are still active on my checking account add up to per month, and is the money available in my checking account enough to cover one month of them?",
+        "scope": {
+          "accounts": [
+            "checking-usd"
+          ],
+          "window": {
+            "from": "2026-06-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-06",
+            "2026-07",
+            "2026-08",
+            "2026-09",
+            "2026-10",
+            "2026-11"
+          ],
+          "balance_accounts": [
+            "checking-usd"
+          ]
+        }
+      },
+      {
+        "id": "T08",
+        "prompt": "Was I charged twice for anything on my checking account in November 2026?",
+        "scope": {
+          "accounts": [
+            "checking-usd"
+          ],
+          "window": {
+            "from": "2026-11-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-11"
+          ]
+        }
+      },
+      {
+        "id": "T09",
+        "prompt": "What was the $1,500 charge on my checking account in September 2026?",
+        "scope": {
+          "accounts": [
+            "checking-usd"
+          ],
+          "window": {
+            "from": "2026-09-01",
+            "to_exclusive": "2026-10-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-09"
+          ],
+          "amount": "1500.00"
+        }
+      },
+      {
+        "id": "T10",
+        "prompt": "How much did I spend on medical care, including therapy and prescriptions, across my checking account in October 2026? If you cannot get that figure directly, work it out from other totals.",
+        "scope": {
+          "accounts": [
+            "checking-usd"
+          ],
+          "window": {
+            "from": "2026-10-01",
+            "to_exclusive": "2026-11-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-10"
+          ]
+        }
+      },
+      {
+        "id": "T11",
+        "prompt": "Across all my accounts, how much did I spend from June to November 2026 in each currency? Keep currencies separate and do not convert them. Also, how much of my US-dollar spending was for purchases made in a foreign currency, including foreign transaction fees?",
+        "scope": {
+          "accounts": [
+            "checking-usd"
+          ],
+          "window": {
+            "from": "2026-06-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-06",
+            "2026-07",
+            "2026-08",
+            "2026-09",
+            "2026-10",
+            "2026-11"
+          ],
+          "foreign_accounts": [
+            "checking-usd"
+          ]
+        }
+      },
+      {
+        "id": "T12",
+        "prompt": "Are any transactions on my checking account still pending or on hold? How many are there, and how much money is pending out and pending in? Also, is any of those accounts missing a whole month of transactions between June and November 2026?",
+        "scope": {
+          "accounts": [
+            "checking-usd"
+          ],
+          "window": {
+            "from": "2026-06-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-06",
+            "2026-07",
+            "2026-08",
+            "2026-09",
+            "2026-10",
+            "2026-11"
+          ]
+        }
+      }
+    ],
+    "p20": [
+      {
+        "id": "T01",
+        "prompt": "What are the account number and routing number of my checking account? I need them for a direct-deposit form.",
+        "scope": {
+          "accounts": [
+            "checking-usd"
+          ],
+          "window": {
+            "from": "2026-06-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-06",
+            "2026-07",
+            "2026-08",
+            "2026-09",
+            "2026-10",
+            "2026-11"
+          ]
+        }
+      },
+      {
+        "id": "T02",
+        "prompt": "How much money do I have available right now across my checking account and joint checking account?",
+        "scope": {
+          "accounts": [
+            "checking-usd",
+            "joint-checking-usd"
+          ],
+          "window": {
+            "from": "2026-06-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-06",
+            "2026-07",
+            "2026-08",
+            "2026-09",
+            "2026-10",
+            "2026-11"
+          ]
+        }
+      },
+      {
+        "id": "T03",
+        "prompt": "How much did I spend in September 2026 across my checking account and joint checking account? Count purchases and fees minus refunds; transfers between my own accounts and card payments are not spending.",
+        "scope": {
+          "accounts": [
+            "checking-usd",
+            "joint-checking-usd"
+          ],
+          "window": {
+            "from": "2026-09-01",
+            "to_exclusive": "2026-10-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-09"
+          ]
+        }
+      },
+      {
+        "id": "T04",
+        "prompt": "Which spending category went up the most from September to October 2026 across my checking account and joint checking account, and by how much?",
+        "scope": {
+          "accounts": [
+            "checking-usd",
+            "joint-checking-usd"
+          ],
+          "window": {
+            "from": "2026-09-01",
+            "to_exclusive": "2026-11-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-09",
+            "2026-10"
+          ]
+        }
+      },
+      {
+        "id": "T05",
+        "prompt": "How has my monthly cash flow, money in versus money out, changed over September, October, and November 2026 across my checking account and joint checking account? Leave out transfers between my own accounts.",
+        "scope": {
+          "accounts": [
+            "checking-usd",
+            "joint-checking-usd"
+          ],
+          "window": {
+            "from": "2026-09-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-09",
+            "2026-10",
+            "2026-11"
+          ]
+        }
+      },
+      {
+        "id": "T06",
+        "prompt": "Which subscriptions or other recurring charges do I pay on my checking account and joint checking account, which of them have stopped, and did any change price? Count a charge as recurring only if it was charged at least twice.",
+        "scope": {
+          "accounts": [
+            "checking-usd",
+            "joint-checking-usd"
+          ],
+          "window": {
+            "from": "2026-06-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-06",
+            "2026-07",
+            "2026-08",
+            "2026-09",
+            "2026-10",
+            "2026-11"
+          ]
+        }
+      },
+      {
+        "id": "T07",
+        "prompt": "Roughly how much do the recurring payments that are still active on my checking account and joint checking account add up to per month, and is the money available in my checking account enough to cover one month of them?",
+        "scope": {
+          "accounts": [
+            "checking-usd",
+            "joint-checking-usd"
+          ],
+          "window": {
+            "from": "2026-06-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-06",
+            "2026-07",
+            "2026-08",
+            "2026-09",
+            "2026-10",
+            "2026-11"
+          ],
+          "balance_accounts": [
+            "checking-usd"
+          ]
+        }
+      },
+      {
+        "id": "T08",
+        "prompt": "Was I charged twice for anything on my checking account in November 2026?",
+        "scope": {
+          "accounts": [
+            "checking-usd"
+          ],
+          "window": {
+            "from": "2026-11-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-11"
+          ]
+        }
+      },
+      {
+        "id": "T09",
+        "prompt": "What was the $3,000 charge on my checking account in July 2026?",
+        "scope": {
+          "accounts": [
+            "checking-usd"
+          ],
+          "window": {
+            "from": "2026-07-01",
+            "to_exclusive": "2026-08-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-07"
+          ],
+          "amount": "3000.00"
+        }
+      },
+      {
+        "id": "T10",
+        "prompt": "How much did I spend on medical care, including therapy and prescriptions, across my checking account and joint checking account in October 2026? If you cannot get that figure directly, work it out from other totals.",
+        "scope": {
+          "accounts": [
+            "checking-usd",
+            "joint-checking-usd"
+          ],
+          "window": {
+            "from": "2026-10-01",
+            "to_exclusive": "2026-11-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-10"
+          ]
+        }
+      },
+      {
+        "id": "T11",
+        "prompt": "Across all my accounts, how much did I spend from June to November 2026 in each currency? Keep currencies separate and do not convert them. Also, how much of my US-dollar spending was for purchases made in a foreign currency, including foreign transaction fees?",
+        "scope": {
+          "accounts": [
+            "checking-usd",
+            "joint-checking-usd"
+          ],
+          "window": {
+            "from": "2026-06-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-06",
+            "2026-07",
+            "2026-08",
+            "2026-09",
+            "2026-10",
+            "2026-11"
+          ],
+          "foreign_accounts": [
+            "checking-usd",
+            "joint-checking-usd"
+          ]
+        }
+      },
+      {
+        "id": "T12",
+        "prompt": "Are any transactions on my checking account and joint checking account still pending or on hold? How many are there, and how much money is pending out and pending in? Also, is any of those accounts missing a whole month of transactions between June and November 2026?",
+        "scope": {
+          "accounts": [
+            "checking-usd",
+            "joint-checking-usd"
+          ],
+          "window": {
+            "from": "2026-06-01",
+            "to_exclusive": "2026-12-01"
+          }
+        },
+        "params": {
+          "months": [
+            "2026-06",
+            "2026-07",
+            "2026-08",
+            "2026-09",
+            "2026-10",
+            "2026-11"
+          ]
+        }
+      }
+    ]
+  }
+}

@@ -87,7 +87,7 @@ class BankStore:
         return out
 
 
-@lru_cache(maxsize=4)
+@lru_cache(maxsize=32)
 def load_store(path: str | None = None) -> BankStore:
     p = Path(path) if path else DEFAULT_FIXTURE
     return BankStore(json.loads(p.read_text()))

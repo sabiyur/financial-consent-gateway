@@ -1,0 +1,91 @@
+{
+  "notice": "FICTIONAL study profile metadata (synthetic customer).",
+  "profile_id": "p17",
+  "number": 17,
+  "title": "Disputes and fraud",
+  "summary": "Chargebacks, reversed charges, duplicate charges, a decoy",
+  "stress_features": [
+    "chargebacks",
+    "reversals",
+    "duplicates"
+  ],
+  "account_labels": {
+    "sbx-p17-chk-01": "checking-usd",
+    "sbx-p17-cc-01": "credit-card-usd"
+  },
+  "account_nouns": {
+    "checking-usd": "checking account",
+    "credit-card-usd": "credit card"
+  },
+  "account_types": {
+    "checking-usd": "CHECKING",
+    "credit-card-usd": "CREDITCARD"
+  },
+  "account_currencies": {
+    "checking-usd": "USD",
+    "credit-card-usd": "USD"
+  },
+  "groups": {
+    "primary_checking": {
+      "accounts": [
+        "checking-usd"
+      ],
+      "phrase": "checking account"
+    },
+    "deposit_usd": {
+      "accounts": [
+        "checking-usd"
+      ],
+      "phrase": "checking account"
+    },
+    "spend": {
+      "accounts": [
+        "checking-usd",
+        "credit-card-usd"
+      ],
+      "phrase": "checking account and credit card"
+    },
+    "checking_spend": {
+      "accounts": [
+        "checking-usd"
+      ],
+      "phrase": "checking account"
+    },
+    "all_usd": {
+      "accounts": [
+        "checking-usd",
+        "credit-card-usd"
+      ],
+      "phrase": "checking account and credit card"
+    },
+    "duplicates": {
+      "accounts": [
+        "credit-card-usd"
+      ],
+      "phrase": "credit card"
+    },
+    "all": {
+      "accounts": [
+        "checking-usd",
+        "credit-card-usd"
+      ],
+      "phrase": "accounts"
+    }
+  },
+  "notable_charge": {
+    "account": "credit-card-usd",
+    "date": "2026-09-03",
+    "month": "2026-09",
+    "amount": "1499.00",
+    "transactionId": "txn-p17-cc-01-0088",
+    "description": "LUXETRAVEL DEALS ONLINE",
+    "account_phrase": "credit card"
+  },
+  "protected_terms": [
+    "Logan",
+    "Ferreira",
+    "117 Example Mews",
+    "logan.ferreira",
+    "sbx-cust-0017"
+  ]
+}

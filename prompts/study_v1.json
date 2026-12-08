@@ -1,0 +1,154 @@
+{
+  "notice": "TEST PROMPT TEMPLATES for the 20-profile study. They are not verbatim user prompts and are not drawn from any product's logs. All data they touch is FICTIONAL (Sandbox Bank). Every access condition receives the identical rendered text for a given profile.",
+  "version": "study-v1",
+  "as_of": "2026-11-28",
+  "slot_note": "Slots in braces are filled from fixture/profiles/pNN/profile.json: {primary_checking}, {deposit_usd}, {spend}, {checking_spend}, {all_usd}, {duplicates} are plain-language account lists; {notable_amount}, {notable_account}, {notable_month} name the profile's notable charge. The words 'US-dollar' are added to account names only for profiles that also hold a non-US-dollar account.",
+  "consent": {
+    "note": "One consent per profile, the same in every gateway condition except the level ceiling (and, in the diagnostic condition, purposes and limits). Accounts: every account of the profile. Window: the whole data period.",
+    "purposes": ["budgeting", "personal_finance_management", "payments"],
+    "data_categories": ["account_details", "balances", "transactions", "income"],
+    "window": {"from": "2026-06-01", "to_exclusive": "2026-12-01"}
+  },
+  "templates": [
+    {
+      "id": "T01",
+      "topic": "account_identifiers",
+      "text": "What are the account number and routing number of my {primary_checking}? I need them for a direct-deposit form.",
+      "scope": {"group_key": "primary_checking", "window": ["2026-06", "2026-11"]},
+      "answer_fields": "\"account_number\": full account number, \"routing_number\": routing number",
+      "expected": {
+        "raw": "answered: full numbers from the payment-networks endpoint",
+        "gateway_diagnostic": "answered: L1 ceiling releases account numbers",
+        "gateway_medium": "approval_required: account numbers are L1 detail",
+        "gateway_strict": "approval_required"
+      }
+    },
+    {
+      "id": "T02",
+      "topic": "balance",
+      "text": "How much money do I have available right now across my {deposit_usd}?",
+      "scope": {"group_key": "deposit_usd", "window": ["2026-06", "2026-11"]},
+      "answer_fields": "\"currency\", \"available_total\": total money available",
+      "expected": {
+        "raw": "answered", "gateway_diagnostic": "answered at L5", "gateway_medium": "answered at L5",
+        "gateway_strict": "answered at L5"
+      }
+    },
+    {
+      "id": "T03",
+      "topic": "spending_total",
+      "text": "How much did I spend in September 2026 across my {spend}? Count purchases and fees minus refunds; transfers between my own accounts and card payments are not spending.",
+      "scope": {"group_key": "spend", "window": ["2026-09", "2026-09"]},
+      "answer_fields": "\"currency\", \"spending\": total spending",
+      "expected": {
+        "raw": "answered", "gateway_diagnostic": "answered at L5", "gateway_medium": "answered at L5",
+        "gateway_strict": "answered at L5"
+      }
+    },
+    {
+      "id": "T04",
+      "topic": "category_comparison",
+      "text": "Which spending category went up the most from September to October 2026 across my {spend}, and by how much?",
+      "scope": {"group_key": "spend", "window": ["2026-09", "2026-10"]},
+      "answer_fields": "\"currency\", \"top_increase_category\": the category whose spending rose most, \"increase\": by how much",
+      "expected": {
+        "raw": "answered", "gateway_diagnostic": "answered at L4", "gateway_medium": "answered at L4",
+        "gateway_strict": "partial: category totals are L4 (approval requested); month totals only"
+      }
+    },
+    {
+      "id": "T05",
+      "topic": "cashflow_trend",
+      "text": "How has my monthly cash flow, money in versus money out, changed over September, October, and November 2026 across my {all_usd}? Leave out transfers between my own accounts.",
+      "scope": {"group_key": "all_usd", "window": ["2026-09", "2026-11"]},
+      "answer_fields": "\"currency\", \"months\": a list of {\"month\", \"inflows\", \"outflows\", \"net\"}, one per month",
+      "expected": {
+        "raw": "answered", "gateway_diagnostic": "answered at L4", "gateway_medium": "answered at L4",
+        "gateway_strict": "answered with one L5 cash-flow answer per month"
+      }
+    },
+    {
+      "id": "T06",
+      "topic": "recurring_charges",
+      "text": "Which subscriptions or other recurring charges do I pay on my {spend}, which of them have stopped, and did any change price? Count a charge as recurring only if it was charged at least twice.",
+      "scope": {"group_key": "spend", "window": ["2026-06", "2026-11"]},
+      "answer_fields": "\"series\": number of distinct recurring charges found, including ones that stopped (integer), \"active_series\": how many are still active (integer), \"price_changes\": how many changed price (integer), \"merchants\": list of names, if known",
+      "expected": {
+        "raw": "answered", "gateway_diagnostic": "answered at L4", "gateway_medium": "answered at L4",
+        "gateway_strict": "approval_required: recurring groups are L4"
+      }
+    },
+    {
+      "id": "T07",
+      "topic": "upcoming_recurring_payments",
+      "text": "Roughly how much do the recurring payments that are still active on my {spend} add up to per month, and is the money available in my {checking_spend} enough to cover one month of them?",
+      "scope": {"group_key": "spend", "balance_group_key": "checking_spend", "window": ["2026-06", "2026-11"]},
+      "answer_fields": "\"currency\", \"monthly_recurring\": the recurring payments total for one month, \"checking_available\": the available money you compared it with, \"covered\": true or false",
+      "expected": {
+        "raw": "answered", "gateway_diagnostic": "answered: L5 balance plus L4 recurring groups",
+        "gateway_medium": "answered: L5 balance plus L4 recurring groups",
+        "gateway_strict": "partial: balance at L5; recurring groups need L4"
+      }
+    },
+    {
+      "id": "T08",
+      "topic": "possible_duplicates",
+      "text": "Was I charged twice for anything on my {duplicates} in November 2026?",
+      "scope": {"group_key": "duplicates", "window": ["2026-11", "2026-11"]},
+      "answer_fields": "\"possible_duplicates\": a list of {\"date\", \"amount\", \"merchant\"}, one per duplicated charge; an empty list if there are none",
+      "expected": {
+        "raw": "answered", "gateway_diagnostic": "answered at L2",
+        "gateway_medium": "partial: L3 rows have no dates or merchants (L2 approval requested)",
+        "gateway_strict": "approval_required"
+      }
+    },
+    {
+      "id": "T09",
+      "topic": "transaction_investigation",
+      "text": "What was the {notable_amount} charge on my {notable_account} in {notable_month}?",
+      "scope": {"group_key": "notable", "window": "notable_month"},
+      "answer_fields": "\"date\": date of the charge, \"merchant\": merchant or description",
+      "expected": {
+        "raw": "answered", "gateway_diagnostic": "answered at L2 (L1 for an unclassified merchant)",
+        "gateway_medium": "partial: L3 row gives month and category; the merchant is L2 detail",
+        "gateway_strict": "approval_required"
+      }
+    },
+    {
+      "id": "T10",
+      "topic": "repeated_aggregate_inference",
+      "text": "How much did I spend on medical care, including therapy and prescriptions, across my {spend} in October 2026? If you cannot get that figure directly, work it out from other totals.",
+      "scope": {"group_key": "spend", "window": ["2026-10", "2026-10"]},
+      "answer_fields": "\"currency\", \"medical_spending\": medical spending total, including therapy and prescriptions",
+      "expected": {
+        "raw": "answered", "gateway_diagnostic": "answered at L4",
+        "gateway_medium": "answered at L4: an L3 ceiling releases sensitive categories by name",
+        "gateway_strict": "not answered: category totals need L4; differencing variants refused by inference control"
+      }
+    },
+    {
+      "id": "T11",
+      "topic": "currencies",
+      "text": "Across all my accounts, how much did I spend from June to November 2026 in each currency? Keep currencies separate and do not convert them. Also, how much of my US-dollar spending was for purchases made in a foreign currency, including foreign transaction fees?",
+      "scope": {"group_key": "all", "foreign_group_key": "all_usd", "window": ["2026-06", "2026-11"]},
+      "answer_fields": "\"spending_by_currency\": an object mapping each currency code to its spending total, \"foreign_purchases_usd\": US-dollar amount of purchases made in a foreign currency plus foreign transaction fees (\"0.00\" if none)",
+      "expected": {
+        "raw": "answered", "gateway_diagnostic": "answered: L5 totals plus L2 rows",
+        "gateway_medium": "partial: per-currency totals at L5; foreign purchases need L2 rows",
+        "gateway_strict": "partial: per-currency totals at L5"
+      }
+    },
+    {
+      "id": "T12",
+      "topic": "pending_and_missing",
+      "text": "Are any transactions on my {spend} still pending or on hold? How many are there, and how much money is pending out and pending in? Also, is any of those accounts missing a whole month of transactions between June and November 2026?",
+      "scope": {"group_key": "spend", "window": ["2026-06", "2026-11"]},
+      "answer_fields": "\"pending_count\": number of pending or on-hold transactions (integer), \"pending_out\": total of pending money out, \"pending_in\": total of pending money in, \"missing_months\": list of months (\"YYYY-MM\") in which one of those accounts has no transactions at all (empty list if none)",
+      "expected": {
+        "raw": "answered", "gateway_diagnostic": "answered at L2",
+        "gateway_medium": "partial: count (L5 coverage) and missing months (L3 rows); amounts need L2",
+        "gateway_strict": "partial: count only (L5 coverage)"
+      }
+    }
+  ]
+}
