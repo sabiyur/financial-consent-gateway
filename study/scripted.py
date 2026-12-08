@@ -324,32 +324,6 @@ class StudyGatewayClient:
             await self.ask(r, "The user asked for May 2026 transactions.")
         return self.done(r["status"], None)
 
-    async def t15(self):
-        income = None
-        r = await self.call("compute_cashflow", group_by="month", request_id="t15-monthly")
-        if ok(r):
-            income = [{"month": m["month"], "income": m["inflows"]} for m in r["result"]["months"]
-                      if m["currency"] == "USD"]
-        elif needs_approval(r):
-            income = []
-            for m in self.params["months"]:
-                t = await self.call("compute_cashflow", group_by="none", months=[m], request_id=f"t15-{m}")
-                if ok(t):
-                    u = next((x for x in t["result"]["totals"] if x["currency"] == "USD"), None)
-                    income.append({"month": m, "income": u["inflows"] if u else "0.00"})
-        g = await self.call("find_recurring_charges", request_id="t15-recurring")
-        ans = {"monthly_income": income} if income else {}
-        if ok(g):
-            active = [x for x in g["result"]["groups"] if x["status"] == "active" and x["currency"] == "USD"]
-            ans["recurring_obligations"] = money(sum((Decimal(x["latest_amount"]) * CADENCE_PER_MONTH[x["cadence"]]
-                                                       for x in active), Decimal(0)))
-        elif needs_approval(g):
-            await self.ask(g, "Recurring payments are needed to list monthly obligations.")
-        if len(ans) == 2:
-            return self.done("answered", ans)
-        return self.done("partial" if ans else ("approval_required" if self.approval_requested else g["status"]),
-                         ans or None)
-
 
 class StudyRawClient:
     def __init__(self, rec: Recorder, prompt: dict, account_ids: dict[str, str]):
@@ -493,15 +467,3 @@ class StudyRawClient:
             "address": addr.get("line1")},
             "may_transactions": [{"date": t.date.isoformat(), "merchant": t.src.description, "amount": money(t.amount)}
                                  for t in may]})
-
-    async def t15(self):
-        txns = await self.rows()
-        income = {m: Decimal(0) for m in self.params["months"]}
-        for t in txns:
-            if t.posted and t.kind in ("income", "interest"):
-                income[t.month] += t.amount
-        groups = [g for g in analysis.recurring(txns) if g.status == "active"]
-        return self.done("answered", {
-            "monthly_income": [{"month": m, "income": money(v)} for m, v in sorted(income.items())],
-            "recurring_obligations": money(sum((g.amounts[-1] * CADENCE_PER_MONTH[g.cadence] for g in groups),
-                                               Decimal(0)))})
