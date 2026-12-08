@@ -11,7 +11,7 @@ from study import prompts as study_prompts
 from study.profiles import PROFILES_DIR, load, load_all
 from study.run import run_study
 from study.outcome import classify, withheld_in_answer
-from study.score import approx_eq, merchant_eq, money_eq, score
+from study.score import CONTROL, approx_eq, merchant_eq, money_eq, score
 from study.validate import check
 
 FIXTURE = Path(gen.__file__).resolve().parent
@@ -140,6 +140,7 @@ def subset(tmp_path_factory):
 def test_scripted_full_access_conditions_answer_everything(subset):
     eager, _ = subset
     full = [r for r in eager if r["condition"] in ("raw", "gateway_diagnostic")]
+    full = [r for r in full if r["prompt_id"] not in CONTROL]
     assert len(full) == 48 and all(r["correct"] for r in full), [r["run_id"] for r in full if not r["correct"]]
 
 

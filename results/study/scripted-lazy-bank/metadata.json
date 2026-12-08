@@ -124,7 +124,10 @@
     "T09",
     "T10",
     "T11",
-    "T12"
+    "T12",
+    "T13",
+    "T14",
+    "T15"
   ],
   "query_limits": {
     "max_disclosures": 1000,
@@ -134,7 +137,7 @@
   },
   "repeats": 1,
   "study_version": "study-v1",
-  "templates_sha256": "d68bf612bbfb07b6",
+  "templates_sha256": "6159183556760edd",
   "tool_schemas": {
     "gateway_diagnostic": {
       "hash": "da49e4dade122dfe",

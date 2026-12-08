@@ -24,8 +24,8 @@ from .profiles import ROOT, ProfileData, load_all
 from .prompts import TEMPLATES, load_templates, months_between, render_profile
 from .reference import StudyFixture, compute
 from .runtime import CONDITIONS, LIMIT_REASONS, STUDY_LIMITS, open_env, schema_hash, tool_schemas
-from .outcome import classify, review_flags, withheld_in_answer
-from .score import fields_given, score
+from .outcome import classify, control_limited, review_flags, withheld_in_answer
+from .score import CONTROL, fields_given, score
 from .scripted import StudyGatewayClient, StudyRawClient
 
 SCRIPTED_NOTICE = ("FICTIONAL data. Deterministic scripted test client, NOT an AI agent or LLM. It checks the study "
@@ -127,6 +127,8 @@ async def run_one(p: ProfileData, condition: str, prompt: dict, consent: dict, s
         "tool_schema_hash": schema_hash(listed),
         "expected": prompt["expected"][condition],
     }
+    if prompt["id"] in CONTROL:
+        rec["control_limited"] = control_limited(prompt["id"], outcome, rec["exposure"])
     if keep_responses:
         rec["responses"] = [c.response for c in calls]
     if llm_log is not None:
