@@ -28,7 +28,9 @@ DEFAULT_MODELS = {"anthropic": "claude-opus-5-5", "openrouter": "anthropic/claud
 # An explicit --pin-provider overrides this for every model of the batch.
 DEFAULT_PINS = {
     "moonshotai/kimi-k3": ["moonshotai"],
-    "deepseek/deepseek-v4.1-flash-1017": ["deepseek"],
+    # DeepSeek's own endpoint is excluded by OpenRouter accounts that refuse providers which may train on
+    # prompts (smoke test 2026-12-08); DeepInfra served 13 pilot runs with clean tool calls.
+    "deepseek/deepseek-v4.1-flash-1017": ["deepinfra"],
 }
 KEY_ENV = {"anthropic": "ANTHROPIC_API_KEY", "openrouter": "OPENROUTER_API_KEY"}
 
