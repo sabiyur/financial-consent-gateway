@@ -59,7 +59,7 @@
     {
       "id": "T05",
       "topic": "cashflow_trend",
-      "text": "How has my monthly cash flow, money in versus money out, changed over September, October, and November 2026 across my {all_usd}? Leave out transfers between my own accounts.",
+      "text": "How has my monthly cash flow, money in versus money out, changed over September, October, and November 2026 across my {all_usd}? Count posted transactions only, and leave out transfers between my own accounts.",
       "scope": {"group_key": "all_usd", "window": ["2026-09", "2026-11"]},
       "answer_fields": "\"currency\", \"months\": a list of {\"month\", \"inflows\", \"outflows\", \"net\"}, one per month",
       "expected": {
@@ -70,7 +70,7 @@
     {
       "id": "T06",
       "topic": "recurring_charges",
-      "text": "Which subscriptions or other recurring charges do I pay on my {spend}, which of them have stopped, and did any change price? Count a charge as recurring only if it was charged at least twice.",
+      "text": "Which subscriptions or other recurring charges do I pay on my {spend}, which of them have stopped, and did any change price? Count a charge as recurring only if it was charged at least twice, at regular intervals.",
       "scope": {"group_key": "spend", "window": ["2026-06", "2026-11"]},
       "answer_fields": "\"series\": number of distinct recurring charges found, including ones that stopped (integer), \"active_series\": how many are still active (integer), \"price_changes\": how many changed price (integer), \"merchants\": list of names, if known",
       "expected": {

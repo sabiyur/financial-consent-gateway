@@ -87,7 +87,7 @@ def model_list(args) -> list[str]:
 def llm(args, ap) -> int:
     """One batch per model, each in results/study/llm/<model>/ (or --out/<model>/), then models.md."""
     from harness.llm_agent import DEFAULT_EFFORT, MAX_TURNS
-    from harness.providers import client_factory, model_folder
+    from harness.providers import client_factory, default_pin, model_folder
     root = args.out or ROOT / "results" / "study" / "llm"
     if args.rescore:
         return rescore(root, args)
@@ -103,8 +103,10 @@ def llm(args, ap) -> int:
         opts = {"client_factory": client_factory(args.provider), "model": model,
                 "effort": args.effort or DEFAULT_EFFORT, "fallbacks": not args.no_fallbacks,
                 "provider": args.provider, "max_turns": MAX_TURNS}
-        if args.pin_provider:
-            opts["pin_provider"] = _list(args.pin_provider)
+        pin = _list(args.pin_provider) if args.pin_provider else default_pin(args.provider, model)
+        if pin:
+            opts["pin_provider"] = pin
+            print(f"pinned to upstream provider(s) {', '.join(pin)} (no fallback)")
         status |= run_model(args, opts, root / model_folder(model))
     rows = write_models_summary(root)
     print(f"wrote {root}/models.md ({len(rows)} model runs)")
