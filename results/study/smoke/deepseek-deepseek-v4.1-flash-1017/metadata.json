@@ -1,0 +1,58 @@
+{
+  "agent": {
+    "effort": "medium",
+    "fallbacks": true,
+    "kind": "llm",
+    "max_turns": 25,
+    "model": "deepseek/deepseek-v4.1-flash-1017",
+    "pin_provider": [
+      "deepseek"
+    ],
+    "provider": "openrouter"
+  },
+  "bank_loading": "eager",
+  "conditions": {
+    "gateway_diagnostic": "Gateway tools, no restrictive policy (diagnostic)",
+    "gateway_medium": "Gateway, medium policy (ceiling L3)",
+    "gateway_strict": "Gateway, strict policy (ceiling L5)",
+    "raw": "Direct bank access (raw-data MCP baseline)"
+  },
+  "environment": {
+    "anthropic": "2.17.0",
+    "code_commit": "9f190a7468397012744cfb01728686ec369d72ca",
+    "finished_at": "2026-12-08T23:23:02Z",
+    "mcp": "2.3.0",
+    "python": "3.14.7"
+  },
+  "notice": "FICTIONAL data. LLM agent runs; each repeat is an independent run of a non-deterministic model. Prototype results from controlled scenarios, not evidence about real banks or production systems.",
+  "profiles": {
+    "p01": {
+      "fixture_sha256": "b94da72eb356de2d",
+      "ground_truth_sha256": "a2fcb9863e3529da",
+      "title": "Salaried professional (original customer)"
+    }
+  },
+  "prompts": [
+    "T03",
+    "T08"
+  ],
+  "query_limits": {
+    "max_disclosures": 1000,
+    "max_source_refreshes": 1000,
+    "minimum_interval_seconds": 0,
+    "valid_for_seconds": 86400
+  },
+  "repeats": 1,
+  "stopped": {
+    "error": "NotFoundError: 404 0 endpoints out of 1 requested are available matching your guardrail restrictions and data policy. We removed them for the following reasons (an endpoint may have matched multiple reasons):\nPaid model training violation (account settings): 1 endpoint excluded; configurable at https://openrouter.ai/settings/privacy (request_id: gen-1796772181-b9XMCpGa2UkHRgtpKnIO, path: /api/v1/messages, type: not_found_error)",
+    "run": "p01/raw/T03/1"
+  },
+  "study_version": "study-v1",
+  "templates_sha256": "1d0d31175332a0b7",
+  "tool_schemas": {
+    "gateway_diagnostic": null,
+    "gateway_medium": null,
+    "gateway_strict": null,
+    "raw": null
+  }
+}
