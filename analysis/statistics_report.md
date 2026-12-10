@@ -2,7 +2,7 @@
 
 > Condition names: the run records and this report use the archived ids raw, diagnostic (gateway_diagnostic), medium (gateway_medium) and strict (gateway_strict). The paper calls them Raw API, Gateway L1 (Full detail), Gateway L3 (Categorized rows) and Gateway L5 (Totals only).
 
-> FICTIONAL data. Generated 2026-12-09 from `results/study/llm/<model>/runs.jsonl` (code commit 64febc1). Companion to the paper *Reveal Only What Is Needed*. Every number below is computed from the run records by `analysis/stats.py`; nothing is estimated by hand except the classification in Section 8, which was checked against the reply texts.
+> FICTIONAL data. Generated 2026-12-09 from `results/study/llm/<model>/runs.jsonl` (code commit 7520662). Companion to the paper *Reveal Only What Is Needed*. Every number below is computed from the run records by `analysis/stats.py`; nothing is estimated by hand except the classification in Section 8, which was checked against the reply texts.
 
 ## 1. Run health
 

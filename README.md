@@ -31,6 +31,7 @@ agents, 20 synthetic customers and 12 everyday tasks (plus 2 control prompts), w
 | Scripted functional test of the study setup | [`results/study/scripted/`](results/study/scripted/), [`results/study/scripted-lazy-bank/`](results/study/scripted-lazy-bank/) |
 | Pilot and smoke runs (not used in the paper's results) | [`results/study/llm-pilot/`](results/study/llm-pilot/), [`results/study/smoke/`](results/study/smoke/), [`results/study/smoke-deepseek/`](results/study/smoke-deepseek/) |
 | Statistics, statistics report, data figures, classification of flagged answers | [`analysis/`](analysis/) |
+| Old commit IDs (before the 2026-12-10 history rewrite) mapped to current ones | [docs/commit-id-map.md](docs/commit-id-map.md) |
 
 Condition names: the run records keep the archived ids `raw`, `gateway_diagnostic`,
 `gateway_medium` and `gateway_strict`; the paper calls them Raw API, Gateway L1 (Full detail),

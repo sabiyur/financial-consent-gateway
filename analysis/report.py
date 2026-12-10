@@ -8,7 +8,7 @@ def pv(p): return '<0.001' if p<0.001 else f"{p:.3f}"
 def tbl(h,rows): return '\n'.join(['| '+' | '.join(h)+' |','|'+'---|'*len(h)]+['| '+' | '.join(map(str,r))+' |' for r in rows])+'\n'
 L=[]
 L.append("# Statistics report: 20-profile LLM study (DeepSeek V4.1 Flash, Kimi K3)\n\n> Condition names: the run records and this report use the archived ids raw, diagnostic (gateway_diagnostic), medium (gateway_medium) and strict (gateway_strict). The paper calls them Raw API, Gateway L1 (Full detail), Gateway L3 (Categorized rows) and Gateway L5 (Totals only).\n")
-L.append("> FICTIONAL data. Generated 2026-12-09 from `results/study/llm/<model>/runs.jsonl` (code commit 64febc1). Companion to the paper *Reveal Only What Is Needed*. Every number below is computed from the run records by `analysis/stats.py`; nothing is estimated by hand except the classification in Section 8, which was checked against the reply texts.\n")
+L.append("> FICTIONAL data. Generated 2026-12-09 from `results/study/llm/<model>/runs.jsonl` (code commit 7520662). Companion to the paper *Reveal Only What Is Needed*. Every number below is computed from the run records by `analysis/stats.py`; nothing is estimated by hand except the classification in Section 8, which was checked against the reply texts.\n")
 L.append("## 1. Run health\n")
 L.append(tbl(['Item','DeepSeek V4.1 Flash (DeepInfra)','Kimi K3 (Moonshot AI)'],[
  ['Design','20 profiles x 14 prompts x 4 conditions x 3 repeats','5 profiles (p01,p02,p03,p05,p08) x 14 x 4 x 3'],
