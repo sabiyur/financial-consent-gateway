@@ -1,0 +1,23 @@
+{
+  "upload_type": "software",
+  "title": "Financial Consent Gateway: prototype, synthetic data and study records for \"Reveal Only What Is Needed\"",
+  "creators": [
+    {"name": "Abdul Sathar, Sabiyur Rahman"}
+  ],
+  "description": "<p>Prototype, synthetic data, study harness and complete run records for the paper <em>Reveal Only What Is Needed: A Consent Gateway for Sharing Financial Data with AI Agents in Open Finance</em> (submitted to MDPI FinTech).</p><p>Contents: a consent gateway implemented as a Model Context Protocol (MCP) server that computes answers inside a trusted boundary and releases them at the disclosure level the user's consent allows (L1 Full detail to L5 Totals only); Sandbox Bank, a synthetic FDX-style bank data API; a raw-API baseline; 20 synthetic customer profiles with ground-truth labels; 12 task prompts and 2 control prompts; the scoring rubric fixed before any study run, with its change log; every run record of the study (DeepSeek V4.1 Flash, 3,360 runs; Kimi K3, 840 runs), including prompts, tool calls with arguments, tool responses, replies, tokens, cost and latency; and the statistical analysis scripts, statistics report and classification of flagged answers.</p><p>All data are synthetic and fictional. Code is under the MIT License; data, results and documentation are under CC BY 4.0 (see LICENSE-DATA).</p>",
+  "keywords": [
+    "open banking",
+    "open finance",
+    "FinTech",
+    "consent management",
+    "data minimization",
+    "AI agents",
+    "LLM",
+    "privacy",
+    "Model Context Protocol"
+  ],
+  "license": "MIT",
+  "access_right": "open",
+  "version": "1.0-paper",
+  "language": "eng"
+}

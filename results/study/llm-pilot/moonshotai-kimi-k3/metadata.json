@@ -17,7 +17,7 @@
   },
   "environment": {
     "anthropic": "2.17.0",
-    "code_commit": "1a40a3afb4b1601aaa1367ca33102561440f4fa2",
+    "code_commit": "c8c58431dbac7d1efafa0db0445d5b45c03894b0",
     "finished_at": "2026-12-08T22:22:55Z",
     "mcp": "2.3.0",
     "python": "3.14.7"
@@ -65,7 +65,7 @@
   "repeats": 1,
   "rescored": {
     "at": "2026-12-08T22:55:00Z",
-    "code_commit": "f9a619563f1ddf799b4c871c7910187023b5d6bf"
+    "code_commit": "38a957de26ed200e2ff53213be25cbdac072275e"
   },
   "study_version": "study-v1",
   "templates_sha256": "1e0005a1235b6735",

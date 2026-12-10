@@ -1,10 +1,95 @@
-# Financial Consent Gateway prototype
+# Financial Consent Gateway
 
-Runnable prototype and evaluation for the paper *Sharing Financial Data with AI
-Agents: A Platform Architecture for Consent and Controlled Disclosure*.
+Prototype, synthetic data, study harness and full run records for the paper
+*Reveal Only What Is Needed: A Consent Gateway for Sharing Financial Data with AI Agents in Open
+Finance* (Sabiyur Rahman Abdul Sathar; submitted to MDPI *FinTech*). To cite this repository, see
+[CITATION.cff](CITATION.cff).
 
 > **All data in this repository is synthetic and FICTIONAL.** Nothing here
 > connects to a real bank or uses real financial credentials.
+
+## For readers of the paper
+
+The paper proposes a consent gateway: an MCP server that computes answers to personal-finance
+questions inside a trusted boundary and releases them only at the detail the user's consent allows.
+It compares the gateway with direct access to a synthetic open-banking API, using two language-model
+agents, 20 synthetic customers and 12 everyday tasks (plus 2 control prompts), with three repeats.
+
+### Where each part of the paper lives
+
+| Paper | Repository |
+|---|---|
+| Consent gateway (disclosure levels L1-L5, purposes, scopes, approvals, output check) | [`gateway_mcp/`](gateway_mcp/), [docs/gateway.md](docs/gateway.md) |
+| Sandbox Bank, the synthetic FDX-style bank API | [`mock_bank/`](mock_bank/), [docs/sandbox-bank.md](docs/sandbox-bank.md) |
+| Raw API condition (unfiltered MCP wrapper) | [`raw_bank_mcp/`](raw_bank_mcp/), [docs/raw-bank-mcp.md](docs/raw-bank-mcp.md) |
+| 20 synthetic profiles and ground-truth labels | [`fixture/profiles/`](fixture/profiles/), [docs/study/profiles.md](docs/study/profiles.md) |
+| Task and control prompts (T01-T14), exact text per profile | [`prompts/study_v1.json`](prompts/study_v1.json), [`prompts/study_v1_rendered.json`](prompts/study_v1_rendered.json) |
+| Access conditions (Raw API, Gateway L1, L3, L5) | [docs/study/access-conditions.md](docs/study/access-conditions.md) |
+| Scoring rubric, fixed before any study run, and its change log | [docs/study/scoring-rubric.md](docs/study/scoring-rubric.md) (change log at the end) |
+| Study runner, LLM agent, scoring | [`study/`](study/), [`harness/`](harness/) |
+| LLM study run records (DeepSeek V4.1 Flash 3,360 runs; Kimi K3 840 runs) | [`results/study/llm/`](results/study/llm/) |
+| Scripted functional test of the study setup | [`results/study/scripted/`](results/study/scripted/), [`results/study/scripted-lazy-bank/`](results/study/scripted-lazy-bank/) |
+| Pilot and smoke runs (not used in the paper's results) | [`results/study/llm-pilot/`](results/study/llm-pilot/), [`results/study/smoke/`](results/study/smoke/), [`results/study/smoke-deepseek/`](results/study/smoke-deepseek/) |
+| Statistics, statistics report, data figures, classification of flagged answers | [`analysis/`](analysis/) |
+| Old commit IDs (before the 2026-12-10 history rewrite) mapped to current ones | [docs/commit-id-map.md](docs/commit-id-map.md) |
+
+Condition names: the run records keep the archived ids `raw`, `gateway_diagnostic`,
+`gateway_medium` and `gateway_strict`; the paper calls them Raw API, Gateway L1 (Full detail),
+Gateway L3 (Categorized rows) and Gateway L5 (Totals only).
+
+Each line of a `runs.jsonl` is one run: model, settings, tool-schema hash, prompt text, every tool
+call with its arguments and the gateway's or bank's response, the full reply, tokens, cost when
+reported, latency, the exposure measures, the outcome label, the task check and any review flags.
+
+### Reproduce
+
+Requires Python 3.11+.
+
+```bash
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+
+pytest                              # unit, API contract, gateway and harness tests
+python -m fixture.profiles --check  # profiles are regenerated deterministically
+python -m study.validate            # ground-truth labels agree with the gateway's derivation
+python -m study --check             # scripted study matches the committed results (about 4 minutes)
+```
+
+**Rescore the LLM runs** with the scoring code in this repository. This recomputes exposure from the
+stored tool responses, the outcome label and the task check, and rewrites the reports. It calls no
+model or tool and needs no API key, and takes a few seconds. It rewrites the files in place, so
+`git diff` afterwards shows whether anything changed (with this code, the scores are unchanged):
+
+```bash
+python -m study --agent llm --rescore --out results/study/llm
+```
+
+**Recompute the statistics** reported in the paper (see [analysis/README.md](analysis/README.md)):
+
+```bash
+pip install pandas numpy scipy statsmodels matplotlib
+python analysis/extract.py && python analysis/stats.py && python analysis/report.py && python analysis/figs.py
+```
+
+**Repeat the LLM study** with your own OpenRouter key (costs money; replies will differ from the
+archived runs because the models are not deterministic):
+
+```bash
+OPENROUTER_API_KEY=... python -m study --agent llm --provider openrouter \
+    --model deepseek/deepseek-v4.1-flash-1017 --repeats 3 --out results/study/rerun
+```
+
+Hosts are pinned per model in `harness/providers.py` (`DEFAULT_PINS`). More options are in
+[docs/study/README.md](docs/study/README.md).
+
+### License
+
+Code is under the [MIT License](LICENSE). The synthetic data, prompts, run records, results and
+documentation are under [CC BY 4.0](LICENSE-DATA).
+
+---
+
+The sections below document the prototype and the earlier 10-prompt evaluation in more detail.
 
 ## Layout
 
