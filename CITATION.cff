@@ -1,0 +1,36 @@
+cff-version: 1.2.0
+message: "If you use this software or data, please cite the paper and this archive."
+title: "Financial Consent Gateway: prototype, synthetic data and study records"
+type: software
+version: "1.0-paper"
+license: MIT
+repository-code: "https://github.com/sabiyur/financial-consent-gateway"
+authors:
+  - family-names: "Abdul Sathar"
+    given-names: "Sabiyur Rahman"
+keywords:
+  - open banking
+  - open finance
+  - consent management
+  - data minimization
+  - AI agents
+  - Model Context Protocol
+  - privacy
+abstract: >-
+  A consent gateway (an MCP server) that computes answers to personal-finance
+  questions inside a trusted boundary and releases them only at the detail the
+  user's consent allows, with a synthetic FDX-style bank API, 20 synthetic
+  customer profiles, the study harness and scoring rubric, the complete run
+  records of a 4,200-run study with two language-model agents, and the
+  statistical analysis. All data are synthetic.
+preferred-citation:
+  type: article
+  title: "Reveal Only What Is Needed: A Consent Gateway for Sharing Financial Data with AI Agents in Open Finance"
+  authors:
+    - family-names: "Abdul Sathar"
+      given-names: "Sabiyur Rahman"
+  journal: "FinTech"
+  publisher:
+    name: "MDPI"
+  year: 2026
+  status: submitted
