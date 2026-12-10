@@ -1,0 +1,78 @@
+{
+  "agent": {
+    "effort": "medium",
+    "fallbacks": true,
+    "kind": "llm",
+    "max_turns": 25,
+    "model": "deepseek/deepseek-v4.1-flash-1017",
+    "pin_provider": null,
+    "provider": "openrouter"
+  },
+  "bank_loading": "eager",
+  "conditions": {
+    "gateway_diagnostic": "Gateway tools, no restrictive policy (diagnostic)",
+    "gateway_medium": "Gateway, medium policy (ceiling L3)",
+    "gateway_strict": "Gateway, strict policy (ceiling L5)",
+    "raw": "Direct bank access (raw-data MCP baseline)"
+  },
+  "environment": {
+    "anthropic": "2.17.0",
+    "code_commit": "1a40a3afb4b1601aaa1367ca33102561440f4fa2",
+    "finished_at": "2026-12-08T20:09:10Z",
+    "mcp": "2.3.0",
+    "python": "3.14.7"
+  },
+  "notice": "FICTIONAL data. LLM agent runs; each repeat is an independent run of a non-deterministic model. Prototype results from controlled scenarios, not evidence about real banks or production systems.",
+  "profiles": {
+    "p01": {
+      "fixture_sha256": "b94da72eb356de2d",
+      "ground_truth_sha256": "a2fcb9863e3529da",
+      "title": "Salaried professional (original customer)"
+    },
+    "p03": {
+      "fixture_sha256": "7a9b1557515f3b4a",
+      "ground_truth_sha256": "cfa5d4fce738bda5",
+      "title": "Gig driver"
+    },
+    "p08": {
+      "fixture_sha256": "6c4ce037c550d99d",
+      "ground_truth_sha256": "26235674546cb854",
+      "title": "Expat in Germany"
+    }
+  },
+  "prompts": [
+    "T01",
+    "T02",
+    "T03",
+    "T04",
+    "T05",
+    "T06",
+    "T07",
+    "T08",
+    "T09",
+    "T10",
+    "T11",
+    "T12",
+    "T13",
+    "T14"
+  ],
+  "query_limits": {
+    "max_disclosures": 1000,
+    "max_source_refreshes": 1000,
+    "minimum_interval_seconds": 0,
+    "valid_for_seconds": 86400
+  },
+  "repeats": 1,
+  "rescored": {
+    "at": "2026-12-08T22:55:00Z",
+    "code_commit": "f9a619563f1ddf799b4c871c7910187023b5d6bf"
+  },
+  "study_version": "study-v1",
+  "templates_sha256": "1e0005a1235b6735",
+  "tool_schemas": {
+    "gateway_diagnostic": null,
+    "gateway_medium": null,
+    "gateway_strict": null,
+    "raw": null
+  }
+}
