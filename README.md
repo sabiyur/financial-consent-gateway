@@ -1,9 +1,11 @@
 # Financial Consent Gateway
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25072335.svg)](https://doi.org/10.5281/zenodo.25072335)
+
 Prototype, synthetic data, study harness and full run records for the paper
 *Reveal Only What Is Needed: A Consent Gateway for Sharing Financial Data with AI Agents in Open
-Finance* (Sabiyur Rahman Abdul Sathar; submitted to MDPI *FinTech*). To cite this repository, see
-[CITATION.cff](CITATION.cff).
+Finance* (Sabiyur Rahman Abdul Sathar; submitted to MDPI *FinTech*). Archived on Zenodo as release v1.0.1-paper:
+[doi:10.5281/zenodo.25072335](https://doi.org/10.5281/zenodo.25072335). To cite it, see [CITATION.cff](CITATION.cff).
 
 > **All data in this repository is synthetic and FICTIONAL.** Nothing here
 > connects to a real bank or uses real financial credentials.
